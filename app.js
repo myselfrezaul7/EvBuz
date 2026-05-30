@@ -1,0 +1,2663 @@
+/* ==========================================
+   EVBUZ APPLICATION ENGINE (JAVASCRIPT)
+   Interactivity, Math Calculators & Database
+   ========================================== */
+
+// 1. GLOBAL MARKET CONFIGURATION VARIABLES (Flexibility Core)
+let GLOBAL_MARKET_RATES = {
+  usdRate: 117.00,       // BDT bank conversion rate per 1 USD
+  octanePrice: 125.00,   // BDT per Liter
+  dpdcRate: 8.50        // BDT per kWh residential peak
+};
+
+// Load saved market rates if available
+if (localStorage.getItem("GLOBAL_MARKET_RATES")) {
+  try {
+    GLOBAL_MARKET_RATES = JSON.parse(localStorage.getItem("GLOBAL_MARKET_RATES"));
+  } catch (e) {
+    console.error("Error parsing market rates", e);
+  }
+}
+
+// 1.5 GLOBAL BILINGUAL TRANSLATION SYSTEM
+let currentLanguage = localStorage.getItem("language") || "en";
+
+const TRANSLATIONS = {
+  en: {
+    // Nav
+    nav_home: "Home",
+    nav_showroom: "Showroom",
+    nav_tools: "Tools",
+    nav_blog: "Blog",
+    nav_feed: "Feed",
+    nav_directory: "Directory",
+
+    // Headers
+    showroom_title: 'Car <span class="text-gradient">Showroom</span>',
+    showroom_subtitle: "Popular Electric & Hybrid Vehicles trending in Bangladesh.",
+    tools_title: 'Calculators & <span class="text-gradient">Tools</span>',
+    tools_subtitle: "Custom tools calculated for Bangladesh's road taxes, auction sheets, and traffic rates.",
+    feed_title: 'Community <span class="text-gradient">Feed</span>',
+    feed_subtitle: "Talk modifications, share builds, and read reviews from local BD drivers.",
+    blog_title: 'Car <span class="text-gradient">Blog</span>',
+    blog_subtitle: "Expert advice, local BD roadtrips, and hybrid car maintenance guides.",
+    dir_title: 'BD Auto <span class="text-gradient">Directory</span>',
+    dir_subtitle: "Locate active EV chargers, specialized hybrid workshops, and detailing shops.",
+
+    // Hero
+    hero_badge: "⚡ THE FUTURE OF DHAKA'S ROADS",
+    hero_title: 'Drive Electric. <br>Feel the <span class="text-gradient">EVBUZ</span>.',
+    hero_desc: "Explore Bangladesh's rising hybrid & electric car culture. Find specs, calculate tax, and connect with Dhaka's top enthusiasts.",
+    hero_btn_showroom: "Explore Showroom",
+    hero_btn_savings: "Estimate Savings",
+
+    // Metrics
+    metric_active: "Active EVs in Dhaka",
+    metric_stations: "Charging Stations",
+    metric_savings: "Avg. Savings vs Petrol",
+
+    // Quick cost calculator
+    quick_calc_title: "⚡ Quick Cost Calculator",
+    quick_calc_desc: "See how much you save moving from octane to electricity in Bangladesh.",
+    monthly_dist: "Monthly Distance",
+    octane_cost: "Octane Cost (Monthly)",
+    ev_cost: "EV Cost (Residential DPDC)",
+    net_savings: "Net Savings:",
+    per_month: "/ month",
+
+    // Swiper filters
+    filter_all: "All Vehicles",
+    filter_ev: "Electric (BEV)",
+    filter_hybrid: "Hybrid",
+    filter_sedan: "Sedans",
+    filter_suv: "SUVs",
+
+    // Calculator tabs
+    subtab_savings: "⚡ Fuel Savings",
+    subtab_tax: "৳ Import Tax",
+    subtab_brta: "📋 BRTA Fees",
+    subtab_auction: "🇯🇵 Auction Sheet",
+    subtab_traffic: "🚦 Range Simulator",
+
+    // Savings calculator
+    savings_calc_title: "⚡ Hybrid / EV Fuel Savings Calculator",
+    savings_calc_subtitle: "Compare running costs of fossil fuel vehicles against EVs using Dhaka utility and fuel prices.",
+    lbl_monthly_dist: "Monthly Driving Distance (km)",
+    lbl_fuel_price: "Octane/Petrol Price (BDT/L)",
+    lbl_ice_efficiency: "ICE Car Fuel Efficiency (km/L)",
+    lbl_elec_tariff: "DPDC Residential Electricity Tariff (BDT/kWh)",
+    lbl_ev_efficiency: "EV Battery Efficiency (km/kWh)",
+    btn_calc_savings: "Calculate Savings",
+    lbl_octane_car: "Octane Car",
+    lbl_ev_car: "Electric Vehicle",
+    lbl_annual_savings: "Your Estimated Annual Savings:",
+
+    // Import tax
+    tax_calc_title: "৳ Bangladesh Import Tax Estimator",
+    tax_calc_subtitle: "Estimate import duties and registration taxes based on engine size (CC), electric power (kW), and vehicle condition.",
+    lbl_vehicle_source: "Vehicle Power Source",
+    lbl_engine_capacity: "Engine Capacity (CC)",
+    lbl_motor_power: "Motor Power Rating (kW)",
+    lbl_vehicle_condition: "Vehicle Condition",
+    lbl_cf_value: "C&F Invoice Value ($ USD)",
+    btn_calc_duties: "Calculate Duties",
+    lbl_tax_summary: "Estimate Summary (NBR Regulations)",
+    lbl_cf_bdt: "C&F Value (BDT Equivalent):",
+    lbl_customs_duty: "Customs Duty (CD) & SD:",
+    lbl_ait_vat: "AIT & VAT:",
+    lbl_brta_reg_ait: "Est. BRTA Registration + AIT:",
+    lbl_total_landed: "Estimated Total Landed Cost:",
+    tax_disclaimer: "⚠️ <strong>Disclaimer:</strong> NBR tax calculations vary based on exchange rates and custom valuation yellow books. This represents a close average approximation.",
+
+    // BRTA calculator
+    brta_calc_title: "📋 BRTA Registration Fee Estimator",
+    brta_calc_subtitle: "Compute vehicle registration costs, yearly road taxes, and Advanced Income Taxes (AIT) in Bangladesh.",
+    lbl_brta_fuel_type: "Vehicle Fuel Type",
+    lbl_brta_displacement: "Engine Displacement (CC)",
+    lbl_brta_motor: "EV Motor Power (kW)",
+    lbl_brta_market_value: "Assessed Market Value of Car (BDT)",
+    btn_calc_brta: "Calculate BRTA Fees",
+    lbl_brta_summary: "Est. BRTA Charge Sheet (First Year)",
+    lbl_brta_base: "BRTA Base Registration Cost:",
+    lbl_brta_ait: "Advanced Income Tax (AIT):",
+    lbl_brta_road: "Road Tax & Digital Plate Fee:",
+    lbl_brta_total: "Total First-Year BRTA Cost:",
+    brta_note: "💡 <strong>Note:</strong> Road tax & digital plates are paid once. Advanced Income Tax (AIT) is payable every year during fitness renewals.",
+
+    // Auction sheet decoder
+    auction_calc_title: "🇯🇵 USS Japanese Auction Sheet Decoder",
+    auction_calc_subtitle: "Deconstruct Japan's inspection marks and overall grading standard into plain English.",
+    lbl_overall_grade: "Overall Car Grade",
+    lbl_map_code: "Map Code / Symbol",
+    lbl_severity_level: "Symbol Severity Level",
+    lbl_inspection_translation: "Inspection Sheet Translation",
+
+    // Traffic simulator
+    traffic_calc_title: "🚦 Dhaka Traffic & AC EV Range Simulator",
+    traffic_calc_subtitle: "Test how battery range shrinks in Dhaka gridlocks with cooling fans running at 100%.",
+    lbl_select_ev: "Select Electric Vehicle",
+    lbl_traffic_level: "Dhaka Traffic Level",
+    lbl_ac_intensity: "Air Conditioning Intensity",
+    lbl_standard_range: "Standard Range",
+    lbl_dhaka_actual: "DHAKA ACTUAL RANGE",
+    lbl_range_drain: "⚡ Range Drain:",
+    lbl_loss: "loss",
+
+    // Feed tabs & buttons
+    feed_post_placeholder: "What's your latest build or question, Dhaka?",
+    feed_cat_general: "General",
+    feed_cat_builds: "My Build",
+    feed_cat_evtech: "EV Tech",
+    feed_cat_auction: "Auction Sheet Help",
+    feed_btn_post: "Post Buzz",
+
+    // Directory
+    dir_all: "All Places",
+    dir_chargers: "⚡ Charging Hubs",
+    dir_workshops: "🔧 Specialist Workshops",
+    dir_search_placeholder: "Search by area (e.g. Gulshan, Uttara, Purbachal)...",
+    blog_search_placeholder: "Search articles...",
+
+    // Extra
+    dhaka_car_culture: "🔥 Dhaka Car Culture",
+    view_all_posts: "See all posts",
+    spotlight_tag: "CAR MEET SPOTLIGHT",
+    spotlight_title: "Dhaka EV & Clean Drive Meet 2026",
+    spotlight_desc: "Over 50 electric vehicles and hybrids gathered at Purbachal Expressway last Friday. A massive display of BYD Seals, Tesla Model Ys, and customized Toyota Prius models showing off Dhaka's silent revolution.",
+    spotlight_author: "By Redwan Hussain",
+    likes: "Likes",
+    comments: "Comments",
+    call_hub: "Call Hub",
+    landed_approx: "Landed Approx BDT",
+    specs_review: "Specs & Review",
+    suitability: "GC Suitability",
+    low: "Low",
+    moderate: "Moderate",
+    excellent: "Excellent",
+    battery_label: "Battery",
+    power_label: "Power System",
+    est_range: "Est. Range",
+    clearance: "Clearance",
+    technical_specs: "Technical Specification Hub",
+    modal_est_landed: "ESTIMATED LANDED MARKET PRICE (Connected to USD Rate):",
+    // HUD
+    subtab_hud: "🚗 HUD Simulator",
+    hud_title: "🚗 Holographic HUD Simulator",
+    hud_desc: "Interactive Head-Up Display visualizing real-time telemetry and custom exterior paints.",
+    hud_paint: "Exterior Paint Color",
+    hud_start_btn: "Start Drive Simulation",
+    hud_stop_btn: "Stop Simulation",
+    // Highway
+    subtab_highway: "🗺️ Highway Range",
+    highway_title: "🗺️ Highway Range Predictor",
+    highway_desc: "Calculate expected EV range and charging stops across major BD highways.",
+    highway_route: "Select Route",
+    highway_vehicle: "Select Vehicle",
+    highway_temp: "Outside Temp",
+    highway_traffic: "Traffic Density",
+    highway_traffic_low: "Low",
+    highway_traffic_med: "Medium",
+    highway_traffic_high: "High",
+    highway_rain: "Rain Intensity",
+    highway_rain_none: "None",
+    highway_rain_light: "Light",
+    highway_rain_heavy: "Heavy",
+    highway_res_range: "Est. Range",
+    highway_res_stops: "Required Stops",
+    // Sound
+    sound_title: "🔊 Engine Soundscape",
+    sound_status_off: "SYSTEM OFF",
+    sound_status_idle: "SYSTEM IDLE",
+    sound_status_rev: "SYSTEM REVVING",
+    sound_tone_hypercar: "Hypercar",
+    sound_tone_deep: "Deep EV Hum",
+    sound_tone_cyber: "Cyber Rumble",
+    sound_pedal: "Accelerator Pedal",
+    // Solar
+    solar_title: "☀️ Solar Canopy Tracker",
+    solar_desc: "Live sun position & estimated energy absorption",
+    solar_intensity: "Intensity",
+    solar_yield: "Est. Yield",
+    solar_efficiency: "Panel Eff.",
+    // Compare
+    compare_title: "⚖️ Compare Vehicles",
+    compare_drag_here: "Drag Car Here",
+    compare_battery: "Battery",
+    compare_range: "Range",
+    compare_power: "Power",
+    compare_clearance: "Clearance",
+    compare_price: "Landed Cost"
+  },
+  bn: {
+    // Nav
+    nav_home: "হোম",
+    nav_showroom: "শোরুম",
+    nav_tools: "টুলস",
+    nav_blog: "ব্লগ",
+    nav_feed: "ফিড",
+    nav_directory: "ডিরেক্টরি",
+
+    // Headers
+    showroom_title: 'গাড়ির <span class="text-gradient">শোরুম</span>',
+    showroom_subtitle: "বাংলাদেশে বর্তমান জনপ্রিয় ইলেকট্রিক ও হাইব্রিড গাড়ি সমূহের বিস্তারিত তথ্য।",
+    tools_title: 'ক্যালকুলেটর ও <span class="text-gradient">টুলস</span>',
+    tools_subtitle: "বাংলাদেশের রোড ট্যাক্স, জাপানি অকশন শিট এবং ট্রাফিক রেঞ্জের জন্য কাস্টম ক্যালকুলেটর।",
+    feed_title: 'কমিউনিটি <span class="text-gradient">ফিড</span>',
+    feed_subtitle: "গাড়ির মডিফিকেশন নিয়ে আলোচনা করুন, আপনার গাড়ি শেয়ার করুন এবং স্থানীয় ড্রাইভারদের রিভিউ পড়ুন।",
+    blog_title: 'কার <span class="text-gradient">ব্লগ</span>',
+    blog_subtitle: "অভিজ্ঞদের পরামর্শ, স্থানীয় রোড ট্রিপ গাইড এবং হাইব্রিড গাড়ির ব্যাটারি রক্ষণাবেক্ষণ গাইড।",
+    dir_title: 'অটো <span class="text-gradient">ডিরেক্টরি</span>',
+    dir_subtitle: "সচল ইভি চার্জার স্টেশন, বিশেষায়িত হাইব্রিড ওয়ার্কশপ এবং ডিটেইলিং শপ সমূহের অবস্থান।",
+
+    // Hero
+    hero_badge: "⚡ ঢাকার রাস্তার ভবিষ্যৎ",
+    hero_title: 'ইলেকট্রিক চালান। <br><span class="text-gradient">EVBUZ</span> অনুভব করুন।',
+    hero_desc: "বাংলাদেশের হাইব্রিড ও ইলেকট্রিক গাড়ির বিপ্লব অন্বেষণ করুন। স্পেসিফিকেশন খুঁজুন, ট্যাক্স হিসেব করুন এবং ঢাকার গাড়ি প্রেমীদের সাথে যুক্ত হোন।",
+    hero_btn_showroom: "শোরুম অন্বেষণ করুন",
+    hero_btn_savings: "সাশ্রয় হিসেব করুন",
+
+    // Metrics
+    metric_active: "ঢাকায় সক্রিয় ইভি সমূহ",
+    metric_stations: "চার্জিং স্টেশন সমূহ",
+    metric_savings: "তেলের তুলনায় গড় সাশ্রয়",
+
+    // Quick cost calculator
+    quick_calc_title: "⚡ দ্রুত সাশ্রয় ক্যালকুলেটর",
+    quick_calc_desc: "অকটেন থেকে বিদ্যুতে স্থানান্তরিত হলে বাংলাদেশে আপনার কত টাকা সাশ্রয় হবে তা দেখুন।",
+    monthly_dist: "মাসিক দূরত্ব",
+    octane_cost: "অকটেন খরচ (মাসিক)",
+    ev_cost: "ইভি খরচ (আবাসিক ডিপিডিসি)",
+    net_savings: "নীট সাশ্রয়:",
+    per_month: "/ মাস",
+
+    // Swiper filters
+    filter_all: "সব গাড়ি",
+    filter_ev: "ইলেকট্রিক (BEV)",
+    filter_hybrid: "হাইব্রিড",
+    filter_sedan: "সেডান",
+    filter_suv: "এসইউভি",
+
+    // Calculator tabs
+    subtab_savings: "⚡ জ্বালানি সাশ্রয়",
+    subtab_tax: "৳ আমদানি শুল্ক",
+    subtab_brta: "📋 বিআরটিএ ফি",
+    subtab_auction: "🇯🇵 অকশন শিট",
+    subtab_traffic: "🚦 রেঞ্জ সিমুলেটর",
+
+    // Savings calculator
+    savings_calc_title: "⚡ হাইব্রিড / ইভি জ্বালানি সাশ্রয় ক্যালকুলেটর",
+    savings_calc_subtitle: "অকটেন গাড়ির তুলনায় ইভি/হাইব্রিড গাড়ি ব্যবহারে আপনার মাসিক ও বার্ষিক জ্বালানি খরচ সাশ্রয়ের তুলনামূলক বিবরণী।",
+    lbl_monthly_dist: "মাসিক ড্রাইভিং দূরত্ব (কিলোমিটার)",
+    lbl_fuel_price: "অকটেন/পেট্রোল মূল্য (টাকা/লিটার)",
+    lbl_ice_efficiency: "তেল চালিত গাড়ির মাইলেজ (কিমি/লিটার)",
+    lbl_elec_tariff: "ডিপিডিসি আবাসিক বিদ্যুৎ বিল (টাকা/কিলোওয়াট)",
+    lbl_ev_efficiency: "ইভি ব্যাটারির দক্ষতা (কিমি/কিলোওয়াট)",
+    btn_calc_savings: "সাশ্রয় হিসেব করুন",
+    lbl_octane_car: "অকটেন চালিত গাড়ি",
+    lbl_ev_car: "ইলেকট্রিক গাড়ি",
+    lbl_annual_savings: "আপনার আনুমানিক বার্ষিক সাশ্রয়:",
+
+    // Import tax
+    tax_calc_title: "৳ বাংলাদেশ আমদানি শুল্ক ক্যালকুলেটর",
+    tax_calc_subtitle: "ইঞ্জিন ডিসপ্লেসমেন্ট (CC), মোটর পাওয়ার (kW) এবং গাড়ির বয়স অনুযায়ী কাস্টমস ট্যাক্স ও ভ্যাটের হিসেব।",
+    lbl_vehicle_source: "গাড়ির শক্তির উৎস",
+    lbl_engine_capacity: "ইঞ্জিন ক্ষমতা (সিসি)",
+    lbl_motor_power: "মোটর পাওয়ার রেটিং (কিলোওয়াট)",
+    lbl_vehicle_condition: "গাড়ির অবস্থা",
+    lbl_cf_value: "সি অ্যান্ড এফ মূল্য (ইউএস ডলার $)",
+    btn_calc_duties: "শুল্ক হিসেব করুন",
+    lbl_tax_summary: "শুল্কের আনুমানিক বিবরণী (জাতীয় রাজস্ব বোর্ড)",
+    lbl_cf_bdt: "সি অ্যান্ড এফ মূল্য BDT সমতুল্য:",
+    lbl_customs_duty: "কাস্টমস ডিউটি (CD) ও SD:",
+    lbl_ait_vat: "এআইটি এবং ভ্যাট:",
+    lbl_brta_reg_ait: "অনু. বিআরটিএ রেজিস্ট্রেশন + AIT:",
+    lbl_total_landed: "মোট আনুমানিক ল্যান্ডেড মূল্য:",
+    tax_disclaimer: "⚠️ <strong>সতর্কতা:</strong> রাজস্ব বোর্ডের ট্যাক্স হিসেব ব্যাংক এক্সচেঞ্জ রেট এবং শুল্ক মূল্যায়নের ইয়েলো বুক অনুযায়ী কিছুটা কম-বেশি হতে পারে। এটি একটি কাছাকাছি নির্ভরযোগ্য গড় হিসেব।",
+
+    // BRTA calculator
+    brta_calc_title: "📋 বিআরটিএ রেজিস্ট্রেশন ফি ক্যালকুলেটর",
+    brta_calc_subtitle: "বাংলাদেশে গাড়ির রেজিস্ট্রেশন খরচ, বার্ষিক রোড ট্যাক্স এবং অ্যাডভান্সড ইনকাম ট্যাক্স (AIT) হিসেব করুন।",
+    lbl_brta_fuel_type: "গাড়ির জ্বালানির ধরন",
+    lbl_brta_displacement: "ইঞ্জিন ডিসপ্লেসমেন্ট (সিসি)",
+    lbl_brta_motor: "ইভি মোটর পাওয়ার (কিলোওয়াট)",
+    lbl_brta_market_value: "গাড়ির নির্ধারিত বাজার মূল্য (টাকা BDT)",
+    btn_calc_brta: "বিআরটিএ ফি হিসেব করুন",
+    lbl_brta_summary: "বিআরটিএ ফি বিবরণী (প্রথম বছর)",
+    lbl_brta_base: "বিআরটিএ মূল রেজিস্ট্রেশন ফি:",
+    lbl_brta_ait: "অগ্রিম আয়কর (AIT):",
+    lbl_brta_road: "রোড ট্যাক্স ও ডিজিটাল প্লেট ফি:",
+    lbl_brta_total: "প্রথম বছর রেজিস্ট্রেশন ফি:",
+    brta_note: "💡 <strong>বিশেষ দ্রষ্টব্য:</strong> রোড ট্যাক্স ও ডিজিটাল প্লেট ফি কেবল একবারই দিতে হয়। ফিটনেস নবায়নের সময় প্রতি বছর অগ্রিম আয়কর (AIT) প্রদেয় হবে।",
+
+    // Auction sheet decoder
+    auction_calc_title: "🇯🇵 ইউএসএস জাপানি অকশন শিট ডিকোডার",
+    auction_calc_subtitle: "জাপানের অকশন শিটের কঠিন ইন্সপেকশন কোড এবং গ্রেডগুলোকে সহজ বাংলায় অনুবাদ করুন।",
+    lbl_overall_grade: "গাড়ির সামগ্রিক গ্রেড",
+    lbl_map_code: "ম্যাপ কোড / সিম্বল",
+    lbl_severity_level: "ক্ষতির তীব্রতা স্তর",
+    lbl_inspection_translation: "অকশন শিটের অনুবাদ ও বিশ্লেষণ",
+
+    // Traffic simulator
+    traffic_calc_title: "🚦 ঢাকা ট্রাফিক এবং এসি ইভি রেঞ্জ সিমুলেটর",
+    traffic_calc_subtitle: "১০০% এসি সচল রেখে ঢাকার তীব্র জ্যামে ব্যাটারির রেঞ্জ কতটা কমে তা যাচাই করুন।",
+    lbl_select_ev: "ইলেকট্রিক গাড়ি নির্বাচন করুন",
+    lbl_traffic_level: "ঢাকার ট্রাফিক স্তর",
+    lbl_ac_intensity: "এসি কুলিং এর তীব্রতা",
+    lbl_standard_range: "স্ট্যান্ডার্ড রেঞ্জ",
+    lbl_dhaka_actual: "ঢাকার প্রকৃত রেঞ্জ",
+    lbl_range_drain: "⚡ রেঞ্জ ক্ষয়:",
+    lbl_loss: "ক্ষতি",
+
+    // Feed tabs & buttons
+    feed_post_placeholder: "ঢাকার গাড়ি নিয়ে আপনার সর্বশেষ কাজ বা প্রশ্নটি কী?",
+    feed_cat_general: "সাধারণ আলোচনা",
+    feed_cat_builds: "আমার গাড়ি",
+    feed_cat_evtech: "ইভি প্রযুক্তি",
+    feed_cat_auction: "অকশন শিট সাহায্য",
+    feed_btn_post: "পোস্ট করুন",
+
+    // Directory
+    dir_all: "সকল স্থান",
+    dir_chargers: "⚡ চার্জিং স্টেশন",
+    dir_workshops: "🔧 বিশেষায়িত ওয়ার্কশপ",
+    dir_search_placeholder: "এলাকার নাম লিখে খুঁজুন (উদাঃ গুলশান, উত্তরা, পূর্বাচল)...",
+    blog_search_placeholder: "ব্লগ নিবন্ধ খুঁজুন...",
+
+    // Extra
+    dhaka_car_culture: "🔥 ঢাকার গাড়ি সংস্কৃতি",
+    view_all_posts: "সকল পোস্ট দেখুন",
+    spotlight_tag: "কার মিট স্পটলাইট",
+    spotlight_title: "ঢাকা ইভি ও ক্লিন ড্রাইভ মিট ২০২৬",
+    spotlight_desc: "গত শুক্রবার পূর্বাচল এক্সপ্রেসওয়েতে সমবেত হয়েছিল ৫০টিরও বেশি ইলেকট্রিক ও হাইব্রিড গাড়ি। ঢাকার নীরব বিপ্লব ফুটিয়ে তুলেছিল দৃষ্টিনন্দন বিওয়াইডি সিল, টেসলা মডেল ওয়াই এবং আকর্ষণীয় কাস্টমাইজড টয়োটা প্রিয়াস সমূহ।",
+    spotlight_author: "রেদওয়ান হুসাইন দ্বারা লিখিত",
+    likes: "লাইক",
+    comments: "মন্তব্য",
+    call_hub: "কল করুন",
+    landed_approx: "আনুমানিক ল্যান্ডেড মূল্য",
+    specs_review: "স্পেসিফিকেশন ও রিভিউ",
+    suitability: "গ্রাউন্ড ক্লিয়ারেন্স রেটিং",
+    low: "নিচু",
+    moderate: "মাঝারি",
+    excellent: "দারুণ",
+    battery_label: "ব্যাটারি",
+    power_label: "পাওয়ার সিস্টেম",
+    est_range: "আনু. রেঞ্জ",
+    clearance: "ক্লিয়ারেন্স",
+    technical_specs: "প্রযুক্তিগত স্পেসিফিকেশন হাব",
+    modal_est_landed: "আনুমানিক ল্যান্ডেড বাজার মূল্য (ইউএস ডলার রেটের সাথে সংযুক্ত):",
+    // HUD
+    subtab_hud: "🚗 হাড সিমুলেটর",
+    hud_title: "🚗 হলোগ্রাফিক হাড সিমুলেটর",
+    hud_desc: "রিয়েল-টাইম টেলিমেট্রি এবং কাস্টম গাড়ির রঙ প্রদর্শনের ইন্টারেক্টিভ হেড-আপ ডিসপ্লে।",
+    hud_paint: "গাড়ির বাইরের রঙ",
+    hud_start_btn: "ড্রাইভ সিমুলেশন শুরু করুন",
+    hud_stop_btn: "সিমুলেশন থামান",
+    // Highway
+    subtab_highway: "🗺️ হাইওয়ে রেঞ্জ",
+    highway_title: "🗺️ হাইওয়ে রেঞ্জ প্রেডিক্টর",
+    highway_desc: "প্রধান মহাসড়ক জুড়ে প্রত্যাশিত ইভি রেঞ্জ এবং চার্জিং স্টপের হিসেব।",
+    highway_route: "রুট নির্বাচন করুন",
+    highway_vehicle: "গাড়ি নির্বাচন করুন",
+    highway_temp: "বাইরের তাপমাত্রা",
+    highway_traffic: "ট্রাফিক ঘনত্ব",
+    highway_traffic_low: "কম",
+    highway_traffic_med: "মাঝারি",
+    highway_traffic_high: "তীব্র",
+    highway_rain: "বৃষ্টির তীব্রতা",
+    highway_rain_none: "নেই",
+    highway_rain_light: "হালকা",
+    highway_rain_heavy: "ভারী",
+    highway_res_range: "আনু. রেঞ্জ",
+    highway_res_stops: "প্রয়োজনীয় স্টপ",
+    // Sound
+    sound_title: "🔊 ইঞ্জিন সাউন্ডস্কেপ",
+    sound_status_off: "সিস্টেম বন্ধ",
+    sound_status_idle: "সিস্টেম অলস",
+    sound_status_rev: "সিস্টেম রেভিং",
+    sound_tone_hypercar: "হাইপারকার",
+    sound_tone_deep: "ডিপ ইভি হাম",
+    sound_tone_cyber: "সাইবার রাম্বল",
+    sound_pedal: "অ্যাক্সিলারেটর প্যাডেল",
+    // Solar
+    solar_title: "☀️ সোলার ক্যানোপি ট্র্যাকার",
+    solar_desc: "লাইভ সূর্যের অবস্থান এবং আনুমানিক শক্তি শোষণ",
+    solar_intensity: "তীব্রতা",
+    solar_yield: "আনু. ফলন",
+    solar_efficiency: "প্যানেল দক্ষতা",
+    // Compare
+    compare_title: "⚖️ গাড়ি তুলনা করুন",
+    compare_drag_here: "এখানে গাড়ি টেনে আনুন",
+    compare_battery: "ব্যাটারি",
+    compare_range: "রেঞ্জ (কিমি)",
+    compare_power: "পাওয়ার (হর্সপাওয়ার)",
+    compare_clearance: "ক্লিয়ারেন্স (মিমি)",
+    compare_price: "ল্যান্ডেড (টাকা)"
+  }
+};
+
+// 2. SHOWROOM VEHICLE DATASET (Optimized for Bangladesh Market - Bilingual Enabled)
+const SHOWROOM_VEHICLES = [
+  {
+    id: "byd-seal",
+    name_en: "BYD Seal (Premium RWD)",
+    name_bn: "বিওয়াইডি সিল (প্রিমিয়াম আরডব্লিউডি)",
+    type: "EV",
+    body: "Sedan",
+    tagline_en: "Sleek Electric Sports Sedan overtaking Dhaka's luxury segment",
+    tagline_bn: "ঢাকার বিলাসবহুল সেগমেন্টে এগিয়ে থাকা দৃষ্টিনন্দন ইলেকট্রিক স্পোর্টস সেডান",
+    baseCnfUsd: 24000, 
+    image: "https://images.unsplash.com/photo-1617788138017-80ad40651399?auto=format&fit=crop&q=80&w=600",
+    specs: {
+      battery_en: "82.5 kWh LFP Blade",
+      battery_bn: "৮২.৫ কিলোওয়াট-আওয়ার এলএফপি ব্লেড",
+      range_en: "570 km (WLTP)",
+      range_bn: "৫৭০ কিমি (WLTP)",
+      power_en: "312 HP / 230 kW",
+      power_bn: "৩১২ হর্সপাওয়ার / ২৩০ কিলোওয়াট",
+      charging_en: "45 mins (150kW Fast)",
+      charging_bn: "৪৫ মিনিট (১৫০ কিলোওয়াট ফাস্ট)",
+      clearance_en: "120 mm",
+      clearance_bn: "১২০ মিমি",
+      clearanceGrade: "low",
+      clearanceGradeLabel_en: "Low (Requires caution on Dhaka speedbumps)",
+      clearanceGradeLabel_bn: "নিচু (ঢাকার স্পিডবাম্পগুলোতে সতর্কতা প্রয়োজন)"
+    },
+    details_en: "The BYD Seal has taken Dhaka's automotive scene by storm. Offering sports car performance combined with zero emissions, a premium cabin, and advanced cell-to-body LFP batteries. Its low ground clearance means careful driving is needed over local speedbumps, but its value proposition is unmatched in the luxury EV space.",
+    details_bn: "বিওয়াইডি সিল ঢাকার অটোমোটিভ অঙ্গনে ঝড় তুলেছে। এটি স্পোর্টস কারের পারফরম্যান্সের সাথে জিরো এমিশন, প্রিমিয়াম কেবিন এবং উন্নত সেল-টু-বডি এলএফপি ব্যাটারির সমন্বয় অফার করে। এর নিচু গ্রাউন্ড ক্লিয়ারেন্সের কারণে ঢাকার স্পিডবাম্পগুলোতে খুব সাবধানে গাড়ি চালাতে হবে, তবে বিলাসবহুল ইভি সেগমেন্টে এর ভ্যালু প্রোপজিশন সত্যিই অসাধারণ।"
+  },
+  {
+    id: "toyota-corolla-cross",
+    name_en: "Toyota Corolla Cross Hybrid",
+    name_bn: "টয়োটা করোলা ক্রস হাইব্রিড",
+    type: "Hybrid",
+    body: "SUV",
+    tagline_en: "The practical SUV king for Dhaka's flooded monsoon roads",
+    tagline_bn: "ঢাকার বর্ষার জলাবদ্ধ রাস্তাগুলোর জন্য অত্যন্ত ব্যবহারিক এসইউভি রাজা",
+    baseCnfUsd: 19000,
+    image: "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&q=80&w=600",
+    specs: {
+      battery_en: "1.3 kWh NiMH Hybrid",
+      battery_bn: "১.৩ কিলোওয়াট-আওয়ার এনআইএমএইচ হাইব্রিড",
+      range_en: "850+ km (Combined Fuel)",
+      range_bn: "৮৫০+ কিমি (হাইব্রিড ফুয়েল)",
+      power_en: "121 HP / 1.8L Engine",
+      power_bn: "১২১ হর্সপাওয়ার / ১.৮ লিটার ইঞ্জিন",
+      charging_en: "Self-Charging Hybrid",
+      charging_bn: "সেলফ-চার্জিং হাইব্রিড",
+      clearance_en: "161 mm",
+      clearance_bn: "১৬১ মিমি",
+      clearanceGrade: "moderate",
+      clearanceGradeLabel_en: "Moderate (Great for local waterlogging & potholes)",
+      clearanceGradeLabel_bn: "মাঝারি (জলাবদ্ধতা ও গর্তযুক্ত ঢাকার রাস্তার জন্য উপযুক্ত)"
+    },
+    details_en: "The Toyota Corolla Cross Hybrid is the ultimate daily driver in Bangladesh. Combining Toyota's bulletproof hybrid efficiency with high driving height. It breezes over standard local waterlogging, has excellent resale value in Bangladesh, and offers a highly fuel-efficient 20+ km/L in stop-and-go Dhaka traffic.",
+    details_bn: "টয়োটা করোলা ক্রস হাইব্রিড বাংলাদেশে প্রতিদিনের যাতায়াতের জন্য সেরা গাড়ি। টয়োটার নির্ভরযোগ্য হাইব্রিড দক্ষতার সাথে উঁচু ড্রাইভিং হাইটের চমৎকার সমন্বয়। এটি ঢাকার জলাবদ্ধ রাস্তা অনায়াসে পাড়ি দিতে পারে, এর চমৎকার রিসেল ভ্যালু রয়েছে এবং ঢাকার জ্যামেও ২০+ কিমি/লিটার পর্যন্ত মাইলেজ দেয়।"
+  },
+  {
+    id: "wuling-bingo",
+    name_en: "Wuling Bingo EV (Lollipop)",
+    name_bn: "উলিং বিঙ্গো ইভি (ললিপপ)",
+    type: "EV",
+    body: "Hatchback",
+    baseCnfUsd: 11000,
+    tagline_en: "The hyper-cute, affordable electric city hatchback",
+    tagline_bn: "ঢাকার শহরের অলিগলির জন্য সাশ্রয়ী ও অত্যন্ত আকর্ষণীয় ইলেকট্রিক হ্যাচব্যাক",
+    image: "https://images.unsplash.com/photo-1563720223185-11003d516935?auto=format&fit=crop&q=80&w=600",
+    specs: {
+      battery_en: "31.9 kWh LFP",
+      battery_bn: "৩১.৯ কিলোওয়াট-আওয়ার এলএফপি",
+      range_en: "333 km (CLTC)",
+      range_bn: "৩৩৩ কিমি (CLTC)",
+      power_en: "68 HP / 50 kW",
+      power_bn: "৬৮ হর্সপাওয়ার / ৫০ কিলোওয়াট",
+      charging_en: "35 mins (DC Fast)",
+      charging_bn: "৩৫ মিনিট (ডিসি ফাস্ট)",
+      clearance_en: "150 mm",
+      clearance_bn: "১৫০ মিমি",
+      clearanceGrade: "moderate",
+      clearanceGradeLabel_en: "Moderate (Compact & nimble in heavy traffic)",
+      clearanceGradeLabel_bn: "মাঝারি (তীব্র জ্যামে চলার জন্য ছোট ও চটপটে)"
+    },
+    details_en: "Wuling Bingo is one of the most cost-efficient EVs currently imported to Bangladesh. Ideal for navigating the narrow alleys of Old Dhaka and tight parking spaces in Gulshan. With its chic retro styling, robust LFP battery, and extremely low running cost, it is an ideal secondary vehicle for Dhaka families.",
+    details_bn: "উলিং বিঙ্গো বাংলাদেশে আমদানিকৃত সবচেয়ে সাশ্রয়ী ইভিগুলোর একটি। পুরান ঢাকার সরু গলি এবং গুলশানের সংকীর্ণ পার্কিং স্পেসে সহজে চলার জন্য অত্যন্ত উপযোগী। এর আকর্ষণীয় রেট্রো ডিজাইন, মজবুত এলএফপি ব্যাটারি এবং অত্যন্ত কম রানিং খরচের কারণে এটি ঢাকার পরিবারগুলোর জন্য একটি চমৎকার সেকেন্ডারি গাড়ি।"
+  },
+  {
+    id: "tesla-model-3",
+    name_en: "Tesla Model 3 (Highland)",
+    name_bn: "টেসলা মডেল ৩ (হাইল্যান্ড)",
+    type: "EV",
+    body: "Sedan",
+    baseCnfUsd: 26000,
+    tagline_en: "The tech enthusiast's ultimate software-first machine",
+    tagline_bn: "প্রযুক্তিপ্রেমীদের জন্য সেরা সফটওয়্যার-ভিত্তিক চমৎকার মেশিন",
+    image: "https://images.unsplash.com/photo-1619767886558-efdc259cde1a?auto=format&fit=crop&q=80&w=600",
+    specs: {
+      battery_en: "60 kWh LFP",
+      battery_bn: "৬০ কিলোওয়াট-আওয়ার এলএফপি",
+      range_en: "513 km (WLTP)",
+      range_bn: "৫১৩ কিমি (WLTP)",
+      power_en: "283 HP / 208 kW",
+      power_bn: "২৮৩ হর্সপাওয়ার / ২০৮ কিলোওয়াট",
+      charging_en: "25 mins (Supercharger)",
+      charging_bn: "২৫ মিনিট (সুপারচার্জার)",
+      clearance_en: "138 mm",
+      clearance_bn: "১৩৮ মিমি",
+      clearanceGrade: "low",
+      clearanceGradeLabel_en: "Low (Requires careful angles on tall speedbumps)",
+      clearanceGradeLabel_bn: "নিচু (স্পিডবাম্পগুলোতে সাবধানে এঙ্গেল করে চালাতে হবে)"
+    },
+    details_en: "The new Tesla Model 3 Highland edition brings exceptional soundproofing, a redesigned sleek facade, and remarkable motor efficiency to Bangladesh. Tesla's Autopilot features offer comfort, though restricted by chaotic Dhaka traffic lanes. The perfect computer-on-wheels for tech-forward Bangladeshi drivers.",
+    details_bn: "নতুন টেসলা মডেল ৩ হাইল্যান্ড সংস্করণটি বাংলাদেশে চমৎকার সাউন্ডপ্রুফিং, একটি নতুন আকর্ষণীয় ডিজাইন এবং অসাধারণ মোটর দক্ষতা নিয়ে এসেছে। টেসলার অটোপাইলট ফিচার আরামদায়ক ড্রাইভিং অফার করে, যদিও ঢাকার বিশৃঙ্খল ট্রাফিকে এটি কিছুটা সীমাবদ্ধ। প্রযুক্তিপ্রেমী বাংলাদেশি চালকদের জন্য এটি চাকার উপর নিখুঁত একটি কম্পিউটার।"
+  },
+  {
+    id: "mg4-ev",
+    name_en: "MG4 EV (Luxury)",
+    name_bn: "এমজি৪ ইভি (লাক্সারি)",
+    type: "EV",
+    body: "SUV",
+    baseCnfUsd: 17500,
+    tagline_en: "Sporty, sharp crossover styling with European handling",
+    tagline_bn: "ইউরোপীয় হ্যান্ডলিং সহ স্পোর্টি এবং চমৎকার ক্রসওভার স্টাইলিং",
+    image: "https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&q=80&w=600",
+    specs: {
+      battery_en: "64 kWh Ternary Lithium",
+      battery_bn: "৬৪ কিলোওয়াট-আওয়ার টারনারি লিথিয়াম",
+      range_en: "435 km (WLTP)",
+      range_bn: "৪৩৫ কিমি (WLTP)",
+      power_en: "201 HP / 150 kW",
+      power_bn: "২০১ হর্সপাওয়ার / ১৫০ কিলোওয়াট",
+      charging_en: "32 mins (DC Fast)",
+      charging_bn: "৩২ মিনিট (ডিসি ফাস্ট)",
+      clearance_en: "150 mm",
+      clearance_bn: "১৫০ মিমি",
+      clearanceGrade: "moderate",
+      clearanceGradeLabel_en: "Moderate (Comfortable clearance for flyover ramps)",
+      clearanceGradeLabel_bn: "মাঝারি (ফ্লাইওভারের র‍্যাম্পের জন্য আরামদায়ক ক্লিয়ারেন্স)"
+    },
+    details_en: "MG Bangladesh has created a strong dealer support network, making the MG4 EV an incredibly secure electric purchase. It features sharp futuristic rear spoilers, rear-wheel drive fun, and a 5-star Euro NCAP safety rating. An ideal choice for families wanting performance, design, and reliable service support.",
+    details_bn: "এমজি বাংলাদেশ একটি শক্তিশালী ডিলার সাপোর্ট নেটওয়ার্ক তৈরি করেছে, যা এমজি৪ ইভি-কে একটি নিরাপদ ইলেকট্রিক পারচেজে পরিণত করেছে। এতে রয়েছে ফিউচারিস্টিক স্পয়লার, রিয়ার-হুইল ড্রাইভের দারুণ মজা এবং ৫-স্টার সেফটি রেটিং। পারফরম্যান্স, ডিজাইন এবং নির্ভরযোগ্য সার্ভিস সাপোর্ট চাওয়া পরিবারগুলোর জন্য একটি সেরা পছন্দ।"
+  },
+  {
+    id: "toyota-harrier-hybrid",
+    name_en: "Toyota Harrier Hybrid (Z Pack)",
+    name_bn: "টয়োটা হ্যারিয়ার হাইব্রিড (জেড প্যাক)",
+    type: "Hybrid",
+    body: "SUV",
+    baseCnfUsd: 32000,
+    tagline_en: "The absolute premium status symbol of Bangladesh's roads",
+    tagline_bn: "বাংলাদেশের রাস্তায় আভিজাত্য ও মর্যাদার অনন্য প্রতীক",
+    image: "https://images.unsplash.com/photo-1606016159991-dfe4f2746ad5?auto=format&fit=crop&q=80&w=600",
+    specs: {
+      battery_en: "1.6 kWh Hybrid battery",
+      battery_bn: "১.৬ কিলোওয়াট-আওয়ার হাইব্রিড ব্যাটারি",
+      range_en: "1000+ km (Combined Fuel)",
+      range_bn: "১০০০+ কিমি (হাইব্রিড ফুয়েল)",
+      power_en: "218 HP / 2.5L Engine",
+      power_bn: "২১৮ হর্সপাওয়ার / ২.৫ লিটার ইঞ্জিন",
+      charging_en: "Self-Charging Hybrid",
+      charging_bn: "সেলফ-চার্জিং হাইব্রিড",
+      clearance_en: "190 mm",
+      clearance_bn: "১৯০ মিমি",
+      clearanceGrade: "excellent",
+      clearanceGradeLabel_en: "Excellent (Zero worries about flooding or deep potholes)",
+      clearanceGradeLabel_bn: "দারুণ (জলাবদ্ধতা বা গভীর গর্ত নিয়ে কোনো দুশ্চিন্তা নেই)"
+    },
+    details_en: "The Toyota Harrier has long been the gold standard of premium SUVs in Bangladesh. The hybrid version packs a massive 2.5-liter engine with active electric-assist motors, providing smooth, luxurious, and hushed cruising. It commands supreme prestige on Dhaka highways and handles rural roads with effortless grace.",
+    details_bn: "টয়োটা হ্যারিয়ার দীর্ঘ দিন ধরে বাংলাদেশে প্রিমিয়াম এসইউভির গোল্ড স্ট্যান্ডার্ড। এর হাইব্রিড সংস্করণে রয়েছে একটি শক্তিশালী ২.৫ লিটারের ইঞ্জিন ও ইলেকট্রিক মোটর, যা অত্যন্ত মসৃণ এবং বিলাসবহুল ড্রাইভিং অভিজ্ঞতা দেয়। এটি ঢাকার রাস্তায় অত্যন্ত রাজকীয় মর্যাদা লাভ করে এবং গ্রামীণ পথগুলো অনায়াসে পাড়ি দেয়।"
+  },
+  {
+    id: "honda-vezel-hybrid",
+    name_en: "Honda Vezel Hybrid (Z Pack)",
+    name_bn: "হোন্ডা ভেজেল হাইব্রিড (জেড প্যাক)",
+    type: "Hybrid",
+    body: "SUV",
+    baseCnfUsd: 18500,
+    tagline_en: "The sporty, sleek crossover defining Dhaka's middle-class luxury",
+    tagline_bn: "ঢাকার মধ্যবিত্তের আভিজাত্যকে সংজ্ঞায়িত করা চমৎকার স্পোর্টি ক্রসওভার",
+    image: "https://images.unsplash.com/photo-1619767886558-efdc259cde1a?auto=format&fit=crop&q=80&w=600",
+    specs: {
+      battery_en: "0.9 kWh Li-ion Hybrid",
+      battery_bn: "০.৯ কিলোওয়াট-আওয়ার লি-আয়ন হাইব্রিড",
+      range_en: "750+ km (Combined Fuel)",
+      range_bn: "৭৫০+ কিমি (হাইব্রিড ফুয়েল)",
+      power_en: "152 HP / 1.5L i-DCD Engine",
+      power_bn: "১৫২ হর্সপাওয়ার / ১.৫ লিটার i-DCD ইঞ্জিন",
+      charging_en: "Self-Charging Hybrid",
+      charging_bn: "সেলফ-চার্জিং হাইব্রিড",
+      clearance_en: "185 mm",
+      clearance_bn: "১৮৫ মিমি",
+      clearanceGrade: "excellent",
+      clearanceGradeLabel_en: "Excellent (Clears high Dhaka speedbumps easily)",
+      clearanceGradeLabel_bn: "দারুণ (ঢাকার উঁচু স্পিডবাম্পগুলো অনায়াসে পার হয়)"
+    },
+    details_en: "The Honda Vezel Hybrid is a staple on Bangladeshi roads. Its sharp, sporty coupe-SUV silhouette combines excellent cabin space with a sophisticated dual-clutch hybrid drivetrain. Offering great resale value and high ground clearance, it is a highly practical choice for navigating urban traffic and rain-flooded streets alike.",
+    details_bn: "হোন্ডা ভেজেল হাইব্রিড বাংলাদেশের রাস্তায় খুবই পরিচিত একটি নাম। এর আকর্ষণীয় স্পোর্টি কুপ-এসইউভি ডিজাইন, চমৎকার কেবিন স্পেস and অত্যাধুনিক ডুয়াল-ক্লাচ হাইব্রিড ড্রাইভট্রেনের দারুণ সমন্বয়। চমৎকার রিসেল ভ্যালু এবং ভালো গ্রাউন্ড ক্লিয়ারেন্সের কারণে এটি ঢাকার ট্রাফিক ও বৃষ্টির জলাবদ্ধ রাস্তায় চলার জন্য দারুণ উপযোগী।"
+  },
+  {
+    id: "nissan-xtrail-epower",
+    name_en: "Nissan X-Trail e-POWER (4WD)",
+    name_bn: "নিসান এক্স-ট্রেইল ই-পাওয়ার (4WD)",
+    type: "Hybrid",
+    body: "SUV",
+    baseCnfUsd: 31000,
+    tagline_en: "100% electric motor drive with zero range anxiety",
+    tagline_bn: "রেঞ্জ নিয়ে কোনো দুশ্চিন্তা ছাড়াই ১০০% ইলেকট্রিক মোটরের ড্রাইভিং অনুভূতি",
+    image: "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&q=80&w=600",
+    specs: {
+      battery_en: "2.1 kWh Li-ion e-POWER",
+      battery_bn: "২.১ কিলোওয়াট-আওয়ার লি-আয়ন ই-পাওয়ার",
+      range_en: "900+ km (Combined Fuel)",
+      range_bn: "৯০০+ কিমি (হাইব্রিড ফুয়েল)",
+      power_en: "211 HP / Dual Motors",
+      power_bn: "২১১ হর্সপাওয়ার / ডুয়াল মোটরস",
+      charging_en: "Self-Charging (VC-Turbo Gen)",
+      charging_bn: "সেলফ-চার্জিং (ভিসি-টার্বো জেনারেটর)",
+      clearance_en: "205 mm",
+      clearance_bn: "২০৫ মিমি",
+      clearanceGrade: "excellent",
+      clearanceGradeLabel_en: "Excellent (Breezes through deep potholes & monsoons)",
+      clearanceGradeLabel_bn: "দারুণ (গভীর গর্ত ও বর্ষার জলাবদ্ধতা অনায়াসে পাড়ি দেয়)"
+    },
+    details_en: "Nissan's e-POWER system is unique: the wheels are 100% driven by electric motors, while a highly efficient 1.5L variable compression turbo engine acts solely as an onboard generator to charge the battery. This gives Dhaka buyers the instant response and quiet smoothness of an EV without ever needing to plug in.",
+    details_bn: "নিসানের ই-পাওয়ার প্রযুক্তিটি অনন্য: চাকাগুলো পুরোপুরি ইলেকট্রিক মোটর দ্বারা চালিত হয়, অন্যদিকে একটি দক্ষ ১.৫ লিটারের টার্বো ইঞ্জিন কেবলমাত্র ব্যাটারি চার্জ করার জন্য জেনারেটর হিসেবে কাজ করে। এটি ঢাকার ক্রেতাদের চার্জ করার ঝামেলা ছাড়াই একটি ইভির তাৎক্ষণিক রেসপন্স এবং নিস্তব্ধতা প্রদান করে।"
+  },
+  {
+    id: "toyota-axio-hybrid",
+    name_en: "Toyota Corolla Axio Hybrid",
+    name_bn: "টয়োটা করোলা এক্সিও হাইব্রিড",
+    type: "Hybrid",
+    body: "Sedan",
+    baseCnfUsd: 12500,
+    tagline_en: "The absolute budget hybrid king of daily Dhaka commuting",
+    tagline_bn: "ঢাকার দৈনিক যাতায়াতের জন্য সেরা সাশ্রয়ী বাজেট হাইব্রিড রাজা",
+    image: "https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&q=80&w=600",
+    specs: {
+      battery_en: "0.9 kWh NiMH Hybrid",
+      battery_bn: "০.৯ কিলোওয়াট-আওয়ার এনআইএমএইচ হাইব্রিড",
+      range_en: "800+ km (Combined Fuel)",
+      range_bn: "৮০০+ কিমি (হাইব্রিড ফুয়েল)",
+      power_en: "73 HP / 1.5L Atkinson Engine",
+      power_bn: "৭৩ হর্সপাওয়ার / ১.৫ লিটার অ্যাটকিনসন ইঞ্জিন",
+      charging_en: "Self-Charging Hybrid",
+      charging_bn: "সেলফ-চার্জিং হাইব্রিড",
+      clearance_en: "160 mm",
+      clearance_bn: "১৬০ মিমি",
+      clearanceGrade: "moderate",
+      clearanceGradeLabel_en: "Moderate (Standard sedan height, drive with care)",
+      clearanceGradeLabel_bn: "মাঝারি (স্ট্যান্ডার্ড সেডান উচ্চতা, সাবধানে ড্রাইভ করুন)"
+    },
+    details_en: "The Toyota Axio Hybrid is the unsung hero of corporate Dhaka. Celebrated for its legendary durability, low running cost, and cheap spare parts availability across Bangladesh. Delivering an outstanding 24+ km/L fuel economy on highways, it is the ultimate economical commuter sedan for Bangladeshi families.",
+    details_bn: "টয়োটা এক্সিও হাইব্রিড ঢাকার করপোরেট পেশাদারদের কাছে অত্যন্ত জনপ্রিয় ও বিশ্বস্ত। এর কিংবদন্তিতুল্য স্থায়িত্ব, কম রানিং খরচ এবং সহজলভ্য সস্তা পার্টসের জন্য এটি সুপরিচিত। হাইওয়েতে ২৪+ কিমি/লিটার পর্যন্ত অসাধারণ মাইলেজ দেওয়া এই গাড়িটি যেকোনো মধ্যবিত্ত পরিবারের জন্য অত্যন্ত লাভজনক।"
+  },
+  {
+    id: "toyota-premio",
+    name_en: "Toyota Premio (F Grade)",
+    name_bn: "টয়োটা প্রিমিও (এফ গ্রেড)",
+    type: "Hybrid",
+    body: "Sedan",
+    baseCnfUsd: 18000,
+    tagline_en: "The gold standard of elegance and executive prestige in Bangladesh",
+    tagline_bn: "বাংলাদেশের আভিজাত্য এবং করপোরেট মর্যাদার অন্যতম স্বর্ণমান",
+    image: "https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&q=80&w=600",
+    specs: {
+      battery_en: "1.5L Atkinson Engine with Hybrid Synergy",
+      battery_bn: "১.৫ লিটার অ্যাটকিনসন ইঞ্জিন ও হাইব্রিড সিস্টেম",
+      range_en: "900+ km (Combined Fuel)",
+      range_bn: "৯০০+ কিমি (হাইব্রিড ফুয়েল)",
+      power_en: "109 HP / 1.5L Engine",
+      power_bn: "১০৯ হর্সপাওয়ার / ১.৫ লিটার ইঞ্জিন",
+      charging_en: "Self-Charging Hybrid",
+      charging_bn: "সেলফ-চার্জিং হাইব্রিড",
+      clearance_en: "160 mm",
+      clearance_bn: "১৬০ মিমি",
+      clearanceGrade: "moderate",
+      clearanceGradeLabel_en: "Moderate (Excellent standard executive sedan height)",
+      clearanceGradeLabel_bn: "মাঝারি (চমৎকার স্ট্যান্ডার্ড এক্সিকিউটিভ সেডান উচ্চতা)"
+    },
+    details_en: "The Toyota Premio has been an absolute household legend and status symbol in Bangladesh for decades. Known for its luxurious wooden trim interior, whisper-quiet cabin insulation, and supreme passenger legroom. The 1.5L hybrid engine F Grade brings incredible modern fuel efficiency to this classic executive symbol.",
+    details_bn: "টয়োটা প্রিমিও গত কয়েক দশক ধরে বাংলাদেশে একটি অত্যন্ত জনপ্রিয় পারিবারিক লিজেন্ড এবং স্ট্যাটাস সিম্বল। এর মার্জিত কাঠের ট্রিম ইন্টেরিয়র, নিস্তব্ধ কেবিন এবং সর্বোচ্চ লেগরুমের জন্য এটি অত্যন্ত সমাদৃত। ১.৫ লিটার হাইব্রিড ইঞ্জিনের এফ গ্রেড সংস্করণটি এই ক্লাসিক করপোরেট প্রতীকে দারুণ ফুয়েল এফিসিয়েন্সি যোগ করেছে।"
+  },
+  {
+    id: "toyota-aqua",
+    name_en: "Toyota Aqua (G Grade)",
+    name_bn: "টয়োটা অ্যাকুয়া (জি গ্রেড)",
+    type: "Hybrid",
+    body: "Hatchback",
+    baseCnfUsd: 9500,
+    tagline_en: "The absolute fuel-efficiency king of Bangladeshi households",
+    tagline_bn: "বাংলাদেশি পরিবারগুলোর যাতায়াতের জন্য সেরা ফুয়েল-এফিসিয়েন্ট কিং",
+    image: "https://images.unsplash.com/photo-1563720223185-11003d516935?auto=format&fit=crop&q=80&w=600",
+    specs: {
+      battery_en: "0.9 kWh Hybrid Synergy",
+      battery_bn: "০.৯ কিলোওয়াট-আওয়ার হাইব্রিড সিনার্জি",
+      range_en: "950+ km (Combined Fuel)",
+      range_bn: "৯৫০+ কিমি (হাইব্রিড ফুয়েল)",
+      power_en: "99 HP / 1.5L Atkinson Engine",
+      power_bn: "৯৯ হর্সপাওয়ার / ১.৫ লিটার অ্যাটকিনসন ইঞ্জিন",
+      charging_en: "Self-Charging Hybrid",
+      charging_bn: "সেলফ-চার্জিং হাইব্রিড",
+      clearance_en: "140 mm",
+      clearance_bn: "১৪০ মিমি",
+      clearanceGrade: "low",
+      clearanceGradeLabel_en: "Low (Requires angles on tall speedbumps)",
+      clearanceGradeLabel_bn: "নিচু (ঢাকার উঁচু স্পিডবাম্পগুলোতে সতর্কতা প্রয়োজন)"
+    },
+    details_en: "The Toyota Aqua is celebrated across Bangladesh as the ultimate fuel saver. Reaching up to 26+ km/L on highways, it is a highly reliable urban hatchback. The premium G Grade adds leather-wrapped details, projector headlamps, and advanced safety features, making it the perfect commuter vehicle.",
+    details_bn: "টয়োটা অ্যাকুয়া বাংলাদেশে জ্বালানি সাশ্রয়ের রাজা হিসেবে পরিচিত। হাইওয়েতে ২৬+ কিমি/লিটার পর্যন্ত মাইলেজ দেওয়া এই হ্যাচব্যাকটি অত্যন্ত নির্ভরযোগ্য। প্রিমিয়াম জি গ্রেড সংস্করণটিতে যুক্ত হয়েছে লেদার ইন্টেরিয়র, প্রজেক্টর হেডল্যাম্প এবং আধুনিক সেফটি ফিচার, যা এটিকে একটি নিখুঁত দৈনিক যাতায়াতের বাহন করে তোলে।"
+  },
+  {
+    id: "toyota-fielder",
+    name_en: "Toyota Fielder Hybrid",
+    name_bn: "টয়োটা ফিল্ডার হাইব্রিড",
+    type: "Hybrid",
+    body: "SUV",
+    baseCnfUsd: 10500,
+    tagline_en: "Bangladesh's ultimate family and utility hybrid wagon",
+    tagline_bn: "পারিবারিক এবং বাণিজ্যিক ব্যবহারের জন্য বাংলাদেশের সেরা হাইব্রিড ওয়াগন",
+    image: "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&q=80&w=600",
+    specs: {
+      battery_en: "0.9 kWh Hybrid Synergy",
+      battery_bn: "০.৯ কিলোওয়াট-আওয়ার হাইব্রিড সিনার্জি",
+      range_en: "850+ km (Combined Fuel)",
+      range_bn: "৮৫০+ কিমি (হাইব্রিড ফুয়েল)",
+      power_en: "99 HP / 1.5L Engine",
+      power_bn: "৯৯ হর্সপাওয়ার / ১.৫ লিটার ইঞ্জিন",
+      charging_en: "Self-Charging Hybrid",
+      charging_bn: "সেলফ-চার্জিং হাইব্রিড",
+      clearance_en: "160 mm",
+      clearance_bn: "১৬০ মিমি",
+      clearanceGrade: "moderate",
+      clearanceGradeLabel_en: "Moderate (Excellent family utility wagon height)",
+      clearanceGradeLabel_bn: "মাঝারি (পারিবারিক ও ইউটিলিটি ওয়াগনের জন্য চমৎকার ক্লিয়ারেন্স)"
+    },
+    details_en: "The Toyota Corolla Fielder Hybrid is arguably the most versatile and durable wagon in Bangladesh. Beloved by local businesses and family travelers alike for its massive cargo space, flat-folding rear seats, and bulletproof hybrid reliability. The ideal workhorse for city and cross-country BD trips.",
+    details_bn: "টয়োটা করোলা ফিল্ডার হাইব্রিড নিঃসন্দেহে বাংলাদেশের সবচেয়ে বহুমুখী এবং টেকসই ওয়াগন। এর বিশাল বুট স্পেস, সম্পূর্ণ ফ্ল্যাট ভাঁজ করা পেছনের সিট এবং অত্যন্ত নির্ভরযোগ্য হাইব্রিড ইঞ্জিনের জন্য এটি ব্যবসায়ী ও পরিবারগুলোর অত্যন্ত প্রিয়। এটি শহর এবং ঢাকার বাইরে ভ্রমণের জন্য চমৎকার একটি নির্ভরযোগ্য বাহন।"
+  }
+];
+
+// 3. MOCK COMMUNITY POSTS DATASET
+let MOCK_COMMUNITY_POSTS = [
+  {
+    id: "post-1",
+    authorName: "Tanvir Rahman",
+    avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=100",
+    timeAgo: "2 hours ago",
+    category: "EV-Tech",
+    title: "⚡ BYD Blade Battery vs Dhaka Summer Heat?",
+    content: "Has anyone experienced thermal throttling on their BYD Seal during these extreme 40-degree Dhaka afternoons? Hit 100% AC and drove from Uttara to Gulshan today—battery temp stayed remarkably stable, but wanted to check if anyone noticed range drops due to cooling systems running flat out?",
+    likes: 34,
+    liked: false,
+    commentsCount: 9
+  },
+  {
+    id: "post-2",
+    authorName: "Mahir Adnan",
+    avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&q=80&w=100",
+    timeAgo: "5 hours ago",
+    category: "Auction-Sheet",
+    title: "🔍 USS Auction Sheet Verifications - Saved me from a disaster!",
+    content: "Just imported a Toyota Corolla Fielder Hybrid. The local dealer claimed it was a 'Grade 4.5A pristine import.' I did a check on the USS auction chassis database using a sheet verifier: turned out it was a Grade R accident repair car with a replaced left side fender! PLEASE verify auction sheets before handing over booking money, guys. Best 1000 BDT spent.",
+    likes: 56,
+    liked: true,
+    commentsCount: 14
+  },
+  {
+    id: "post-3",
+    authorName: "Raihan Chowdhury",
+    avatar: "https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?auto=format&fit=crop&q=80&w=100",
+    timeAgo: "1 day ago",
+    category: "Builds",
+    title: "🔥 Dropped my Aqua Hybrid on TEIN Coil-overs!",
+    content: "Wanted to show off the new stance! Just fitted TEIN Flex Z coilovers on my aqua. Dhaka speedbumps are crying, but the highway stability on Dhaka-Mawa expressway is now absolutely mental. Body roll is completely gone! Let me know if you want the contact of the shop in Tejgaon that did the installation.",
+    likes: 89,
+    liked: false,
+    commentsCount: 22
+  }
+];
+
+// Load saved community posts if available
+if (localStorage.getItem("MOCK_COMMUNITY_POSTS")) {
+  try {
+    MOCK_COMMUNITY_POSTS = JSON.parse(localStorage.getItem("MOCK_COMMUNITY_POSTS"));
+  } catch (e) {
+    console.error("Error parsing community posts", e);
+  }
+} else {
+  // Store default posts for the first time
+  localStorage.setItem("MOCK_COMMUNITY_POSTS", JSON.stringify(MOCK_COMMUNITY_POSTS));
+}
+
+// 4. MOCK DIRECTORY DATABASE (EV Chargers & Specialist Workshops)
+const DIRECTORY_PLACES = [
+  {
+    id: "dir-1",
+    name: "Tejgaon Shell EV Supercharger Hub",
+    type: "charger",
+    area: "Tejgaon, Dhaka",
+    amenities: "⚡ 120kW DC Dual Charger (CCS2) | 22kW AC Type 2 charger | Lounge with Wi-Fi & Coffee shop",
+    status: "active",
+    statusLabel: "Active - 2 of 2 bays free",
+    contact: "+8801711223344"
+  },
+  {
+    id: "dir-2",
+    name: "Hybrid Battery Specialist BD",
+    type: "workshop",
+    area: "Pragati Sarani, Dhaka",
+    amenities: "🔧 Specialized in Hybrid Battery Cell Balancing, Replacement (Lexus, Toyota, Honda), and cooling service.",
+    status: "active",
+    statusLabel: "Open (Booking Required)",
+    contact: "+8801999887766"
+  },
+  {
+    id: "dir-3",
+    name: "Purbachal Expressway Fast Charger",
+    type: "charger",
+    area: "Purbachal, Dhaka",
+    amenities: "⚡ 60kW DC Fast Charger (CCS2/GB-T combo) | Snack kiosk nearby",
+    status: "active",
+    statusLabel: "Active - 1 bay free",
+    contact: "+8801811556677"
+  },
+  {
+    id: "dir-4",
+    name: "Apex Auto Care & Detailing Studio",
+    type: "workshop",
+    area: "Gulshan-1, Dhaka",
+    amenities: "🔧 High-end Paint Correction, Graphene Coatings, and under-chassis armor coatings (highly recommended for low EVs).",
+    status: "active",
+    statusLabel: "Open - 4 bays open",
+    contact: "+8801611334455"
+  },
+  {
+    id: "dir-5",
+    name: "Uttara Sector 11 Public Charger",
+    type: "charger",
+    area: "Uttara, Dhaka",
+    amenities: "⚡ 7kW AC Charger (Type 2) | Residential public lane",
+    status: "inactive",
+    statusLabel: "Temporary Offline (Grid Maintenance)",
+    contact: "+8801555112233"
+  },
+  {
+    id: "dir-6",
+    name: "Dhanmondi Charging Point",
+    type: "charger",
+    area: "Dhanmondi Rd 27, Dhaka",
+    amenities: "⚡ 22kW AC Type 2 Fast Charger | Location inside commercial mall parking lot | Café and restroom accessible",
+    status: "active",
+    statusLabel: "Active - 1 of 1 bays free",
+    contact: "+8801711990011"
+  },
+  {
+    id: "dir-7",
+    name: "Mirpur EV & Hybrid Care Clinic",
+    type: "workshop",
+    area: "Mirpur 10, Dhaka",
+    amenities: "🔧 Comprehensive diagnostics scanner, hybrid battery conditioning, ABS actuator repairs, and suspension tuning.",
+    status: "active",
+    statusLabel: "Open - Call ahead",
+    contact: "+8801811224466"
+  }
+];
+
+// 5. JAPANESE AUCTION SHEET KNOWLEDGE DB [NEW]
+const AUCTION_SHEET_GRADES = {
+  "S": { title: "Grade S / 6", desc: "Brand New / Showroom quality. Undriven vehicle since rolling off factory floor, with odometer showing under 50 km." },
+  "5": { title: "Grade 5", desc: "Flawless reconditioned car. Under 5,000 km mileage. Exterior panels and interior are in mint factory condition." },
+  "4.5": { title: "Grade 4.5", desc: "Excellent reconditioned grade (Highly Recommended). Excellent interior & exterior. Minor hairline blemishes that are barely noticeable." },
+  "4": { title: "Grade 4", desc: "Very Good reconditioned grade (Standard BD Import). May show very minor scratches, tiny dents, or light interior bolster wear. Reliable." },
+  "3.5": { title: "Grade 3.5", desc: "Good/Average reconditioned grade. Body panels will show visible scratches, small dents, or minor carpet blemishes. Easily fixable by local denting shops." },
+  "3": { title: "Grade 3", desc: "Average condition. Visible scratches and noticeable panel dents present. Requires minor paint touch-ups and extensive detailing." },
+  "R": { title: "Grade R / A", desc: "Repaired/Restored vehicle (Accident history). Car suffered collision damage in Japan but was fully repaired by manufacturer-certified standards. Look out for chassis frame markings!" },
+  "XX": { title: "Grade XX", desc: "Unrepaired damaged vehicle. Heavy collision panel damages. Typically bought by salvage yards or parts suppliers." }
+};
+
+const AUCTION_SHEET_SYMBOLS = {
+  "none": "No additional inspector map symbols selected.",
+  "A": {
+    name: "A (Scratch)",
+    levels: {
+      1: "Hairline scratch. Can be easily removed via simple detailing compound buffing.",
+      2: "Noticeable scratch, but does not penetrate the prime paint clear-coat. Recommended touchup.",
+      3: "Deep, long scratch penetrating into the primary paint. Requires spray touch-up.",
+      4: "Severe scraping. Metal panel underneath is exposed. High risk of corrosion if untreated."
+    }
+  },
+  "U": {
+    name: "U (Dent)",
+    levels: {
+      1: "Tiny dimple dent, smaller than a coin. Barely visible unless inspected at an angle.",
+      2: "Small dent. Visible to the naked eye. Can be easily restored using local paintless dent repair (PDR).",
+      3: "Medium creased dent. Requires professional panel pulling and block sanding.",
+      4: "Severe denting. The panel is structural crumpled. Body shop filler work is mandatory."
+    }
+  },
+  "W": {
+    name: "W (Repair / Wavy Paint)",
+    levels: {
+      1: "Extremely high-quality Japanese repair. Paint is wavy but matches factory texture under standard light.",
+      2: "Slightly visible wave repair. Minor color mismatch can be seen under close inspection.",
+      3: "Poor wave repair. Heavy body filler compound detected underneath panel. Prone to cracking.",
+      4: "Extensive panels repair. Thick bondo compound and mismatched respray clearly visible."
+    }
+  },
+  "S": {
+    name: "S (Rust)",
+    levels: {
+      1: "Underbody pin-head surface rust. Normal for vehicles originating from cold Japanese snowy areas.",
+      2: "Visible rust spots forming on under-chassis. Strongly recommend anti-rust undercoating immediately.",
+      3: "Deep structural under-car rust. Demands grinding and active rust-converter coating.",
+      4: "Severe sheet metal rust holes. Avoid import unless pre-negotiated for scrap salvage."
+    }
+  },
+  "C": {
+    name: "C (Corrosion)",
+    levels: {
+      1: "Minor localized under-chassis scale rust. Paint is bubbling slightly near mounting brackets.",
+      2: "Rust corrosion eating panel corners. Demands prompt sandblast grinding.",
+      3: "Advanced structural oxidation. Suspension mounting brackets show structural deterioration.",
+      4: "Severe frame corrosion. Structural integrity compromised. Safety hazard."
+    }
+  },
+  "X": {
+    name: "X (Needs Replacement)",
+    levels: {
+      1: "Panel has major structural tearing or deep damage that cannot be safely dent-pulled. Needs a complete new panel.",
+      2: "Panel has major structural tearing or deep damage that cannot be safely dent-pulled. Needs a complete new panel.",
+      3: "Panel has major structural tearing or deep damage that cannot be safely dent-pulled. Needs a complete new panel.",
+      4: "Panel has major structural tearing or deep damage that cannot be safely dent-pulled. Needs a complete new panel."
+    }
+  },
+  "XX": {
+    name: "XX (Panel Replaced)",
+    levels: {
+      1: "Panel has already been replaced with an OEM part during Japanese service repairs. (Common on front fenders).",
+      2: "Panel has already been replaced with an OEM part during Japanese service repairs. (Common on front fenders).",
+      3: "Panel has already been replaced with an OEM part during Japanese service repairs. (Common on front fenders).",
+      4: "Panel has already been replaced with an OEM part during Japanese service repairs. (Common on front fenders)."
+    }
+  }
+};
+
+// 5.5 PREMIUM DYNAMIC CAR BLOG DATASET [NEW]
+const BLOG_POSTS = [
+  {
+    id: "blog-1",
+    title_en: "Dhaka to Cox's Bazar EV Roadtrip Guide: Charging & Route Planning",
+    title_bn: "ঢাকা থেকে কক্সবাজার ইভি রোড ট্রিপ গাইড: চার্জিং ও রুট প্ল্যানিং",
+    summary_en: "Can you actually drive an electric vehicle from Dhaka to Cox's Bazar? We outline the active fast charging hubs, optimal highway speeds, and highway mileage tips.",
+    summary_bn: "আপনি কি সত্যিই ঢাকা থেকে কক্সবাজারে একটি ইলেকট্রিক গাড়ি চালাতে পারবেন? আমরা সচল ফাস্ট চার্জিং স্টেশন, আদর্শ গতি এবং হাইওয়েতে রেঞ্জ বাড়ানোর টিপসগুলো তুলে ধরছি।",
+    content_en: "Yes, you can! With the rapid expansion of highway DC fast chargers, driving your BYD Seal or Tesla Model Y from Dhaka to Cox's Bazar is now fully viable. The journey spans roughly 400 km. Your first critical stop is the Comilla Highway Fast Charger (approx. 100 km). Charge for 20 minutes while enjoying a quick snack. Next, stop at Chittagong Outer Ring Road Charger for a top-up. Keep your speed around 80-90 km/h on the tollways for maximum range efficiency. Ensure AC is on Eco mode to save 8-10% battery life.",
+    content_bn: "হ্যাঁ, আপনি পারবেন! হাইওয়ে ডিসি ফাস্ট চার্জারের দ্রুত সম্প্রসারণের সাথে, ঢাকা থেকে কক্সবাজারে আপনার বিওয়াইডি সিল বা টেসলা মডেল ওয়াই ড্রাইভ করা এখন পুরোপুরি বাস্তবসম্মত। এই যাত্রা প্রায় ৪০০ কিলোমিটার। আপনার প্রথম গুরুত্বপূর্ণ স্টপ হলো কুমিল্লা হাইওয়ে ফাস্ট চার্জার (প্রায় ১০০ কিমি)। সেখানে ২০ মিনিট চার্জ দিয়ে একটি কুইক স্ন্যাক্স উপভোগ করুন। এরপর, চট্টগ্রাম আউটার রিং রোড চার্জারে টপ-আপ করুন। সর্বোচ্চ রেঞ্জ দক্ষতার জন্য এক্সপ্রেসওয়েতে গতি ৮০-৯০ কিমি/ঘণ্টার কাছাকাছি রাখুন। ৮-১০% ব্যাটারি বাঁচাতে এসি ইকো মোডে রাখুন।",
+    image: "https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&q=80&w=600",
+    category_en: "Road Trip",
+    category_bn: "রোড ট্রিপ",
+    author_en: "Sajid Al-Mahi",
+    author_bn: "সাজিদ আল-মাহি",
+    date_en: "May 18, 2026",
+    date_bn: "১৮ মে, ২০২৬",
+    readTime_en: "5 min read",
+    readTime_bn: "৫ মিনিট পাঠ"
+  },
+  {
+    id: "blog-2",
+    title_en: "Hybrid Battery Maintenance in Extreme 40°C Dhaka Summer Heat",
+    title_bn: "তীব্র ৪০ ডিগ্রি ঢাকার গরমে হাইব্রিড ব্যাটারির সঠিক রক্ষণাবেক্ষণ",
+    summary_en: "Dhaka summers are brutal. Learn how extreme temperatures affect your Toyota nickel-metal hydride (NiMH) or lithium hybrid batteries, and how to keep them cool.",
+    summary_bn: "ঢাকার গ্রীষ্মকাল অত্যন্ত তীব্র। চরম তাপমাত্রা কীভাবে আপনার টয়োটার নিকেল-মেটাল হাইড্রাইড বা লিথিয়াম হাইব্রিড ব্যাটারিকে প্রভাবিত করে এবং কীভাবে তা ঠাণ্ডা রাখবেন তা জানুন।",
+    content_en: "High temperatures are the silent killer of hybrid battery packs. When the ambient temperature hits 40°C in Dhaka gridlocks, your hybrid's battery cooling fan under the rear seat works at 100% capacity. If the dust filter is clogged with lint, air flow is restricted, leading to overheating, cell degradation, and active dashboard warning lights (ABS/VSC). Tip 1: Clean the hybrid battery cooling vent filter every 5,000 km. Tip 2: Avoid parking under direct sunlight. Tip 3: Keep your cabin cooling active; a cool cabin means a cool battery pack since it draws cabin air for ventilation.",
+    content_bn: "অতিরিক্ত গরম তাপমাত্রা হাইব্রিড ব্যাটারি প্যাকের নীরব ঘাতক। যখন ঢাকার তীব্র জ্যামে তাপমাত্রা ৪০ ডিগ্রি ছুঁয়ে যায়, তখন আপনার হাইব্রিড গাড়ির পেছনের সিটের নিচের কুলিং ফ্যানটি ১০০% ক্ষমতায় কাজ করে। যদি এর ডাস্ট ফিল্টারটি ময়লা জমে বন্ধ হয়ে থাকে, তবে বাতাস চলাচল বাধাগ্রস্ত হয়, যা অতিরিক্ত গরম হওয়া, সেলের ক্ষতি এবং ড্যাশবোর্ডে ওয়ার্নিং লাইটের কারণ হতে পারে। টিপ ১: প্রতি ৫,০০০ কিমিতে ব্যাটারির কুলিং ভেন্ট ফিল্টার পরিষ্কার করুন। টিপ ২: সরাসরি রোদে পার্কিং এড়িয়ে চলুন। টিপ ৩: কেবিনের এসি সচল রাখুন; একটি ঠাণ্ডা কেবিন মানে একটি ঠাণ্ডা ব্যাটারি প্যাক, কারণ এটি কেবিনের ঠাণ্ডা বাতাস টেনে নেয়।",
+    image: "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&q=80&w=600",
+    category_en: "Maintenance",
+    category_bn: "রক্ষণাবেক্ষণ",
+    author_en: "Dr. Imtiaz Ahmed",
+    author_bn: "ডাঃ ইমতিয়াজ আহমেদ",
+    date_en: "May 12, 2026",
+    date_bn: "১২ মে, ২০২৬",
+    readTime_en: "4 min read",
+    readTime_bn: "৪ মিনিট পাঠ"
+  },
+  {
+    id: "blog-3",
+    title_en: "Reconditioned NBR Car Duty Policies & Yellow Book Taxes Explained",
+    title_bn: "রিকন্ডিশন্ড গাড়ির শুল্ক নীতিমালা এবং রাজস্ব বোর্ডের কাস্টমস ট্যাক্স ব্যাখ্যা",
+    summary_en: "Decoding the National Board of Revenue's (NBR) latest import duty policies, depreciation schedules for 1-5 year old Japanese cars, and yellow book yellow values.",
+    summary_bn: "জাতীয় রাজস্ব বোর্ডের (NBR) সর্বশেষ গাড়ি আমদানি শুল্ক নীতিমালা, ১-৫ বছরের জাপানি গাড়ির অবমূল্যায়ন (Depreciation) এবং কাস্টমসের ইয়েলো বুক মূল্যায়ন পদ্ধতি ডিকোড করা হলো।",
+    content_en: "Importing a reconditioned vehicle from USS Tokyo or CAA Japan requires understanding NBR's complex assessment system. NBR doesn't calculate tax on your purchase invoice. They use the 'Yellow Book' assessed values. Reconditioned cars enjoy depreciation write-offs: 10% for 1 year old, 25% for 3 years, and up to 35% for 5-year-old cars. Hybrids between 1001-1500cc have a subsidized duty rate compared to standard fossil fuel vehicles. However, a major AIT is levied every year on engine capacity during fitness renewals (৳25,000 up to 1500cc, rising to ৳75,000 for 2500cc).",
+    content_bn: "টোকিও বা সিএএ জাপান থেকে রিকন্ডিশন্ড গাড়ি আমদানির জন্য রাজস্ব বোর্ডের কাস্টমস মূল্যায়ন প্রক্রিয়া বোঝা অত্যন্ত জরুরি। রাজস্ব বোর্ড আপনার কেনা ইনভয়েসের ওপর ট্যাক্স ধরে না; তারা 'ইয়েলো বুক' নির্ধারিত মূল্য ব্যবহার করে। রিকন্ডিশন্ড গাড়িগুলো বছর অনুযায়ী অবমূল্যায়নের সুবিধা পায়: ১ বছরের জন্য ১০%, ৩ বছরের জন্য ২৫% এবং ৫ বছরের গাড়ির জন্য ৩৫% পর্যন্ত অবমূল্যায়ন। ১০০১-১৫০০ সিসির হাইব্রিড গাড়িগুলোতে তুলনামূলক কম শুল্ক দিতে হয়। তবে বার্ষিক ফিটনেস নবায়নের সময় বড় অংকের অগ্রিম আয়কর (AIT) দিতে হয় (১৫০০ সিসি পর্যন্ত ২৫,০০০ টাকা, যা ২৫০০ সিসির জন্য ৭৫,০০০ টাকায় পৌঁছায়)।",
+    image: "https://images.unsplash.com/photo-1563720223185-11003d516935?auto=format&fit=crop&q=80&w=600",
+    category_en: "Policies",
+    category_bn: "নীতিমালা",
+    author_en: "Niaz Morshed",
+    author_bn: "নিয়াজ মোর্শেদ",
+    date_en: "May 05, 2026",
+    date_bn: "৫ মে, ২০২৬",
+    readTime_en: "6 min read",
+    readTime_bn: "৬ মিনিট পাঠ"
+  }
+];
+
+// 6. DYNAMIC STATE VARIABLES
+let currentTaxType = "EV";
+let currentBrtaType = "EV";
+let currentAuctionLevel = 1;
+let currentSimTraffic = "express";
+let currentSimAc = "eco";
+
+// Initialize App on DOM Load
+document.addEventListener("DOMContentLoaded", () => {
+  setupNavigation();
+  setupSliders();
+  setupShowroomFilters();
+  setupBlogSearch();
+  
+  // Sync inputs with loaded/saved global rates
+  document.getElementById("fuelPrice").value = GLOBAL_MARKET_RATES.octanePrice;
+  document.getElementById("electricityTariff").value = GLOBAL_MARKET_RATES.dpdcRate.toFixed(2);
+  
+  calculateRunningSavings(); // Initial running cost calculation
+  renderCommunityFeed();
+  renderDirectory(DIRECTORY_PLACES);
+  setupDirectorySearch();
+
+  // Populate dynamic options inside simulator dropdown
+  populateSimulatorCars();
+  runRangeSimulation();
+  
+  // Set initial settings drawer inputs
+  document.getElementById("marketUsdRate").value = GLOBAL_MARKET_RATES.usdRate;
+  document.getElementById("marketOctaneRate").value = GLOBAL_MARKET_RATES.octanePrice;
+  document.getElementById("marketDpdcRate").value = GLOBAL_MARKET_RATES.dpdcRate.toFixed(2);
+
+  // Sync the homeRateBadge with current octane rate
+  document.getElementById("homeRateBadge").textContent = `Dhaka: ৳${GLOBAL_MARKET_RATES.octanePrice}/L`;
+
+  // Trigger initial costs with loaded rates
+  const initialDist = parseInt(document.getElementById("widgetDistance").value) || 1500;
+  updateWidgetCost(initialDist);
+
+  // Initialize theme icon based on current state
+  const isLight = document.body.classList.contains("light-theme");
+  updateThemeIcon(isLight);
+
+  // Apply multilingual translations immediately on startup
+  applyTranslations();
+});
+
+// ==========================================
+// MULTILINGUAL BILINGUAL CONTROLLER ENGINE [NEW]
+// ==========================================
+function toggleLanguage() {
+  currentLanguage = currentLanguage === "en" ? "bn" : "en";
+  localStorage.setItem("language", currentLanguage);
+  applyTranslations();
+}
+
+function applyTranslations() {
+  // 1. Update Lang Switcher Pill button text
+  const langToggle = document.getElementById("langToggle");
+  if (langToggle) {
+    langToggle.textContent = currentLanguage === "en" ? "বাং" : "EN";
+    if (currentLanguage === "bn") {
+      langToggle.classList.add("active-lang");
+    } else {
+      langToggle.classList.remove("active-lang");
+    }
+  }
+
+  // 2. Translate static DOM nodes matching data-i18n
+  const elements = document.querySelectorAll("[data-i18n]");
+  elements.forEach(el => {
+    const key = el.getAttribute("data-i18n");
+    if (TRANSLATIONS[currentLanguage] && TRANSLATIONS[currentLanguage][key]) {
+      const translation = TRANSLATIONS[currentLanguage][key];
+      if (el.tagName === "INPUT" || el.tagName === "TEXTAREA") {
+        el.placeholder = translation;
+      } else {
+        el.innerHTML = translation;
+      }
+    }
+  });
+
+  // 3. Re-render dynamic loops using translated properties
+  renderShowroom(getActiveShowroomFilter());
+  renderBlog();
+  renderCommunityFeed();
+  
+  // Re-filter directory to maintain search states while swapping languages
+  const activeDirChip = document.querySelector(".dir-badge.active");
+  const dirType = activeDirChip ? activeDirChip.getAttribute("data-type") : "all";
+  filterDirectory(dirType, activeDirChip || document.querySelector(".dir-badge"));
+
+  // Re-populate and run range calculations
+  populateSimulatorCars();
+  runRangeSimulation();
+  
+  // Update savings calculator widget
+  const distWidget = parseInt(document.getElementById("widgetDistance").value) || 1500;
+  updateWidgetCost(distWidget);
+}
+
+function getActiveShowroomFilter() {
+  const activeChip = document.querySelector(".filter-chip.active");
+  return activeChip ? activeChip.getAttribute("data-filter") : "all";
+}
+
+// ==========================================
+// NAVIGATION CONTROLLERS
+// ==========================================
+function setupNavigation() {
+  const navItems = document.querySelectorAll(".nav-item");
+  navItems.forEach(item => {
+    item.addEventListener("click", () => {
+      // Remove active states
+      navItems.forEach(i => i.classList.remove("active-nav"));
+      // Add active state to clicked item
+      item.classList.add("active-nav");
+    });
+  });
+}
+
+function switchTab(tabId) {
+  // Hide all tab sections
+  const sections = document.querySelectorAll(".tab-content");
+  sections.forEach(sec => sec.classList.remove("active-tab"));
+  
+  // Show target tab
+  const targetSection = document.getElementById(tabId);
+  if (targetSection) {
+    targetSection.classList.add("active-tab");
+  }
+  
+  // Update Bottom Nav active states if triggered programmatically
+  const navItems = document.querySelectorAll(".nav-item");
+  navItems.forEach(item => {
+    if (item.getAttribute("data-tab") === tabId) {
+      item.classList.add("active-nav");
+    } else {
+      item.classList.remove("active-nav");
+    }
+  });
+
+  // Scroll to top of app
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function switchCalcTab(calcId) {
+  // Toggle sub-calculator buttons
+  const buttons = document.querySelectorAll(".calc-tab-btn");
+  buttons.forEach(btn => btn.classList.remove("active"));
+  
+  // Activate selected button based on search
+  event.target.classList.add("active");
+  
+  // Toggle calculator contents
+  const contents = document.querySelectorAll(".calc-tab-content");
+  contents.forEach(content => content.classList.remove("active-calc"));
+  
+  document.getElementById(`calc-${calcId}`).classList.add("active-calc");
+
+  // Hook dynamic actions when tab switches
+  if (calcId === "brta") calculateBrtaFees();
+  if (calcId === "auction") decodeAuctionSheet();
+  if (calcId === "traffic") runRangeSimulation();
+}
+
+// ==========================================
+// THEME & SETTINGS DRAWER CONTROLLERS (FLEXIBILITY CORNER)
+// ==========================================
+function toggleTheme() {
+  const body = document.body;
+  
+  body.classList.toggle("light-theme");
+  const isLight = body.classList.contains("light-theme");
+  localStorage.setItem("theme", isLight ? "light" : "dark");
+  
+  updateThemeIcon(isLight);
+}
+
+function updateThemeIcon(isLight) {
+  const themeIcon = document.getElementById("themeIcon");
+  if (!themeIcon) return;
+  
+  if (isLight) {
+    // Switch to light mode: Show a glowing sun path inside SVG
+    themeIcon.innerHTML = `
+      <circle cx="12" cy="12" r="5"/>
+      <line x1="12" y1="1" x2="12" y2="3"/>
+      <line x1="12" y1="21" x2="12" y2="23"/>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+      <line x1="1" y1="12" x2="3" y2="12"/>
+      <line x1="21" y1="12" x2="23" y2="12"/>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+    `;
+  } else {
+    // Switch back to dark mode: Show moon crescent path
+    themeIcon.innerHTML = `<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>`;
+  }
+}
+
+function toggleSettingsDrawer() {
+  const drawer = document.getElementById("settingsDrawer");
+  drawer.classList.toggle("active-drawer");
+}
+
+function applyMarketRates() {
+  const usdRateInput = parseFloat(document.getElementById("marketUsdRate").value);
+  const octaneInput = parseFloat(document.getElementById("marketOctaneRate").value);
+  const dpdcInput = parseFloat(document.getElementById("marketDpdcRate").value);
+
+  if (isNaN(usdRateInput) || isNaN(octaneInput) || isNaN(dpdcInput)) {
+    alert("Please enter valid positive numbers for market rates!");
+    return;
+  }
+
+  // Update Global configurations
+  GLOBAL_MARKET_RATES.usdRate = usdRateInput;
+  GLOBAL_MARKET_RATES.octanePrice = octaneInput;
+  GLOBAL_MARKET_RATES.dpdcRate = dpdcInput;
+
+  // Save to localStorage for dynamic real-time persistence
+  localStorage.setItem("GLOBAL_MARKET_RATES", JSON.stringify(GLOBAL_MARKET_RATES));
+
+  // 1. Update Homepage widget labels
+  document.getElementById("homeRateBadge").textContent = `Dhaka: ৳${octaneInput}/L`;
+  
+  // 2. Synchronize full calculator values
+  document.getElementById("fuelPrice").value = octaneInput;
+  document.getElementById("electricityTariff").value = dpdcInput.toFixed(2);
+
+  // 3. Trigger recalculation cascades
+  updateWidgetCost(parseInt(document.getElementById("widgetDistance").value));
+  calculateRunningSavings();
+  calculateImportTax();
+  calculateBrtaFees();
+  renderShowroom(getActiveShowroomFilter()); // Refresh showroom grid to reflect dynamic USD pricing!
+
+  // Visual success feedback
+  toggleSettingsDrawer();
+}
+
+// Helper to compute a vehicle's dynamic landed BDT price based on global USD market rate
+function calculateDynamicLandedPrice(baseCnfUsd, type) {
+  const usdRate = GLOBAL_MARKET_RATES.usdRate;
+  const rawBaseValueBdt = baseCnfUsd * usdRate;
+  
+  // Custom approximate NBR tax rates
+  let dutyMultiplier = 0.20; // 20% flat EV duty average
+  if (type === "Hybrid") {
+    dutyMultiplier = 0.45; // 45% average 1500cc hybrid tax
+  }
+
+  const calculatedTax = rawBaseValueBdt * dutyMultiplier;
+  const registrationFees = type === "EV" ? 80000 : 150000;
+  
+  const minLanded = Math.round(rawBaseValueBdt + calculatedTax + registrationFees);
+  // Give a pricing range estimate span
+  const maxLanded = Math.round(minLanded * 1.15); 
+
+  // Format in Lakh (BD pricing format)
+  const minLakh = (minLanded / 100000).toFixed(1);
+  const maxLakh = (maxLanded / 100000).toFixed(1);
+
+  return `${minLakh} - ${maxLakh} Lakh`;
+}
+
+// ==========================================
+// HOMEPAGE & SLIDERS CONTROLLER
+// ==========================================
+function setupSliders() {
+  const widgetSlider = document.getElementById("widgetDistance");
+  const widgetReadout = document.getElementById("widgetDistanceVal");
+  
+  const calcSlider = document.getElementById("calcDistance");
+  const calcReadout = document.getElementById("calcDistanceReadout");
+
+  if (widgetSlider) {
+    widgetSlider.addEventListener("input", (e) => {
+      const distance = parseInt(e.target.value);
+      widgetReadout.textContent = distance.toLocaleString();
+      updateWidgetCost(distance);
+    });
+  }
+
+  if (calcSlider) {
+    calcSlider.addEventListener("input", (e) => {
+      calcReadout.textContent = parseInt(e.target.value).toLocaleString();
+      calculateRunningSavings();
+    });
+  }
+}
+
+// Quick Savings calculation formula for widget (uses Global configs)
+function updateWidgetCost(distance) {
+  const octanePrice = GLOBAL_MARKET_RATES.octanePrice; // Dynamically reads global rates
+  const petrolMileage = 9; // Average Dhaka efficiency km/L
+  const electricTariff = GLOBAL_MARKET_RATES.dpdcRate; // Dynamically reads global rates
+  const evEfficiency = 6.5; // km per kWh
+
+  const monthlyOctane = Math.round((distance / petrolMileage) * octanePrice);
+  const monthlyEV = Math.round((distance / evEfficiency) * electricTariff);
+  const netSavings = monthlyOctane - monthlyEV;
+
+  document.getElementById("widgetOctaneCost").textContent = monthlyOctane.toLocaleString();
+  document.getElementById("widgetEVCost").textContent = monthlyEV.toLocaleString();
+  document.getElementById("widgetSavings").textContent = netSavings.toLocaleString();
+}
+
+// ==========================================
+// SHOWROOM ENGINE (RENDERING, FILTERS, DETAIL MODAL)
+// ==========================================
+function setupShowroomFilters() {
+  const chips = document.querySelectorAll(".filter-chip");
+  chips.forEach(chip => {
+    chip.addEventListener("click", (e) => {
+      chips.forEach(c => c.classList.remove("active"));
+      chip.classList.add("active");
+      const filter = chip.getAttribute("data-filter");
+      renderShowroom(filter);
+    });
+  });
+}
+
+function renderShowroom(filter) {
+  const showroomGrid = document.getElementById("showroomGrid");
+  if (!showroomGrid) return;
+  showroomGrid.innerHTML = "";
+
+  const filteredCars = SHOWROOM_VEHICLES.filter(car => {
+    if (filter === "all") return true;
+    if (filter === "EV" && car.type === "EV") return true;
+    if (filter === "Hybrid" && car.type === "Hybrid") return true;
+    if (filter === "Sedan" && car.body === "Sedan") return true;
+    if (filter === "SUV" && car.body === "SUV") return true;
+    return false;
+  });
+
+  filteredCars.forEach(car => {
+    // Dynamic price calculation connected to global exchange rates!
+    const dynamicPrice = calculateDynamicLandedPrice(car.baseCnfUsd, car.type);
+
+    const name = currentLanguage === "en" ? car.name_en : car.name_bn;
+    const tagline = currentLanguage === "en" ? car.tagline_en : car.tagline_bn;
+    const battery = currentLanguage === "en" ? car.specs.battery_en : car.specs.battery_bn;
+    const range = currentLanguage === "en" ? car.specs.range_en : car.specs.range_bn;
+    const clearance = currentLanguage === "en" ? car.specs.clearance_en : car.specs.clearance_bn;
+
+    const labelBattery = currentLanguage === "en" ? "Battery" : "ব্যাটারি";
+    const labelPower = currentLanguage === "en" ? "Power System" : "পাওয়ার সিস্টেম";
+    const labelRange = currentLanguage === "en" ? "Est. Range" : "আনু. রেঞ্জ";
+    const labelClearance = currentLanguage === "en" ? "Clearance" : "ক্লিয়ারেন্স";
+    const labelLanded = currentLanguage === "en" ? "Landed Approx BDT" : "আনুমানিক ল্যান্ডেড মূল্য";
+    const labelReviewBtn = currentLanguage === "en" ? "Specs & Review" : "স্পেসিফিকেশন ও রিভিউ";
+    const labelSuitability = currentLanguage === "en" ? "GC Suitability" : "গ্রাউন্ড ক্লিয়ারেন্স রেটিং";
+    
+    const labelLow = currentLanguage === "en" ? "Low" : "নিচু";
+    const labelModerate = currentLanguage === "en" ? "Moderate" : "মাঝারি";
+    const labelExcellent = currentLanguage === "en" ? "Excellent" : "দারুণ";
+
+    let suitabilityLabelText = labelLow;
+    if (car.specs.clearanceGrade === "moderate") suitabilityLabelText = labelModerate;
+    if (car.specs.clearanceGrade === "excellent") suitabilityLabelText = labelExcellent;
+
+    const card = document.createElement("div");
+    card.className = "showroom-card glass-panel";
+    card.innerHTML = `
+      <div class="car-image-box">
+        <img src="${car.image}" alt="${name}" class="car-img">
+        <span class="badge ${car.type === 'EV' ? 'badge-primary' : 'badge-accent'} car-overlay-badge">${car.type}</span>
+      </div>
+      <div class="car-body">
+        <div class="car-header">
+          <span class="car-title">${name}</span>
+          <div>
+            <span class="car-price">৳ ${dynamicPrice}</span>
+            <span class="car-price-approx">${labelLanded}</span>
+          </div>
+        </div>
+        <p class="car-subtitle">${tagline}</p>
+        
+        <div class="car-specs">
+          <div class="spec-item">
+            <span class="spec-val">${battery}</span>
+            <span class="spec-lbl">${car.type === 'EV' ? labelBattery : labelPower}</span>
+          </div>
+          <div class="spec-item">
+            <span class="spec-val">${range}</span>
+            <span class="spec-lbl">${labelRange}</span>
+          </div>
+          <div class="spec-item">
+            <span class="spec-val">${clearance}</span>
+            <span class="spec-lbl">${labelClearance}</span>
+          </div>
+        </div>
+
+        <div class="suitability-row">
+          <span class="text-secondary">${labelSuitability}:</span>
+          <span class="ground-clearance-grade">
+            <span class="grade-dot grade-${car.specs.clearanceGrade}"></span>
+            ${suitabilityLabelText}
+          </span>
+        </div>
+
+        <button class="btn btn-secondary btn-block" style="margin-top: 15px;" onclick="openCarModal('${car.id}')">
+          ${labelReviewBtn}
+        </button>
+      </div>
+    `;
+    showroomGrid.appendChild(card);
+  });
+}
+
+function openCarModal(carId) {
+  const car = SHOWROOM_VEHICLES.find(c => c.id === carId);
+  if (!car) return;
+
+  const modal = document.getElementById("carModal");
+  const modalName = document.getElementById("modalCarName");
+  const modalDetails = document.getElementById("modalCarDetails");
+
+  const dynamicPrice = calculateDynamicLandedPrice(car.baseCnfUsd, car.type);
+
+  const name = currentLanguage === "en" ? car.name_en : car.name_bn;
+  const details = currentLanguage === "en" ? car.details_en : car.details_bn;
+  const battery = currentLanguage === "en" ? car.specs.battery_en : car.specs.battery_bn;
+  const range = currentLanguage === "en" ? car.specs.range_en : car.specs.range_bn;
+  const power = currentLanguage === "en" ? car.specs.power_en : car.specs.power_bn;
+  const charging = currentLanguage === "en" ? car.specs.charging_en : car.specs.charging_bn;
+  const clearanceGradeLabel = currentLanguage === "en" ? car.specs.clearanceGradeLabel_en : car.specs.clearanceGradeLabel_bn;
+
+  const labelOverview = currentLanguage === "en" ? "Overview" : "ওভারভিউ";
+  const labelTechHub = currentLanguage === "en" ? "Technical Specification Hub" : "প্রযুক্তিগত স্পেসিফিকেশন হাব";
+  const labelBatteryCap = currentLanguage === "en" ? "Battery Capacity" : "ব্যাটারি ক্যাপাসিটি";
+  const labelEstRange = currentLanguage === "en" ? "Estimated Range" : "আনুমানিক রেঞ্জ";
+  const labelPowerRating = currentLanguage === "en" ? "Power Rating" : "পাওয়ার রেটিং";
+  const labelChargingSpeed = currentLanguage === "en" ? "Charging Speed" : "চার্জিং স্পিড";
+  const labelSpeedbump = currentLanguage === "en" ? "Dhaka Speedbump Rating" : "ঢাকার স্পিডবাম্প রেটিং";
+  const labelLandedMarket = currentLanguage === "en" ? "ESTIMATED LANDED MARKET PRICE (Connected to USD Rate)" : "আনুমানিক ল্যান্ডেড বাজার মূল্য (ইউএস ডলার রেটের সাথে সংযুক্ত)";
+
+  modalName.textContent = name;
+  modalDetails.innerHTML = `
+    <img src="${car.image}" alt="${name}" class="modal-img">
+    <span class="badge ${car.type === 'EV' ? 'badge-primary' : 'badge-accent'}">${car.type} | ${car.body}</span>
+    <p><strong>${labelOverview}:</strong> ${details}</p>
+    
+    <h3 style="margin-top: 8px;">${labelTechHub}</h3>
+    <div class="modal-spec-grid">
+      <div class="modal-spec-item">
+        <span class="modal-spec-label">${labelBatteryCap}</span>
+        <span class="modal-spec-value">${battery}</span>
+      </div>
+      <div class="modal-spec-item">
+        <span class="modal-spec-label">${labelEstRange}</span>
+        <span class="modal-spec-value">${range}</span>
+      </div>
+      <div class="modal-spec-item">
+        <span class="modal-spec-label">${labelPowerRating}</span>
+        <span class="modal-spec-value">${power}</span>
+      </div>
+      <div class="modal-spec-item">
+        <span class="modal-spec-label">${labelChargingSpeed}</span>
+        <span class="modal-spec-value">${charging}</span>
+      </div>
+      <div class="modal-spec-item" style="grid-column: span 2;">
+        <span class="modal-spec-label">${labelSpeedbump}</span>
+        <span class="modal-spec-value" style="display:flex; align-items:center; gap:8px;">
+          <span class="grade-dot grade-${car.specs.clearanceGrade}"></span>
+          ${clearanceGradeLabel}
+        </span>
+      </div>
+    </div>
+
+    <div class="yearly-banner" style="margin-bottom:0; padding:12px; margin-top:10px;">
+      <span class="yearly-saving-label" style="font-size:0.75rem;">${labelLandedMarket}:</span>
+      <div class="yearly-saving-val" style="font-size:1.4rem; color:var(--primary); text-shadow:0 0 10px var(--primary-glow);">৳ ${dynamicPrice}</div>
+    </div>
+  `;
+
+  modal.classList.add("active-modal");
+  document.body.style.overflow = "hidden"; // Disable background scrolling
+}
+
+function closeModal() {
+  const modal = document.getElementById("carModal");
+  modal.classList.remove("active-modal");
+  document.body.style.overflow = ""; // Enable scrolling
+}
+
+// ==========================================
+// DETAILED ENERGY SAVINGS CALCULATOR
+// ==========================================
+function calculateRunningSavings() {
+  const distance = parseFloat(document.getElementById("calcDistance").value);
+  const fuelPrice = parseFloat(document.getElementById("fuelPrice").value) || GLOBAL_MARKET_RATES.octanePrice;
+  const iceMileage = parseFloat(document.getElementById("iceMileage").value) || 9;
+  const electricityTariff = parseFloat(document.getElementById("electricityTariff").value) || GLOBAL_MARKET_RATES.dpdcRate;
+  const evEfficiency = parseFloat(document.getElementById("evEfficiency").value) || 6.5;
+
+  const monthlyIceCost = Math.round((distance / iceMileage) * fuelPrice);
+  const monthlyEvCost = Math.round((distance / evEfficiency) * electricityTariff);
+  const monthlySavings = monthlyIceCost - monthlyEvCost;
+  const annualSavings = monthlySavings * 12;
+
+  document.getElementById("resIceCost").textContent = monthlyIceCost.toLocaleString();
+  document.getElementById("resEvCost").textContent = monthlyEvCost.toLocaleString();
+  document.getElementById("resAnnualSavings").textContent = annualSavings.toLocaleString();
+}
+
+// ==========================================
+// BANGLADESHI IMPORT TAX ESTIMATOR
+// ==========================================
+function setTaxVehicleType(type) {
+  currentTaxType = type;
+  
+  const segments = document.querySelectorAll("#calc-tax .segment-btn");
+  segments.forEach(seg => {
+    if (seg.getAttribute("data-type") === type) {
+      seg.classList.add("active");
+    } else {
+      seg.classList.remove("active");
+    }
+  });
+
+  const ccSection = document.getElementById("ccSection");
+  const evKwSection = document.getElementById("evKwSection");
+
+  if (type === "EV") {
+    evKwSection.style.display = "block";
+    ccSection.style.display = "none";
+  } else {
+    evKwSection.style.display = "none";
+    ccSection.style.display = "block";
+  }
+}
+
+function calculateImportTax() {
+  const usdRate = GLOBAL_MARKET_RATES.usdRate; // Connects to global setting!
+  const cnfValueUsd = parseFloat(document.getElementById("carBasePrice").value) || 20000;
+  const vehicleAge = document.getElementById("vehicleAge").value;
+
+  let depreciation = 0;
+  if (vehicleAge === "recon5") depreciation = 0.25; 
+  else if (vehicleAge === "recon2") depreciation = 0.10; 
+  
+  const depreciatedUsd = cnfValueUsd * (1 - depreciation);
+  const baseValueBdt = Math.round(depreciatedUsd * usdRate);
+
+  let dutyRate = 0.20; 
+  
+  if (currentTaxType === "EV") {
+    const kw = parseFloat(document.getElementById("carKw").value);
+    if (kw <= 100) dutyRate = 0.20; 
+    else if (kw <= 200) dutyRate = 0.37; 
+    else if (kw <= 300) dutyRate = 0.58; 
+    else dutyRate = 0.89; 
+  } 
+  else if (currentTaxType === "Hybrid") {
+    const cc = parseFloat(document.getElementById("carCC").value);
+    if (cc <= 1000) dutyRate = 0.31;
+    else if (cc <= 1500) dutyRate = 0.45;
+    else if (cc <= 2000) dutyRate = 0.89;
+    else if (cc <= 2500) dutyRate = 1.52;
+    else if (cc <= 3000) dutyRate = 2.12;
+    else dutyRate = 3.50;
+  } 
+  else { 
+    const cc = parseFloat(document.getElementById("carCC").value);
+    if (cc <= 1000) dutyRate = 0.45;
+    else if (cc <= 1500) dutyRate = 1.27; 
+    else if (cc <= 2000) dutyRate = 2.50; 
+    else if (cc <= 2500) dutyRate = 3.80;
+    else dutyRate = 5.50;
+  }
+
+  const totalTaxDuties = Math.round(baseValueBdt * dutyRate);
+  const customsDutyAndSd = Math.round(totalTaxDuties * 0.60);
+  const aitAndVat = Math.round(totalTaxDuties * 0.40);
+
+  let brtaCost = 120000;
+  if (currentTaxType === "EV") {
+    brtaCost = 80000; 
+  } else {
+    const ccVal = parseFloat(document.getElementById("carCC").value);
+    if (ccVal > 2000) brtaCost = 220000; 
+  }
+
+  const totalLandedCost = baseValueBdt + totalTaxDuties + brtaCost;
+
+  document.getElementById("taxBdtValue").textContent = baseValueBdt.toLocaleString();
+  document.getElementById("taxCustomsDuty").textContent = customsDutyAndSd.toLocaleString();
+  document.getElementById("taxVat").textContent = aitAndVat.toLocaleString();
+  document.getElementById("taxBrta").textContent = brtaCost.toLocaleString();
+  document.getElementById("taxTotalLanded").textContent = totalLandedCost.toLocaleString();
+
+  const resPanel = document.getElementById("taxResults");
+  resPanel.style.display = "block";
+}
+
+// ==========================================
+// BRTA REGISTRATION CALCULATOR [NEW]
+// ==========================================
+function setBrtaVehicleType(type) {
+  currentBrtaType = type;
+  
+  const buttons = document.querySelectorAll("#calc-brta .segment-btn");
+  buttons.forEach(btn => {
+    if (btn.id === `brtaType${type}`) {
+      btn.classList.add("active");
+    } else {
+      btn.classList.remove("active");
+    }
+  });
+
+  const ccSection = document.getElementById("brtaCcSection");
+  const kwSection = document.getElementById("brtaKwSection");
+
+  if (type === "EV") {
+    kwSection.style.display = "block";
+    ccSection.style.display = "none";
+  } else {
+    kwSection.style.display = "none";
+    ccSection.style.display = "block";
+  }
+  calculateBrtaFees();
+}
+
+function calculateBrtaFees() {
+  const carValue = parseFloat(document.getElementById("brtaBasePrice").value) || 3000000;
+  
+  let regBase = 35000;
+  let aitYearly = 25000;
+  let roadTax = 16500;
+
+  if (currentBrtaType === "EV") {
+    // Electric cars enjoy massive road-tax rebates
+    const kwVal = parseFloat(document.getElementById("brtaCarKw").value);
+    if (kwVal <= 100) {
+      regBase = 22000;
+      aitYearly = 15000;
+      roadTax = 9000;
+    } else if (kwVal <= 200) {
+      regBase = 32000;
+      aitYearly = 20000;
+      roadTax = 12000;
+    } else {
+      regBase = 52000;
+      aitYearly = 35000;
+      roadTax = 18000;
+    }
+  } else {
+    // Engine CC based calculations (Typical heavier BD tax codes)
+    const ccVal = parseFloat(document.getElementById("brtaCarCc").value);
+    if (ccVal <= 1500) {
+      regBase = 38000;
+      aitYearly = 25000;
+      roadTax = 16000;
+    } else if (ccVal <= 2000) {
+      regBase = 58000;
+      aitYearly = 50000; // Big jump in AIT above 1500cc!
+      roadTax = 22000;
+    } else if (ccVal <= 2500) {
+      regBase = 84000;
+      aitYearly = 75000;
+      roadTax = 28000;
+    } else {
+      regBase = 120000;
+      aitYearly = 150000;
+      roadTax = 42000;
+    }
+  }
+
+  // First time digital plates and base service taxes
+  const firstYearTotal = regBase + aitYearly + roadTax;
+
+  document.getElementById("brtaRegBase").textContent = regBase.toLocaleString();
+  document.getElementById("brtaRegAit").textContent = aitYearly.toLocaleString();
+  document.getElementById("brtaRegTax").textContent = roadTax.toLocaleString();
+  document.getElementById("brtaRegTotal").textContent = firstYearTotal.toLocaleString();
+  document.getElementById("brtaAnnualAit").textContent = aitYearly.toLocaleString();
+
+  document.getElementById("brtaResults").style.display = "block";
+}
+
+// ==========================================
+// JAPANESE AUCTION SHEET DECODER [NEW]
+// ==========================================
+function setAuctionLevel(level) {
+  currentAuctionLevel = level;
+  
+  // Toggle segmented buttons active styles
+  for (let i = 1; i <= 4; i++) {
+    const btn = document.getElementById(`btnLvl${i}`);
+    if (i === level) btn.classList.add("active");
+    else btn.classList.remove("active");
+  }
+  decodeAuctionSheet();
+}
+
+function decodeAuctionSheet() {
+  const gradeKey = document.getElementById("auctionGrade").value;
+  const symbolKey = document.getElementById("auctionSymbol").value;
+
+  // 1. Grade decoding
+  const gradeData = AUCTION_SHEET_GRADES[gradeKey];
+  document.getElementById("resAuctionGradeText").textContent = gradeData.title;
+  document.getElementById("resAuctionGradeDesc").textContent = gradeData.desc;
+
+  // 2. Map symbol decoding
+  const symbolBox = document.getElementById("resSymbolBox");
+  const symbolLvlSection = document.getElementById("symbolLevelSection");
+
+  if (symbolKey === "none") {
+    symbolBox.style.display = "none";
+    symbolLvlSection.style.display = "none";
+  } else {
+    symbolBox.style.display = "block";
+    
+    // X and XX replacements do not have levels in auction maps
+    if (symbolKey === "X" || symbolKey === "XX") {
+      symbolLvlSection.style.display = "none";
+      const symData = AUCTION_SHEET_SYMBOLS[symbolKey];
+      document.getElementById("resSymbolCodeText").textContent = symbolKey;
+      document.getElementById("resSymbolCodeDesc").textContent = symData.levels[1];
+    } else {
+      symbolLvlSection.style.display = "block";
+      const symData = AUCTION_SHEET_SYMBOLS[symbolKey];
+      const levelDesc = symData.levels[currentAuctionLevel];
+      
+      document.getElementById("resSymbolCodeText").textContent = `${symbolKey}${currentAuctionLevel}`;
+      document.getElementById("resSymbolCodeDesc").textContent = `${symData.name} - Level ${currentAuctionLevel}: ${levelDesc}`;
+    }
+  }
+}
+
+// ==========================================
+// DHAKA TRAFFIC & AC RANGE SIMULATOR [NEW]
+// ==========================================
+function populateSimulatorCars() {
+  const dropdown = document.getElementById("simulatorCar");
+  if (!dropdown) return;
+  dropdown.innerHTML = "";
+
+  // Filter only Electric vehicles for simulator clarity
+  const evs = SHOWROOM_VEHICLES.filter(c => c.type === "EV");
+  evs.forEach(ev => {
+    const opt = document.createElement("option");
+    opt.value = ev.id;
+    const name = currentLanguage === "en" ? ev.name_en : ev.name_bn;
+    const range = currentLanguage === "en" ? ev.specs.range_en : ev.specs.range_bn;
+    const baseText = currentLanguage === "en" ? "Base Range" : "মূল রেঞ্জ";
+    opt.textContent = `${name} (${baseText}: ${range})`;
+    dropdown.appendChild(opt);
+  });
+}
+
+function setSimTraffic(traffic) {
+  currentSimTraffic = traffic;
+  
+  const tags = ["express", "normal", "gridlock"];
+  tags.forEach(t => {
+    const btn = document.getElementById(`btnTraffic${t.charAt(0).toUpperCase() + t.slice(1)}`);
+    if (t === traffic) btn.classList.add("active");
+    else btn.classList.remove("active");
+  });
+  runRangeSimulation();
+}
+
+function setSimAc(acVal) {
+  currentSimAc = acVal;
+  
+  const tags = ["off", "eco", "summer"];
+  tags.forEach(t => {
+    const btn = document.getElementById(`btnAc${t.charAt(0).toUpperCase() + t.slice(1)}`);
+    if (t === acVal) btn.classList.add("active");
+    else btn.classList.remove("active");
+  });
+  runRangeSimulation();
+}
+
+function runRangeSimulation() {
+  const carId = document.getElementById("simulatorCar").value;
+  const car = SHOWROOM_VEHICLES.find(c => c.id === carId);
+  if (!car) return;
+
+  // Extract base numerical range from string (e.g. "570 km (WLTP)" -> 570)
+  const baseRange = parseInt(currentLanguage === "en" ? car.specs.range_en : car.specs.range_bn);
+
+  // 1. Calculate Traffic Range drops
+  let trafficModifier = 0.05; // Expressway has low idle draw (5% loss due to speed friction)
+  if (currentSimTraffic === "normal") {
+    trafficModifier = 0.20;  // 20% drop in normal traffic
+  } else if (currentSimTraffic === "gridlock") {
+    trafficModifier = 0.42;  // 42% drop in crawling Dhaka gridlocks!
+  }
+
+  // 2. Calculate AC system drawing loss
+  let acModifier = 0.00;
+  if (currentSimAc === "eco") {
+    acModifier = 0.08; // 8% compressor drop
+  } else if (currentSimAc === "summer") {
+    acModifier = 0.22; // 22% heavy continuous AC cooling draw (extreme heat)
+  }
+
+  const totalLossMultiplier = trafficModifier + acModifier;
+  const actualDhakaRange = Math.round(baseRange * (1 - totalLossMultiplier));
+  const lossPercent = Math.round(totalLossMultiplier * 100);
+
+  // DOM Updates
+  document.getElementById("simBaseRange").textContent = baseRange;
+  document.getElementById("simDhakaRange").textContent = actualDhakaRange;
+  document.getElementById("simLossPercent").textContent = `${lossPercent}%`;
+
+  // Generate dynamic custom descriptions & advice based on simulated drops
+  const adviceBox = document.getElementById("simAdvice");
+  if (lossPercent <= 15) {
+    adviceBox.innerHTML = currentLanguage === "en" 
+      ? `💡 <strong>Highway Cruiser:</strong> Smooth driving on Purbachal Expressway or Dhaka-Mawa tollway. EV range is optimized near manufacturer rating. AC cooling drag is minimal!`
+      : `💡 <strong>হাইওয়ে ক্রুজার:</strong> পূর্বাচল এক্সপ্রেসওয়ে বা ঢাকা-মাওয়া এক্সপ্রেসওয়েতে মসৃণ ড্রাইভিং। ইভির রেঞ্জ প্রস্তুতকারকের রেটিংয়ের কাছাকাছি অপ্টিমাইজড থাকে। এসি কুলিং ড্র্যাগ খুবই নগণ্য!`;
+  } else if (lossPercent <= 30) {
+    adviceBox.innerHTML = currentLanguage === "en"
+      ? `🚦 <strong>Dhaka Commuter:</strong> Typical morning stop-and-go crawls. Intermittent idling and mild AC draws consume moderate battery energy. Fully viable for daily runs.`
+      : `🚦 <strong>ঢাকা কমিউটার:</strong> সকালের সাধারণ স্টপ-অ্যান্ড-গো জ্যাম। মাঝে মাঝে অলস বসে থাকা এবং হালকা এসি খরচ মাঝারি পরিমাণে ব্যাটারি শক্তি ব্যয় করে। প্রতিদিনের যাতায়াতের জন্য সম্পূর্ণ উপযোগী।`;
+  } else {
+    adviceBox.innerHTML = currentLanguage === "en"
+      ? `⚠️ <strong>Gridlock Hazard (Extreme Loss):</strong> Stuck on Mohakhali Flyover or Airport road for hours in 40°C peak summer heat! Continuous cooling drafts and heavy idling drains the cell fast. Monitor your state of charge (SOC)!`
+      : `⚠️ <strong>গ্রিডলক বিপদ (চরম রেঞ্জ ক্ষয়):</strong> ৪০ ডিগ্রি তীব্র গরমে মহাখালী ফ্লাইওভার বা এয়ারপোর্ট রোডে ঘণ্টার পর ঘণ্টা আটকে থাকা! একটানা কুলিং এবং অলস ড্রাইভট্রেন ব্যাটারি দ্রুত শেষ করে দেয়। আপনার চার্জের স্টেট (SOC) পর্যবেক্ষণ করুন!`;
+  }
+}
+
+// ==========================================
+// DYNAMIC CAR BLOG ENGINE [NEW]
+// ==========================================
+function renderBlog() {
+  const blogGrid = document.getElementById("blogGrid");
+  if (!blogGrid) return;
+  blogGrid.innerHTML = "";
+
+  const searchInput = document.getElementById("blogSearchInput");
+  const searchTerm = searchInput ? searchInput.value.toLowerCase() : "";
+
+  const filteredBlogPosts = BLOG_POSTS.filter(post => {
+    const title = currentLanguage === "en" ? post.title_en : post.title_bn;
+    const summary = currentLanguage === "en" ? post.summary_en : post.summary_bn;
+    const content = currentLanguage === "en" ? post.content_en : post.content_bn;
+    const category = currentLanguage === "en" ? post.category_en : post.category_bn;
+    
+    return title.toLowerCase().includes(searchTerm) ||
+           summary.toLowerCase().includes(searchTerm) ||
+           content.toLowerCase().includes(searchTerm) ||
+           category.toLowerCase().includes(searchTerm);
+  });
+
+  if (filteredBlogPosts.length === 0) {
+    blogGrid.innerHTML = `
+      <div class="glass-panel" style="text-align: center; padding: 30px; grid-column: span 2;">
+        <p>${currentLanguage === 'en' ? 'No articles found matching your search.' : 'আপনার অনুসন্ধানের সাথে মেলে এমন কোনো নিবন্ধ পাওয়া যায়নি।'}</p>
+      </div>
+    `;
+    return;
+  }
+
+  filteredBlogPosts.forEach(post => {
+    const title = currentLanguage === "en" ? post.title_en : post.title_bn;
+    const summary = currentLanguage === "en" ? post.summary_en : post.summary_bn;
+    const category = currentLanguage === "en" ? post.category_en : post.category_bn;
+    const author = currentLanguage === "en" ? post.author_en : post.author_bn;
+    const date = currentLanguage === "en" ? post.date_en : post.date_bn;
+    const readTime = currentLanguage === "en" ? post.readTime_en : post.readTime_bn;
+
+    const card = document.createElement("div");
+    card.className = "blog-card glass-panel";
+    card.innerHTML = `
+      <div class="blog-image-box">
+        <img src="${post.image}" alt="${title}" class="blog-img">
+        <span class="blog-category-badge badge badge-primary">${category}</span>
+      </div>
+      <div class="blog-body">
+        <div class="blog-meta-row">
+          <span class="blog-date">${date}</span>
+          <span class="blog-readtime">${readTime}</span>
+        </div>
+        <h3 class="blog-title-text">${title}</h3>
+        <p class="blog-summary-text">${summary}</p>
+        <div class="blog-footer-row">
+          <span class="blog-author">${currentLanguage === 'en' ? 'By ' : ''}${author}</span>
+          <button class="btn btn-secondary btn-sm" onclick="openBlogModal('${post.id}')">
+            ${currentLanguage === 'en' ? 'Read More' : 'আরও পড়ুন'}
+          </button>
+        </div>
+      </div>
+    `;
+    blogGrid.appendChild(card);
+  });
+}
+
+function openBlogModal(postId) {
+  const post = BLOG_POSTS.find(p => p.id === postId);
+  if (!post) return;
+
+  const modal = document.getElementById("carModal");
+  const modalName = document.getElementById("modalCarName");
+  const modalDetails = document.getElementById("modalCarDetails");
+
+  const title = currentLanguage === "en" ? post.title_en : post.title_bn;
+  const content = currentLanguage === "en" ? post.content_en : post.content_bn;
+  const category = currentLanguage === "en" ? post.category_en : post.category_bn;
+  const author = currentLanguage === "en" ? post.author_en : post.author_bn;
+  const date = currentLanguage === "en" ? post.date_en : post.date_bn;
+  const readTime = currentLanguage === "en" ? post.readTime_en : post.readTime_bn;
+
+  modalName.textContent = title;
+  modalDetails.innerHTML = `
+    <img src="${post.image}" alt="${title}" class="modal-img">
+    <span class="badge badge-primary">${category} | ${readTime}</span>
+    <p style="font-size:0.75rem; color:var(--text-muted); margin-top:-6px; margin-bottom: 10px;">
+      ${currentLanguage === 'en' ? 'Published: ' : 'প্রকাশিত: '}${date} ${currentLanguage === 'en' ? 'by ' : 'দ্বারা '}${author}
+    </p>
+    <div style="font-size:0.95rem; line-height:1.6; color:var(--text-primary);">
+      ${content.split('\n\n').map(para => `<p style="margin-bottom:12px;">${para}</p>`).join('')}
+    </div>
+    
+    <div class="yearly-banner" style="margin-bottom:0; padding:12px; margin-top:15px; background:rgba(0, 242, 254, 0.05); border-color:var(--border-glass-active);">
+      <span class="yearly-saving-label" style="font-size:0.75rem;">${currentLanguage === 'en' ? 'SHARE THIS ARTICLE' : 'নিবন্ধটি শেয়ার করুন'}</span>
+      <div style="display:flex; justify-content:center; gap:12px; margin-top:8px;">
+        <button class="btn btn-secondary btn-sm" onclick="alert('${currentLanguage === 'en' ? 'Copied link to clipboard!' : 'লিঙ্ক ক্লিপবোর্ডে কপি করা হয়েছে!'}')">🔗 ${currentLanguage === 'en' ? 'Copy Link' : 'লিঙ্ক কপি'}</button>
+        <button class="btn btn-secondary btn-sm" onclick="alert('${currentLanguage === 'en' ? 'Sharing to Facebook...' : 'ফেসবুকে শেয়ার করা হচ্ছে...'}')">👥 Facebook</button>
+      </div>
+    </div>
+  `;
+
+  modal.classList.add("active-modal");
+  document.body.style.overflow = "hidden"; // Disable background scrolling
+}
+
+function setupBlogSearch() {
+  const searchInput = document.getElementById("blogSearchInput");
+  if (searchInput) {
+    searchInput.addEventListener("input", () => {
+      renderBlog();
+    });
+  }
+}
+
+// ==========================================
+// COMMUNITY FEED ENGINE
+// ==========================================
+function renderCommunityFeed() {
+  const feed = document.getElementById("communityFeed");
+  if (!feed) return;
+  feed.innerHTML = "";
+
+  const labelLikes = currentLanguage === "en" ? "Likes" : "লাইক";
+  const labelComments = currentLanguage === "en" ? "Comments" : "মন্তব্য";
+
+  MOCK_COMMUNITY_POSTS.forEach(post => {
+    const postCard = document.createElement("div");
+    postCard.className = "forum-card glass-panel";
+    postCard.innerHTML = `
+      <div class="forum-card-header">
+        <div class="user-info-row">
+          <img src="${post.avatar}" alt="Avatar" class="forum-avatar">
+          <div class="user-meta">
+            <span class="user-name">${post.authorName}</span>
+            <span class="post-time">${post.timeAgo}</span>
+          </div>
+        </div>
+        <span class="tag-bubble">${post.category}</span>
+      </div>
+      <div class="forum-card-body">
+        <h3>${post.title}</h3>
+        <p>${post.content}</p>
+      </div>
+      <div class="forum-card-footer">
+        <button class="footer-action-btn ${post.liked ? 'active' : ''}" onclick="toggleLike('${post.id}')">
+          <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          <span>${post.likes} ${labelLikes}</span>
+        </button>
+        <button class="footer-action-btn">
+          <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span>${post.commentsCount} ${labelComments}</span>
+        </button>
+      </div>
+    `;
+    feed.appendChild(postCard);
+  });
+}
+
+function toggleLike(postId) {
+  const post = MOCK_COMMUNITY_POSTS.find(p => p.id === postId);
+  if (!post) return;
+
+  if (post.liked) {
+    post.likes--;
+    post.liked = false;
+  } else {
+    post.likes++;
+    post.liked = true;
+  }
+  
+  // Save updated feed status
+  localStorage.setItem("MOCK_COMMUNITY_POSTS", JSON.stringify(MOCK_COMMUNITY_POSTS));
+  renderCommunityFeed();
+}
+
+function createNewPost() {
+  const inputText = document.getElementById("postInputText");
+  const category = document.getElementById("postCategory").value;
+
+  if (!inputText || !inputText.value.trim()) {
+    const alertMsg = currentLanguage === "en" ? "Please write something to buzz, Dhaka!" : "দয়া করে ঢাকার গাড়ি নিয়ে কিছু লিখুন!";
+    alert(alertMsg);
+    return;
+  }
+
+  const words = inputText.value.trim().split(" ");
+  const title = words.slice(0, 5).join(" ") + (words.length > 5 ? "..." : "");
+
+  const newPost = {
+    id: `post-${Date.now()}`,
+    authorName: currentLanguage === "en" ? "Enthusiast User" : "গাড়ি প্রেমী",
+    avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=100", 
+    timeAgo: currentLanguage === "en" ? "Just now" : "এইমাত্র",
+    category: category,
+    title: title,
+    content: inputText.value.trim(),
+    likes: 1,
+    liked: true,
+    commentsCount: 0
+  };
+
+  MOCK_COMMUNITY_POSTS.unshift(newPost);
+  
+  // Save updated feed status
+  localStorage.setItem("MOCK_COMMUNITY_POSTS", JSON.stringify(MOCK_COMMUNITY_POSTS));
+  
+  inputText.value = "";
+  renderCommunityFeed();
+}
+
+// ==========================================
+// DIRECTORY ENGINE
+// ==========================================
+function renderDirectory(places) {
+  const dirGrid = document.getElementById("directoryGrid");
+  if (!dirGrid) return;
+  dirGrid.innerHTML = "";
+
+  if (places.length === 0) {
+    const noResultText = currentLanguage === "en" 
+      ? "No listings found matching your search in Dhaka."
+      : "ঢাকায় আপনার অনুসন্ধানের সাথে মিলে এমন কোনো স্থান পাওয়া যায়নি।";
+    dirGrid.innerHTML = `
+      <div class="glass-panel" style="text-align: center; padding: 30px; grid-column: span 2;">
+        <p>${noResultText}</p>
+      </div>
+    `;
+    return;
+  }
+
+  const labelCall = currentLanguage === "en" ? "Call Hub" : "কল করুন";
+  const labelCharger = currentLanguage === "en" ? "⚡ Charger" : "⚡ চার্জার";
+  const labelWorkshop = currentLanguage === "en" ? "🔧 Workshop" : "🔧 ওয়ার্কশপ";
+  const labelPort = currentLanguage === "en" ? "Charging Port" : "চার্জিং পোর্ট";
+  const labelRepair = currentLanguage === "en" ? "Repair Hub" : "মেরামত কেন্দ্র";
+
+  places.forEach(place => {
+    const card = document.createElement("div");
+    card.className = "directory-card glass-panel";
+    card.innerHTML = `
+      <div class="dir-header">
+        <h3 class="dir-title">${place.name}</h3>
+        <span class="badge ${place.type === 'charger' ? 'badge-primary' : 'badge-accent'}">${place.type === 'charger' ? labelCharger : labelWorkshop}</span>
+      </div>
+      
+      <div class="dir-meta">
+        <span class="dir-area">${place.area}</span>
+        <span class="dir-tag">${place.type === 'charger' ? labelPort : labelRepair}</span>
+      </div>
+
+      <p class="dir-amenities">${place.amenities}</p>
+
+      <div class="dir-footer">
+        <div class="status-indicator">
+          <span class="status-pulse status-${place.status === 'active' ? 'active' : 'inactive'}"></span>
+          <span>${place.statusLabel}</span>
+        </div>
+        <a href="tel:${place.contact}" class="btn-contact">
+          <svg class="icon" viewBox="0 0 24 24" style="width: 14px; height: 14px;"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          ${labelCall}
+        </a>
+      </div>
+    `;
+    dirGrid.appendChild(card);
+  });
+}
+
+function setupDirectorySearch() {
+  const searchInput = document.getElementById("directorySearchInput");
+  if (searchInput) {
+    searchInput.addEventListener("input", (e) => {
+      const term = e.target.value.toLowerCase();
+      const filtered = DIRECTORY_PLACES.filter(place => {
+        return place.name.toLowerCase().includes(term) || 
+               place.area.toLowerCase().includes(term) || 
+               place.amenities.toLowerCase().includes(term);
+      });
+      renderDirectory(filtered);
+    });
+  }
+}
+
+function filterDirectory(type, chipElement) {
+  const badges = document.querySelectorAll(".dir-badge");
+  badges.forEach(b => b.classList.remove("active"));
+  if (chipElement) chipElement.classList.add("active");
+
+  const searchVal = document.getElementById("directorySearchInput").value.toLowerCase();
+  
+  const filtered = DIRECTORY_PLACES.filter(place => {
+    const matchesSearch = place.name.toLowerCase().includes(searchVal) || 
+                          place.area.toLowerCase().includes(searchVal) || 
+                          place.amenities.toLowerCase().includes(searchVal);
+    const matchesType = type === "all" ? true : place.type === type;
+    return matchesSearch && matchesType;
+  });
+
+  renderDirectory(filtered);
+}
+
+/* ==========================================
+   FUTURISTIC FEATURES LOGIC
+   ========================================== */
+
+// 1. HUD Simulator
+let hudAnimId = null;
+let isHudRunning = false;
+let currentSpeed = 0;
+let targetSpeed = 0;
+let currentSoc = 100;
+
+function setHudPaint(color, btn) {
+  document.getElementById('hudCarBodyPath').style.fill = color;
+  document.querySelectorAll('.hud-paint-picker .paint-swatch').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+}
+
+function toggleHudSimulation() {
+  const btn = document.getElementById('btnStartHud');
+  const radar = document.getElementById('hudRadarSweep');
+  if (!isHudRunning) {
+    isHudRunning = true;
+    btn.innerText = getTranslation("hud_stop_btn");
+    btn.classList.add('btn-secondary');
+    btn.classList.remove('btn-primary');
+    radar.classList.add('radar-animating');
+    targetSpeed = 120;
+    hudAnimLoop();
+  } else {
+    isHudRunning = false;
+    btn.innerText = getTranslation("hud_start_btn");
+    btn.classList.add('btn-primary');
+    btn.classList.remove('btn-secondary');
+    radar.classList.remove('radar-animating');
+    targetSpeed = 0;
+    cancelAnimationFrame(hudAnimId);
+    
+    let decelInterval = setInterval(() => {
+      currentSpeed -= 5;
+      if (currentSpeed <= 0) { currentSpeed = 0; clearInterval(decelInterval); }
+      document.getElementById('hudSpeedVal').innerText = Math.round(currentSpeed);
+    }, 50);
+  }
+}
+
+function hudAnimLoop() {
+  if (!isHudRunning) return;
+  currentSpeed += (targetSpeed - currentSpeed) * 0.05;
+  if (Math.abs(targetSpeed - currentSpeed) < 1) {
+    targetSpeed = 80 + Math.random() * 40; 
+  }
+  document.getElementById('hudSpeedVal').innerText = Math.round(currentSpeed);
+  
+  currentSoc -= 0.01;
+  if (currentSoc < 20) currentSoc = 20;
+  const socVal = document.getElementById('hudSocVal');
+  socVal.innerText = Math.round(currentSoc) + "%";
+  if (currentSoc < 30) {
+    socVal.style.color = "var(--danger)";
+    socVal.style.textShadow = "0 0 10px var(--danger-glow)";
+  } else if (currentSoc < 60) {
+    socVal.style.color = "var(--accent)";
+    socVal.style.textShadow = "0 0 10px var(--accent-glow)";
+  } else {
+    socVal.style.color = "var(--primary)";
+    socVal.style.textShadow = "0 0 10px var(--primary-glow)";
+  }
+
+  hudAnimId = requestAnimationFrame(hudAnimLoop);
+}
+
+// 2. Highway Range Predictor
+const HIGHWAY_ROUTES = [
+  { id: 'ctg', name_en: 'Dhaka → Chattogram', name_bn: 'ঢাকা → চট্টগ্রাম', dist: 264 },
+  { id: 'syl', name_en: 'Dhaka → Sylhet', name_bn: 'ঢাকা → সিলেট', dist: 240 },
+  { id: 'raj', name_en: 'Dhaka → Rajshahi', name_bn: 'ঢাকা → রাজশাহী', dist: 260 },
+  { id: 'cox', name_en: 'Dhaka → Cox\'s Bazar', name_bn: 'ঢাকা → কক্সবাজার', dist: 393 }
+];
+
+function initHighwaySim() {
+  const routeSel = document.getElementById('highwayRouteSel');
+  if (!routeSel) return;
+  routeSel.innerHTML = HIGHWAY_ROUTES.map((r, i) => `<option value="${i}">${currentLanguage === 'en' ? r.name_en : r.name_bn}</option>`).join('');
+  
+  const evs = SHOWROOM_VEHICLES.filter(v => v.type === 'EV');
+  const vehSel = document.getElementById('highwayVehicleSel');
+  vehSel.innerHTML = evs.map((v, i) => `<option value="${v.id}">${currentLanguage === 'en' ? v.name_en : v.name_bn}</option>`).join('');
+  
+  runHighwaySim();
+}
+
+function updateHwTrafficLabel(val) {
+  const labels = ['highway_traffic_low', 'highway_traffic_med', 'highway_traffic_high'];
+  document.getElementById('hwTrafficVal').innerText = getTranslation(labels[val]);
+}
+
+function updateHwRainLabel(val) {
+  const labels = ['highway_rain_none', 'highway_rain_light', 'highway_rain_heavy'];
+  document.getElementById('hwRainVal').innerText = getTranslation(labels[val]);
+}
+
+function runHighwaySim() {
+  const routeIdx = document.getElementById('highwayRouteSel').value;
+  const route = HIGHWAY_ROUTES[routeIdx];
+  const vehId = document.getElementById('highwayVehicleSel').value;
+  const ev = SHOWROOM_VEHICLES.find(v => v.id === vehId);
+  const temp = parseInt(document.getElementById('hwTempSlider').value);
+  const traffic = parseInt(document.getElementById('hwTrafficSlider').value);
+  const rain = parseInt(document.getElementById('hwRainSlider').value);
+
+  document.getElementById('mapDestLabel').innerText = currentLanguage === 'en' ? route.name_en.split('→')[1].trim() : route.name_bn.split('→')[1].trim();
+
+  let baseRange = parseInt(ev.specs.range_en.split(' ')[0]);
+  
+  let tempPenalty = 0;
+  if (temp > 30) tempPenalty = (temp - 30) * 0.008;
+  else if (temp < 25) tempPenalty = (25 - temp) * 0.005;
+  
+  const trafficPenalty = [0, 0.15, 0.28][traffic];
+  const rainPenalty = [0, 0.05, 0.12][rain];
+
+  let totalPenalty = tempPenalty + trafficPenalty + rainPenalty;
+  let actualRange = Math.round(baseRange * (1 - totalPenalty));
+
+  document.getElementById('hwResRange').innerText = actualRange;
+
+  let stops = Math.ceil(route.dist / actualRange) - 1;
+  if (stops < 0) stops = 0;
+  document.getElementById('hwResStops').innerText = stops;
+
+  const stopsContainer = document.getElementById('mapChargingStops');
+  stopsContainer.innerHTML = '';
+  if (stops > 0) {
+    let interval = 100 / (stops + 1);
+    for (let i = 1; i <= stops; i++) {
+      let icon = document.createElement('div');
+      icon.className = 'charging-marker';
+      icon.innerText = '⚡';
+      icon.style.left = (interval * i) + '%';
+      stopsContainer.appendChild(icon);
+    }
+  }
+}
+
+// 3. Synthetic Sci-Fi Engine Soundscape
+let audioCtx = null;
+let engineOsc1 = null;
+let engineOsc2 = null;
+let engineGain = null;
+let engineLfo = null;
+let isEngineRunning = false;
+let currentTone = 'hypercar';
+let throttleVal = 0;
+
+function toggleSoundscapePanel() {
+  const panel = document.getElementById('soundscapePanel');
+  panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+}
+
+function initAudio() {
+  if (!audioCtx) {
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    audioCtx = new AudioContext();
+  }
+  if (audioCtx.state === 'suspended') {
+    audioCtx.resume();
+  }
+}
+
+function setEngineTone(tone) {
+  currentTone = tone;
+  document.querySelectorAll('.tone-preset-chips .filter-chip').forEach(b => b.classList.remove('active'));
+  let btnId = '';
+  if (tone==='hypercar') btnId = 'tonePresetHypercar';
+  else if (tone==='deep') btnId = 'tonePresetDeep';
+  else btnId = 'tonePresetCyber';
+  document.getElementById(btnId).classList.add('active');
+  
+  if (isEngineRunning) {
+    stopEngineSound();
+    setTimeout(startEngineSound, 600);
+  }
+}
+
+function startEngineSound() {
+  initAudio();
+  isEngineRunning = true;
+  engineGain = audioCtx.createGain();
+  engineGain.connect(audioCtx.destination);
+  engineGain.gain.setValueAtTime(0, audioCtx.currentTime);
+  engineGain.gain.linearRampToValueAtTime(0.3, audioCtx.currentTime + 1);
+
+  engineOsc1 = audioCtx.createOscillator();
+  engineOsc2 = audioCtx.createOscillator();
+  engineLfo = audioCtx.createOscillator();
+  let lfoGain = audioCtx.createGain();
+
+  engineLfo.connect(lfoGain);
+  lfoGain.connect(engineOsc1.frequency);
+
+  if (currentTone === 'hypercar') {
+    engineOsc1.type = 'sawtooth';
+    engineOsc1.frequency.value = 180;
+    engineOsc2.type = 'sine';
+    engineOsc2.frequency.value = 360;
+    engineLfo.frequency.value = 5;
+    lfoGain.gain.value = 10;
+  } else if (currentTone === 'deep') {
+    engineOsc1.type = 'sine';
+    engineOsc1.frequency.value = 60;
+    engineOsc2.type = 'triangle';
+    engineOsc2.frequency.value = 120;
+    engineLfo.frequency.value = 2;
+    lfoGain.gain.value = 5;
+  } else { 
+    engineOsc1.type = 'triangle';
+    engineOsc1.frequency.value = 40;
+    engineOsc2.type = 'square';
+    engineOsc2.frequency.value = 80;
+    engineLfo.frequency.value = 10;
+    lfoGain.gain.value = 20;
+  }
+
+  engineOsc1.connect(engineGain);
+  engineOsc2.connect(engineGain);
+  
+  engineOsc1.start();
+  engineOsc2.start();
+  engineLfo.start();
+
+  document.getElementById('startEngineBtn').classList.add('active');
+  const status = document.getElementById('engineStatus');
+  status.innerText = getTranslation("sound_status_idle");
+  status.className = "engine-status active";
+  document.getElementById('acceleratorPedal').disabled = false;
+  
+  const btn = document.getElementById('startEngineBtn');
+  let ripple = document.createElement('div');
+  ripple.className = 'engine-ripple';
+  btn.appendChild(ripple);
+  setTimeout(()=> { if (ripple.parentNode) ripple.parentNode.removeChild(ripple); }, 1000);
+}
+
+function stopEngineSound() {
+  if (!isEngineRunning) return;
+  isEngineRunning = false;
+  
+  engineGain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.5);
+  setTimeout(() => {
+    if (engineOsc1) engineOsc1.stop();
+    if (engineOsc2) engineOsc2.stop();
+    if (engineLfo) engineLfo.stop();
+  }, 500);
+
+  document.getElementById('startEngineBtn').classList.remove('active');
+  const status = document.getElementById('engineStatus');
+  status.innerText = getTranslation("sound_status_off");
+  status.className = "engine-status";
+  const pedal = document.getElementById('acceleratorPedal');
+  pedal.value = 0;
+  pedal.disabled = true;
+  throttleVal = 0;
+}
+
+function toggleEngineSound() {
+  if (isEngineRunning) stopEngineSound();
+  else startEngineSound();
+}
+
+function updateThrottle(val) {
+  if (!isEngineRunning) return;
+  throttleVal = val / 100;
+  
+  let baseFreq1 = 180;
+  if (currentTone === 'deep') baseFreq1 = 60;
+  else if (currentTone === 'cyber') baseFreq1 = 40;
+  
+  const newFreq = baseFreq1 + (baseFreq1 * 2 * throttleVal);
+  engineOsc1.frequency.setTargetAtTime(newFreq, audioCtx.currentTime, 0.1);
+  engineOsc2.frequency.setTargetAtTime(newFreq * 2, audioCtx.currentTime, 0.1);
+  
+  engineGain.gain.setTargetAtTime(0.3 + (throttleVal * 0.3), audioCtx.currentTime, 0.1);
+
+  const status = document.getElementById('engineStatus');
+  if (throttleVal > 0.1) {
+    status.innerText = getTranslation("sound_status_rev");
+    status.className = "engine-status revving";
+  } else {
+    status.innerText = getTranslation("sound_status_idle");
+    status.className = "engine-status active";
+  }
+}
+
+// 4. Ambient Solar Canopy Tracker
+function initSolarTracker() {
+  setInterval(updateSolarTracker, 1000);
+  updateSolarTracker();
+}
+
+function updateSolarTracker() {
+  const now = new Date();
+  const hours = now.getHours();
+  const minutes = now.getMinutes();
+  
+  const ampm = hours >= 12 ? 'PM' : 'AM';
+  const h12 = hours % 12 || 12;
+  const minStr = minutes < 10 ? '0' + minutes : minutes;
+  const clockEl = document.getElementById('solarLiveClock');
+  if(clockEl) clockEl.innerText = `${h12}:${minStr} ${ampm}`;
+
+  const timeInHours = hours + (minutes/60);
+  let sunAngle = 0; 
+  let intensity = 0; 
+  
+  if (timeInHours > 6 && timeInHours < 18) {
+    const percentDay = (timeInHours - 6) / 12;
+    sunAngle = (percentDay * 180) - 90;
+    intensity = Math.sin(percentDay * Math.PI) * 1000;
+  } else {
+    sunAngle = 90;
+    intensity = 0;
+  }
+
+  const arc = document.getElementById('solarSunArc');
+  if (arc) arc.style.transform = `rotate(${sunAngle}deg)`;
+  
+  const intensityEl = document.getElementById('solarIntensityVal');
+  if (intensityEl) intensityEl.innerText = Math.round(intensity);
+
+  const wave = document.querySelector('.solar-energy-wave');
+  if (wave) {
+    if (intensity > 0) {
+      wave.classList.add('solar-wave-animating');
+      wave.style.animationDuration = `${Math.max(0.5, 3 - (intensity/500))}s`;
+      wave.style.opacity = 0.3 + (intensity/1500);
+    } else {
+      wave.classList.remove('solar-wave-animating');
+      wave.style.opacity = 0.1;
+    }
+  }
+
+  const yieldEl = document.getElementById('solarYieldVal');
+  if (yieldEl) {
+    let yieldKwh = 0;
+    if (timeInHours > 6) {
+      const activeHours = Math.min(timeInHours, 18) - 6;
+      yieldKwh = activeHours * 1.0 * 0.22 * 0.6;
+    }
+    yieldEl.innerText = yieldKwh.toFixed(2);
+  }
+}
+
+// 5. Interactive Swipe-to-Compare Deck
+let draggedCarId = null;
+
+function initCompareDeck() {
+  const deck = document.getElementById('compareDeck');
+  if (!deck) return;
+  deck.innerHTML = SHOWROOM_VEHICLES.map(v => `
+    <div class="compare-mini-card" draggable="true" ondragstart="drag(event, '${v.id}')">
+      <img src="${v.image}" alt="${v.name_en}">
+      <div class="compare-mini-name">${currentLanguage === 'en' ? v.name_en : v.name_bn}</div>
+      <div class="compare-mini-spec">${v.type} - ${v.body}</div>
+    </div>
+  `).join('');
+}
+
+function drag(ev, carId) {
+  draggedCarId = carId;
+  ev.dataTransfer.setData("text", carId);
+}
+
+function allowDrop(ev) {
+  ev.preventDefault();
+  ev.currentTarget.classList.add('drag-over');
+}
+
+function handleDrop(ev, slotLetter) {
+  ev.preventDefault();
+  const slot = ev.currentTarget;
+  slot.classList.remove('drag-over');
+  let carId = ev.dataTransfer.getData("text") || draggedCarId;
+  if (!carId) return;
+
+  const v = SHOWROOM_VEHICLES.find(x => x.id === carId);
+  slot.dataset.carId = carId;
+  slot.classList.add('filled');
+  
+  const ph = slot.querySelector('.slot-placeholder');
+  const sc = slot.querySelector('.slot-content');
+  if(ph) ph.style.display = 'none';
+  if(sc) {
+    sc.style.display = 'flex';
+    sc.innerHTML = `
+      <img src="${v.image}" alt="${v.name_en}">
+      <h4>${currentLanguage === 'en' ? v.name_en : v.name_bn}</h4>
+      <p>৳ ${(v.baseCnfUsd * GLOBAL_MARKET_RATES.usdRate * 1.5).toLocaleString()}</p>
+    `;
+  }
+
+  checkComparison();
+}
+
+function clearComparison() {
+  const slots = ['A', 'B'];
+  slots.forEach(l => {
+    const slot = document.getElementById(`compareSlot${l}`);
+    if(!slot) return;
+    slot.classList.remove('filled');
+    slot.removeAttribute('data-car-id');
+    const ph = slot.querySelector('.slot-placeholder');
+    const sc = slot.querySelector('.slot-content');
+    if(ph) ph.style.display = 'block';
+    if(sc) sc.style.display = 'none';
+  });
+  const resPanel = document.getElementById('compareResults');
+  if(resPanel) resPanel.style.display = 'none';
+}
+
+function checkComparison() {
+  const slotA = document.getElementById('compareSlotA');
+  const slotB = document.getElementById('compareSlotB');
+  if (slotA && slotB && slotA.dataset.carId && slotB.dataset.carId) {
+    renderComparison(slotA.dataset.carId, slotB.dataset.carId);
+  }
+}
+
+function extractNumber(str) {
+  if(!str) return 0;
+  return parseFloat(str.replace(/[^0-9.]/g, ''));
+}
+
+function renderComparison(idA, idB) {
+  const vA = SHOWROOM_VEHICLES.find(x => x.id === idA);
+  const vB = SHOWROOM_VEHICLES.find(x => x.id === idB);
+  const resPanel = document.getElementById('compareResults');
+  if(!resPanel) return;
+  
+  const pA = vA.baseCnfUsd * GLOBAL_MARKET_RATES.usdRate * 1.5;
+  const pB = vB.baseCnfUsd * GLOBAL_MARKET_RATES.usdRate * 1.5;
+  
+  const bA = extractNumber(vA.specs.battery_en) || 0;
+  const bB = extractNumber(vB.specs.battery_en) || 0;
+  
+  const rA = extractNumber(vA.specs.range_en) || 0;
+  const rB = extractNumber(vB.specs.range_en) || 0;
+  
+  const powA = extractNumber(vA.specs.power_en) || 0;
+  const powB = extractNumber(vB.specs.power_en) || 0;
+  
+  const clA = extractNumber(vA.specs.clearance_en) || 0;
+  const clB = extractNumber(vB.specs.clearance_en) || 0;
+
+  const makeRow = (labelKey, valA, valB, numA, numB, reverseWinner=false) => {
+    let winA = reverseWinner ? numA < numB : numA > numB;
+    let winB = reverseWinner ? numB < numA : numB > numA;
+    if (numA === numB) { winA = false; winB = false; }
+    let max = Math.max(numA, numB);
+    let pctA = max > 0 ? (numA / max) * 100 : 50;
+    let pctB = max > 0 ? (numB / max) * 100 : 50;
+    
+    return `
+      <div class="compare-row">
+        <div class="compare-val val-a">${valA} ${winA ? '<span class="winner-badge">WIN</span>' : ''}</div>
+        <div class="compare-bar-container">
+          <div class="compare-bar-a" style="width:${pctA}%;"></div>
+          <div class="compare-bar-b" style="width:${pctB}%;"></div>
+        </div>
+        <div class="compare-label" data-i18n="${labelKey}">${getTranslation(labelKey)}</div>
+        <div class="compare-val val-b">${winB ? '<span class="winner-badge">WIN</span>' : ''} ${valB}</div>
+      </div>
+    `;
+  };
+
+  resPanel.innerHTML = `
+    ${makeRow('compare_price', '৳'+(pA/100000).toFixed(1)+'L', '৳'+(pB/100000).toFixed(1)+'L', pA, pB, true)}
+    ${makeRow('compare_battery', bA+' kWh', bB+' kWh', bA, bB)}
+    ${makeRow('compare_range', rA+' km', rB+' km', rA, rB)}
+    ${makeRow('compare_power', powA+' HP', powB+' HP', powA, powB)}
+    ${makeRow('compare_clearance', clA+' mm', clB+' mm', clA, clB)}
+  `;
+  resPanel.style.display = 'block';
+}
+
+// Hook into existing init
+document.addEventListener("DOMContentLoaded", () => {
+  setTimeout(() => {
+    initHighwaySim();
+    initSolarTracker();
+    initCompareDeck();
+  }, 500);
+});

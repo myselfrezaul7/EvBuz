@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>EVBUZ | Bangladesh's Premium EV, Hybrid & Car Enthusiast Hub</title>
+  <meta name="description" content="EVBUZ is Bangladesh's premier hub for EV and hybrid car buyers, featuring fuel savings calculators, BD import tax estimators, Dhaka car culture updates, and active charging directories.">
+  
+  <!-- SEO Open Graph -->
+  <meta property="og:title" content="EVBUZ | Bangladesh's Premium EV, Hybrid & Car Enthusiast Hub">
+  <meta property="og:description" content="Calculate fuel savings, estimate BD import tax, join Dhaka's enthusiast community, and locate charging stations.">
+  <meta property="og:type" content="website">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <script>
+    // Immediate theme restoration to prevent flash of dark theme on light-mode users
+    if (localStorage.getItem("theme") === "light") {
+      document.body.classList.add("light-theme");
+    }
+  </script>
+
+  <!-- Background Glowing Elements -->
+  <div class="radial-glow glow-1"></div>
+  <div class="radial-glow glow-2"></div>
+  <div class="radial-glow glow-3"></div>
+
+  <!-- Mobile & Desktop Glassmorphic Header -->
+  <header class="app-header">
+    <div class="header-container">
+      <div class="logo-area" onclick="switchTab('home'); window.scrollTo({top:0, behavior:'smooth'});" style="cursor: pointer;" title="Back to Home">
+        <!-- Premium Vintage Roadster SVG Icon -->
+        <svg class="vintage-logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3C12.8 6.7 11.2 6 9.5 6H5.2C3.8 6 2.5 7.1 2.2 8.5L1.1 13.6C1 14.2 1.4 14.8 2 14.9c.2 0 .4-.1.5-.2l1.7-1.7h1.4"/>
+          <circle cx="7" cy="17" r="2.5"/>
+          <path d="M9.5 17h5"/>
+          <circle cx="17" cy="17" r="2.5"/>
+          <path d="M6 10h4m-4 2.5h2.5"/>
+          <path d="M14 6v2"/>
+        </svg>
+        <span class="logo-text">EV<span class="logo-accent">BUZ</span></span>
+        <span class="country-badge">BD</span>
+      </div>
+      
+      <!-- Utility Action Bar (Theme and Global Rates) -->
+      <div class="header-utilities">
+        <!-- Language Switcher Pill Button -->
+        <button class="utility-btn lang-btn" id="langToggle" onclick="toggleLanguage()" aria-label="Switch Language">
+          বাং
+        </button>
+
+        <!-- Theme Toggle Switch -->
+        <button class="utility-btn" id="themeToggle" onclick="toggleTheme()" aria-label="Toggle Theme">
+          <svg class="icon utility-icon" id="themeIcon" viewBox="0 0 24 24">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+
+        <!-- Market Rates Settings Toggle -->
+        <button class="utility-btn" id="settingsToggle" onclick="toggleSettingsDrawer()" aria-label="Market Rates Settings">
+          <svg class="icon utility-icon" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Sliding Market Rates Config Drawer (Flexibility Center) -->
+    <div class="settings-drawer glass-panel" id="settingsDrawer">
+      <div class="drawer-header">
+        <h4>⚙️ Global Market Configurator</h4>
+        <button class="btn-close-sm" onclick="toggleSettingsDrawer()">×</button>
+      </div>
+      <p class="drawer-desc">Adjust local variables to instantly recalculate showroom and utility costs across the entire website.</p>
+      
+      <div class="drawer-form">
+        <div class="form-group">
+          <label for="marketUsdRate">Bank Exchange Rate (BDT per 1 USD)</label>
+          <input type="number" id="marketUsdRate" value="117" class="form-control form-control-sm">
+        </div>
+        <div class="form-group">
+          <label for="marketOctaneRate">Octane/Petrol Price (BDT per Liter)</label>
+          <input type="number" id="marketOctaneRate" value="125" class="form-control form-control-sm">
+        </div>
+        <div class="form-group">
+          <label for="marketDpdcRate">DPDC Residential Electric Rate (BDT per kWh)</label>
+          <input type="number" id="marketDpdcRate" value="8.50" step="0.1" class="form-control form-control-sm">
+        </div>
+        <button class="btn btn-primary btn-sm btn-block" onclick="applyMarketRates()">Apply Changes</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Scrollable Content Area -->
+  <main class="app-content">
+    
+    <!-- ================= HOME TAB ================= -->
+    <section id="home" class="tab-content active-tab">
+      <!-- Animated Hero Banner -->
+      <div class="hero-card">
+        <div class="hero-overlay"></div>
+        <div class="hero-badge" data-i18n="hero_badge">⚡ THE FUTURE OF DHAKA'S ROADS</div>
+        <h1 data-i18n="hero_title">Drive Electric. <br>Feel the <span class="text-gradient">EVBUZ</span>.</h1>
+        <p data-i18n="hero_desc">Explore Bangladesh's rising hybrid & electric car culture. Find specs, calculate tax, and connect with Dhaka's top enthusiasts.</p>
+        <div class="hero-actions">
+          <button class="btn btn-primary" onclick="switchTab('showroom')">
+            <span data-i18n="hero_btn_showroom">Explore Showroom</span>
+            <svg class="icon" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </button>
+          <button class="btn btn-secondary" onclick="switchTab('calculators')" data-i18n="hero_btn_savings">
+            Estimate Savings
+          </button>
+        </div>
+      </div>
+
+      <!-- Feature 3: Synthetic Sci-Fi Engine Soundscape FAB & Widget -->
+      <button class="soundscape-fab glass-panel" onclick="toggleSoundscapePanel()" aria-label="Engine Sound">
+        🔊
+      </button>
+
+      <div id="soundscapePanel" class="soundscape-widget glass-panel" style="display: none;">
+        <div class="widget-header">
+          <h3 data-i18n="sound_title">🔊 Engine Soundscape</h3>
+          <button class="btn-close-sm" onclick="toggleSoundscapePanel()">×</button>
+        </div>
+        <div class="soundscape-body">
+          <div class="engine-status" id="engineStatus" data-i18n="sound_status_off">SYSTEM OFF</div>
+          
+          <button class="engine-start-btn" id="startEngineBtn" onclick="toggleEngineSound()">
+            <svg viewBox="0 0 24 24" class="power-icon"><path d="M18.36 6.64a9 9 0 1 1-12.73 0M12 2v10"/></svg>
+          </button>
+
+          <div class="tone-preset-chips">
+            <button class="filter-chip active" id="tonePresetHypercar" onclick="setEngineTone('hypercar')" data-i18n="sound_tone_hypercar">Hypercar</button>
+            <button class="filter-chip" id="tonePresetDeep" onclick="setEngineTone('deep')" data-i18n="sound_tone_deep">Deep EV Hum</button>
+            <button class="filter-chip" id="tonePresetCyber" onclick="setEngineTone('cyber')" data-i18n="sound_tone_cyber">Cyber Rumble</button>
+          </div>
+
+          <div class="accelerator-container">
+            <label data-i18n="sound_pedal">Accelerator Pedal</label>
+            <input type="range" id="acceleratorPedal" min="0" max="100" value="0" class="custom-slider accelerator-slider" oninput="updateThrottle(this.value)" disabled>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Metrics Ribbon -->
+      <div class="metrics-grid">
+        <div class="metric-card glass-panel">
+          <span class="metric-num">350+</span>
+          <span class="metric-label" data-i18n="metric_active">Active EVs in Dhaka</span>
+        </div>
+        <div class="metric-card glass-panel">
+          <span class="metric-num">24+</span>
+          <span class="metric-label" data-i18n="metric_stations">Charging Stations</span>
+        </div>
+        <div class="metric-card glass-panel">
+          <span class="metric-num">82%</span>
+          <span class="metric-label" data-i18n="metric_savings">Avg. Savings vs Petrol</span>
+        </div>
+      </div>
+
+      <!-- Mini Savings Preview Widget -->
+      <div class="quick-calculator-widget glass-panel">
+        <div class="widget-header">
+          <h3>⚡ Quick Cost Calculator</h3>
+          <span class="badge badge-accent" id="homeRateBadge">Dhaka: ৳125/L</span>
+        </div>
+        <p class="widget-desc">See how much you save moving from octane to electricity in Bangladesh.</p>
+        <div class="slider-group">
+          <div class="slider-header">
+            <span>Monthly Distance</span>
+            <span class="value-highlight"><span id="widgetDistanceVal">1,500</span> km</span>
+          </div>
+          <input type="range" id="widgetDistance" min="500" max="5000" step="100" value="1500" class="custom-slider">
+        </div>
+        <div class="quick-results">
+          <div class="result-item">
+            <span class="label">Octane Cost (Monthly)</span>
+            <span class="value value-red">৳ <span id="widgetOctaneCost">15,000</span></span>
+          </div>
+          <div class="result-item">
+            <span class="label">EV Cost (Residential DPDC)</span>
+            <span class="value value-green">৳ <span id="widgetEVCost">2,400</span></span>
+          </div>
+        </div>
+        <div class="savings-banner">
+          <span>Net Savings:</span>
+          <span class="savings-amount">৳ <span id="widgetSavings">12,600</span> / month</span>
+        </div>
+      </div>
+
+      <!-- Feature 4: Ambient Solar Canopy Tracker Widget -->
+      <div class="solar-widget glass-panel">
+        <div class="widget-header">
+          <h3 data-i18n="solar_title">☀️ Solar Canopy Tracker</h3>
+          <span class="solar-clock-badge" id="solarLiveClock">12:00 PM</span>
+        </div>
+        <p class="widget-desc" data-i18n="solar_desc">Live sun position & estimated energy absorption</p>
+        
+        <div class="solar-visual-area">
+          <div class="solar-sun-arc-container">
+            <div class="solar-sun-arc" id="solarSunArc"></div>
+          </div>
+          <svg class="solar-car-roof" viewBox="0 0 100 60">
+            <rect x="10" y="5" width="80" height="50" rx="8" fill="rgba(255,255,255,0.05)" stroke="var(--primary)" stroke-width="1.5" />
+            <line x1="25" y1="5" x2="25" y2="55" stroke="rgba(255,255,255,0.1)" />
+            <line x1="40" y1="5" x2="40" y2="55" stroke="rgba(255,255,255,0.1)" />
+            <line x1="55" y1="5" x2="55" y2="55" stroke="rgba(255,255,255,0.1)" />
+            <line x1="70" y1="5" x2="70" y2="55" stroke="rgba(255,255,255,0.1)" />
+          </svg>
+          <svg class="solar-energy-wave" viewBox="0 0 200 40">
+            <path id="solarWavePath" d="M0 20 Q 25 0, 50 20 T 100 20 T 150 20 T 200 20" fill="none" stroke="var(--accent)" stroke-width="2"/>
+          </svg>
+        </div>
+
+        <div class="solar-metrics">
+          <div class="solar-metric">
+            <span class="metric-val"><span id="solarIntensityVal">0</span> <small>W/m²</small></span>
+            <span class="metric-lbl" data-i18n="solar_intensity">Intensity</span>
+          </div>
+          <div class="solar-metric">
+            <span class="metric-val"><span id="solarYieldVal">0.0</span> <small>kWh</small></span>
+            <span class="metric-lbl" data-i18n="solar_yield">Est. Yield</span>
+          </div>
+          <div class="solar-metric">
+            <span class="metric-val">22%</span>
+            <span class="metric-lbl" data-i18n="solar_efficiency">Panel Eff.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Featured Community Spotlight -->
+      <div class="section-header">
+        <h2>🔥 Dhaka Car Culture</h2>
+        <a href="#" onclick="switchTab('community'); return false;" class="view-all-link">See all posts</a>
+      </div>
+      <div class="spotlight-card glass-panel">
+        <div class="spotlight-image-container">
+          <img src="https://images.unsplash.com/photo-1617788138017-80ad40651399?auto=format&fit=crop&q=80&w=800" alt="Dhaka Car Meet" class="spotlight-image">
+          <span class="image-tag">CAR MEET SPOTLIGHT</span>
+        </div>
+        <div class="spotlight-body">
+          <h3>Dhaka EV & Clean Drive Meet 2026</h3>
+          <p>Over 50 electric vehicles and hybrids gathered at Purbachal Expressway last Friday. A massive display of BYD Seals, Tesla Model Ys, and customized Toyota Prius models showing off Dhaka's silent revolution.</p>
+          <div class="spotlight-footer">
+            <span class="author">By Redwan Hussain</span>
+            <span class="likes">❤️ 142 Likes</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SHOWROOM TAB ================= -->
+    <section id="showroom" class="tab-content">
+      <div class="page-header">
+        <h1 data-i18n="showroom_title">Car <span class="text-gradient">Showroom</span></h1>
+        <p data-i18n="showroom_subtitle">Popular Electric & Hybrid Vehicles trending in Bangladesh.</p>
+      </div>
+
+      <!-- Horizontal Swiper Category Badges for Mobile -->
+      <div class="category-swiper-container">
+        <div class="category-swiper" id="carFilters">
+          <button class="filter-chip active" data-filter="all" data-i18n="filter_all">All Vehicles</button>
+          <button class="filter-chip" data-filter="EV" data-i18n="filter_ev">Electric (BEV)</button>
+          <button class="filter-chip" data-filter="Hybrid" data-i18n="filter_hybrid">Hybrid</button>
+          <button class="filter-chip" data-filter="Sedan" data-i18n="filter_sedan">Sedans</button>
+          <button class="filter-chip" data-filter="SUV" data-i18n="filter_suv">SUVs</button>
+        </div>
+      </div>
+
+      <!-- Showroom Grid -->
+      <div class="showroom-grid" id="showroomGrid">
+        <!-- Dynamic Cards inserted by JavaScript -->
+      </div>
+
+      <!-- Feature 5: Interactive Swipe-to-Compare Deck -->
+      <div class="compare-deck-area">
+        <div class="section-header">
+          <h2 data-i18n="compare_title">⚖️ Compare Vehicles</h2>
+          <button class="btn-close-sm" onclick="clearComparison()" title="Clear">↺</button>
+        </div>
+        
+        <div class="compare-deck" id="compareDeck">
+          <!-- Mini cards populated by JS -->
+        </div>
+
+        <div class="compare-slots-container">
+          <div class="compare-slot" id="compareSlotA" ondragover="allowDrop(event)" ondrop="handleDrop(event, 'A')">
+            <span class="slot-placeholder" data-i18n="compare_drag_here">Drag Car A Here</span>
+            <div class="slot-content" id="slotContentA" style="display:none;"></div>
+          </div>
+          <div class="compare-slot" id="compareSlotB" ondragover="allowDrop(event)" ondrop="handleDrop(event, 'B')">
+            <span class="slot-placeholder" data-i18n="compare_drag_here">Drag Car B Here</span>
+            <div class="slot-content" id="slotContentB" style="display:none;"></div>
+          </div>
+        </div>
+
+        <div class="compare-results glass-panel" id="compareResults" style="display: none;">
+          <!-- Results populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= CALCULATORS & TOOLS TAB ================= -->
+    <section id="calculators" class="tab-content">
+      <div class="page-header">
+        <h1 data-i18n="tools_title">Calculators & <span class="text-gradient">Tools</span></h1>
+        <p data-i18n="tools_subtitle">Custom tools calculated for Bangladesh's road taxes, auction sheets, and traffic rates.</p>
+      </div>
+
+      <!-- Sub-Tabs for Calculators (Expanded to 5 tabs) -->
+      <div class="calculator-tabs-swiper-container">
+        <div class="calculator-tabs-nav swiper-nav-style glass-panel">
+          <button class="calc-tab-btn active" onclick="switchCalcTab('savings')" data-i18n="subtab_savings">⚡ Fuel Savings</button>
+          <button class="calc-tab-btn" onclick="switchCalcTab('hud')" data-i18n="subtab_hud">🚗 HUD Simulator</button>
+          <button class="calc-tab-btn" onclick="switchCalcTab('highway')" data-i18n="subtab_highway">🗺️ Highway Range</button>
+          <button class="calc-tab-btn" onclick="switchCalcTab('tax')" data-i18n="subtab_tax">৳ Import Tax</button>
+          <button class="calc-tab-btn" onclick="switchCalcTab('brta')" data-i18n="subtab_brta">📋 BRTA Fees</button>
+          <button class="calc-tab-btn" onclick="switchCalcTab('auction')" data-i18n="subtab_auction">🇯🇵 Auction Sheet</button>
+          <button class="calc-tab-btn" onclick="switchCalcTab('traffic')" data-i18n="subtab_traffic">🚦 Range Simulator</button>
+        </div>
+      </div>
+
+      <!-- Sub-Tab Content: EV Savings -->
+      <div id="calc-savings" class="calc-tab-content active-calc">
+        <div class="calculator-card glass-panel">
+          <div class="calc-section-header">
+            <h3>⚡ Hybrid / EV Fuel Savings Calculator</h3>
+            <p>Compare running costs of fossil fuel vehicles against EVs using Dhaka utility and fuel prices.</p>
+          </div>
+
+          <div class="input-form">
+            <div class="form-group">
+              <label for="calcDistance">Monthly Driving Distance (km)</label>
+              <div class="input-slider-combo">
+                <input type="range" id="calcDistance" min="500" max="8000" step="100" value="2000" class="custom-slider">
+                <span class="output-readout"><span id="calcDistanceReadout">2,000</span> km</span>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="fuelPrice">Octane/Petrol Price (BDT/L)</label>
+                <input type="number" id="fuelPrice" value="125" class="form-control">
+              </div>
+              <div class="form-group">
+                <label for="iceMileage">ICE Car Fuel Efficiency (km/L)</label>
+                <input type="number" id="iceMileage" value="9" class="form-control">
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="electricityTariff">DPDC Residential Electricity Tariff (BDT/kWh)</label>
+                <input type="number" id="electricityTariff" value="8.50" step="0.1" class="form-control">
+              </div>
+              <div class="form-group">
+                <label for="evEfficiency">EV Battery Efficiency (km/kWh)</label>
+                <input type="number" id="evEfficiency" value="6.5" class="form-control">
+              </div>
+            </div>
+
+            <button class="btn btn-primary btn-block" onclick="calculateRunningSavings()">Calculate Savings</button>
+          </div>
+
+          <!-- Dynamic Comparison Results Screen -->
+          <div class="comparison-results-panel" id="savingsResults">
+            <div class="result-columns">
+              <div class="result-col ice-col">
+                <span class="col-title">Octane Car</span>
+                <span class="col-cost">৳ <span id="resIceCost">27,778</span></span>
+                <span class="col-detail">Per Month</span>
+              </div>
+              <div class="divider-vs">VS</div>
+              <div class="result-col ev-col">
+                <span class="col-title">Electric Vehicle</span>
+                <span class="col-cost">৳ <span id="resEvCost">2,615</span></span>
+                <span class="col-detail">Per Month</span>
+              </div>
+            </div>
+
+            <div class="yearly-banner">
+              <div class="yearly-saving-label">Your Estimated Annual Savings:</div>
+              <div class="yearly-saving-val">৳ <span id="resAnnualSavings">301,950</span></div>
+            </div>
+            
+            <div class="savings-highlights">
+              <p>💡 <strong>Did you know?</strong> An EV will save you enough to buy a brand-new hybrid battery in just 18 months in Dhaka traffic!</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-Tab Content: Tax Estimator -->
+      <div id="calc-tax" class="calc-tab-content">
+        <div class="calculator-card glass-panel">
+          <div class="calc-section-header">
+            <h3>৳ Bangladesh Import Tax Estimator</h3>
+            <p>Estimate import duties and registration taxes based on engine size (CC), electric power (kW), and vehicle condition.</p>
+          </div>
+
+          <div class="input-form">
+            <div class="form-group">
+              <label>Vehicle Power Source</label>
+              <div class="segmented-control">
+                <button class="segment-btn active" data-type="EV" onclick="setTaxVehicleType('EV')">Electric (EV)</button>
+                <button class="segment-btn" data-type="Hybrid" onclick="setTaxVehicleType('Hybrid')">Hybrid</button>
+                <button class="segment-btn" data-type="ICE" onclick="setTaxVehicleType('ICE')">Fossil Fuel (ICE)</button>
+              </div>
+            </div>
+
+            <!-- Conditional Section for Hybrid/ICE (Engine CC) -->
+            <div class="form-group" id="ccSection" style="display:none;">
+              <label for="carCC">Engine Capacity (CC)</label>
+              <select id="carCC" class="form-control">
+                <option value="1000">Up to 1000 cc</option>
+                <option value="1500" selected>1001 to 1500 cc (Popular: Axio, Grace, Vezel)</option>
+                <option value="2000">1501 to 2000 cc (Popular: Noah, Harrier, X-Trail)</option>
+                <option value="2500">2001 to 2500 cc</option>
+                <option value="3000">2501 to 3000 cc</option>
+                <option value="4000">Above 3000 cc</option>
+              </select>
+            </div>
+
+            <!-- Conditional Section for EV (Battery kW) -->
+            <div class="form-group" id="evKwSection">
+              <label for="carKw">Motor Power Rating (kW)</label>
+              <select id="carKw" class="form-control">
+                <option value="100">Up to 100 kW (Wuling Bingo, BYD Dolphin)</option>
+                <option value="150" selected>101 to 200 kW (BYD Seal RWD, MG4, Tesla Model 3)</option>
+                <option value="300">201 to 300 kW (BYD Seal AWD)</option>
+                <option value="400">Above 300 kW (Performance EVs)</option>
+              </select>
+            </div>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="vehicleAge">Vehicle Condition</label>
+                <select id="vehicleAge" class="form-control">
+                  <option value="new">Brand New</option>
+                  <option value="recon5" selected>Reconditioned (3 - 5 Years Old)</option>
+                  <option value="recon2">Reconditioned (1 - 2 Years Old)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="carBasePrice">C&F Invoice Value ($ USD)</label>
+                <input type="number" id="carBasePrice" value="22000" class="form-control">
+              </div>
+            </div>
+
+            <button class="btn btn-primary btn-block" onclick="calculateImportTax()">Calculate Duties</button>
+          </div>
+
+          <!-- Tax Estimation Outputs -->
+          <div class="comparison-results-panel" id="taxResults" style="display: none;">
+            <h4 class="tax-panel-title">Estimate Summary (NBR Regulations)</h4>
+            
+            <div class="tax-rows">
+              <div class="tax-row">
+                <span>C&F Value (BDT Equivalent):</span>
+                <span class="val">৳ <span id="taxBdtValue">2,574,000</span></span>
+              </div>
+              <div class="tax-row">
+                <span>Customs Duty (CD) & SD:</span>
+                <span class="val">৳ <span id="taxCustomsDuty">772,200</span></span>
+              </div>
+              <div class="tax-row">
+                <span>AIT & VAT:</span>
+                <span class="val">৳ <span id="taxVat">617,760</span></span>
+              </div>
+              <div class="tax-row">
+                <span>Est. BRTA Registration + AIT:</span>
+                <span class="val">৳ <span id="taxBrta">150,000</span></span>
+              </div>
+              <div class="tax-row total-row">
+                <span>Estimated Total Landed Cost:</span>
+                <span class="val-highlight">৳ <span id="taxTotalLanded">4,113,960</span></span>
+              </div>
+            </div>
+
+            <div class="tax-note">
+              <p>⚠️ <strong>Disclaimer:</strong> NBR tax calculations vary based on exchange rates and custom valuation yellow books. This represents a close average approximation.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-Tab Content: BRTA Estimator [NEW] -->
+      <div id="calc-brta" class="calc-tab-content">
+        <div class="calculator-card glass-panel">
+          <div class="calc-section-header">
+            <h3>📋 BRTA Registration Fee Estimator</h3>
+            <p>Compute vehicle registration costs, yearly road taxes, and Advanced Income Taxes (AIT) in Bangladesh.</p>
+          </div>
+
+          <div class="input-form">
+            <div class="form-group">
+              <label>Vehicle Fuel Type</label>
+              <div class="segmented-control">
+                <button class="segment-btn active" id="brtaTypeEV" onclick="setBrtaVehicleType('EV')">EV (Electric)</button>
+                <button class="segment-btn" id="brtaTypeICE" onclick="setBrtaVehicleType('ICE')">ICE / Hybrid</button>
+              </div>
+            </div>
+
+            <!-- Conditional Section for BRTA Engine CC -->
+            <div class="form-group" id="brtaCcSection" style="display:none;">
+              <label for="brtaCarCc">Engine Displacement (CC)</label>
+              <select id="brtaCarCc" class="form-control" onchange="calculateBrtaFees()">
+                <option value="1500" selected>Up to 1500 cc (Popular: Premiox/Grace/Aqua/Axio)</option>
+                <option value="2000">1501 cc to 2000 cc (Popular: Harrier/Noah/Prado)</option>
+                <option value="2500">2001 cc to 2500 cc</option>
+                <option value="3000">2501 cc to 3000 cc</option>
+                <option value="4000">Above 3000 cc</option>
+              </select>
+            </div>
+
+            <!-- Conditional Section for BRTA EV kW -->
+            <div class="form-group" id="brtaKwSection">
+              <label for="brtaCarKw">EV Motor Power (kW)</label>
+              <select id="brtaCarKw" class="form-control" onchange="calculateBrtaFees()">
+                <option value="80" selected>Up to 100 kW (Subsidized)</option>
+                <option value="180">101 kW to 200 kW</option>
+                <option value="280">201 kW to 300 kW</option>
+                <option value="400">Above 300 kW</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="brtaBasePrice">Assessed Market Value of Car (BDT)</label>
+              <input type="number" id="brtaBasePrice" value="3500000" class="form-control" oninput="calculateBrtaFees()">
+            </div>
+
+            <button class="btn btn-primary btn-block" onclick="calculateBrtaFees()">Calculate BRTA Fees</button>
+          </div>
+
+          <!-- BRTA Results Panel -->
+          <div class="comparison-results-panel" id="brtaResults" style="display: none;">
+            <h4 class="tax-panel-title">Est. BRTA Charge Sheet (First Year)</h4>
+            <div class="tax-rows">
+              <div class="tax-row">
+                <span>BRTA Base Registration Cost:</span>
+                <span class="val">৳ <span id="brtaRegBase">45,000</span></span>
+              </div>
+              <div class="tax-row">
+                <span>Advanced Income Tax (AIT):</span>
+                <span class="val" style="color: var(--danger);">৳ <span id="brtaRegAit">25,000</span></span>
+              </div>
+              <div class="tax-row">
+                <span>Road Tax & Digital Plate Fee:</span>
+                <span class="val">৳ <span id="brtaRegTax">18,500</span></span>
+              </div>
+              <div class="tax-row total-row">
+                <span>Total First-Year BRTA Cost:</span>
+                <span class="val-highlight">৳ <span id="brtaRegTotal">88,500</span></span>
+              </div>
+            </div>
+            <div class="tax-note">
+              <p>💡 <strong>Note:</strong> Road tax & digital plates are paid once. Advanced Income Tax (AIT) of <strong>৳ <span id="brtaAnnualAit">25,000</span></strong> is payable every year during fitness renewals.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-Tab Content: Japanese Auction Sheet Decoder [NEW] -->
+      <div id="calc-auction" class="calc-tab-content">
+        <div class="calculator-card glass-panel">
+          <div class="calc-section-header">
+            <h3>🇯🇵 USS Japanese Auction Sheet Decoder</h3>
+            <p>Deconstruct Japan's inspection marks and overall grading standard into plain English.</p>
+          </div>
+
+          <div class="input-form">
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="auctionGrade">Overall Car Grade</label>
+                <select id="auctionGrade" class="form-control" onchange="decodeAuctionSheet()">
+                  <option value="S">Grade S / 6 (Brand New)</option>
+                  <option value="5">Grade 5 (As Good As New)</option>
+                  <option value="4.5" selected>Grade 4.5 (Excellent Reconditioned)</option>
+                  <option value="4">Grade 4 (Very Good - Normal Wear)</option>
+                  <option value="3.5">Grade 3.5 (Good - Minor Touchup Needed)</option>
+                  <option value="3">Grade 3 (Average - visible dents/scratches)</option>
+                  <option value="R">Grade R / RA (Accident Repair - Restored)</option>
+                  <option value="XX">Grade XX (Unrepaired Collision damage)</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="auctionSymbol">Map Code / Symbol</label>
+                <select id="auctionSymbol" class="form-control" onchange="decodeAuctionSheet()">
+                  <option value="none">-- No Symbols --</option>
+                  <option value="A" selected>A - Scratch</option>
+                  <option value="U">U - Dent</option>
+                  <option value="W">W - Repair / Wavy Panel</option>
+                  <option value="S">S - Rust</option>
+                  <option value="C">C - Corrosion</option>
+                  <option value="X">X - Needs Replacement</option>
+                  <option value="XX">XX - Panel Replaced</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group" id="symbolLevelSection">
+              <label for="auctionLevel">Symbol Severity Level</label>
+              <div class="segmented-control">
+                <button class="segment-btn active" id="btnLvl1" onclick="setAuctionLevel(1)">1 (Minor)</button>
+                <button class="segment-btn" id="btnLvl2" onclick="setAuctionLevel(2)">2 (Medium)</button>
+                <button class="segment-btn" id="btnLvl3" onclick="setAuctionLevel(3)">3 (Large)</button>
+                <button class="segment-btn" id="btnLvl4" onclick="setAuctionLevel(4)">4 (Severe)</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dynamic Analysis Output -->
+          <div class="comparison-results-panel" id="auctionResults">
+            <h4 class="tax-panel-title">Inspection Sheet Translation</h4>
+            
+            <div class="glass-panel" style="background:rgba(255,255,255,0.02); border-color:var(--border-glass-active); padding:16px;">
+              <h4 style="color:var(--primary); font-family:var(--font-title); margin-bottom:6px;">
+                🏆 Grade: <span id="resAuctionGradeText">4.5</span>
+              </h4>
+              <p id="resAuctionGradeDesc" style="font-size:0.85rem; margin-bottom:12px; line-height:1.5;">
+                Excellent reconditioned vehicle. Body panels look extremely clean, interior smells original, odometer matches history logs, and electrical components operate.
+              </p>
+              
+              <div id="resSymbolBox" style="border-top: 1px dashed rgba(255,255,255,0.1); padding-top:12px; margin-top:8px;">
+                <h4 style="color:var(--accent); font-family:var(--font-title); margin-bottom:4px;">
+                  📍 Map Symbol Code: <span id="resSymbolCodeText">A1</span>
+                </h4>
+                <p id="resSymbolCodeDesc" style="font-size:0.85rem; line-height:1.4;">
+                  A hairline surface scratch on the designated body panel. Can be fully polished off with compound detail buffing.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-Tab Content: Dhaka Traffic & AC Range Simulator [NEW] -->
+      <div id="calc-traffic" class="calc-tab-content">
+        <div class="calculator-card glass-panel">
+          <div class="calc-section-header">
+            <h3>🚦 Dhaka Traffic & AC EV Range Simulator</h3>
+            <p>Test how battery range shrinks in Dhaka gridlocks with cooling fans running at 100%.</p>
+          </div>
+
+          <div class="input-form">
+            <div class="form-group">
+              <label for="simulatorCar">Select Electric Vehicle</label>
+              <select id="simulatorCar" class="form-control" onchange="runRangeSimulation()">
+                <!-- Populated dynamically via JS from showroom base models -->
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Dhaka Traffic Level</label>
+              <div class="segmented-control">
+                <button class="segment-btn active" id="btnTrafficExpress" onclick="setSimTraffic('express')">Expressway</button>
+                <button class="segment-btn" id="btnTrafficNormal" onclick="setSimTraffic('normal')">Typical Dhaka</button>
+                <button class="segment-btn" id="btnTrafficGridlock" onclick="setSimTraffic('gridlock')">Extreme Gridlock</button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Air Conditioning Intensity</label>
+              <div class="segmented-control">
+                <button class="segment-btn" id="btnAcOff" onclick="setSimAc('off')">AC Off</button>
+                <button class="segment-btn active" id="btnAcEco" onclick="setSimAc('eco')">Eco AC</button>
+                <button class="segment-btn" id="btnAcSummer" onclick="setSimAc('summer')">40°C Heat</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Simulation Display Panel -->
+          <div class="comparison-results-panel" id="simResults">
+            <div class="result-columns" style="margin-bottom:15px;">
+              <div class="result-col ice-col" style="align-items:center;">
+                <span class="col-title">Standard Range</span>
+                <span class="col-cost" style="color:var(--text-secondary);"><span id="simBaseRange">570</span> km</span>
+                <span class="col-detail">Manufacturer Rated</span>
+              </div>
+              <div class="divider-vs">➔</div>
+              <div class="result-col ev-col" style="align-items:center;">
+                <span class="col-title">DHAKA ACTUAL RANGE</span>
+                <span class="col-cost" style="color:var(--accent); text-shadow:0 0 10px var(--accent-glow);">
+                  <span id="simDhakaRange">415</span> km
+                </span>
+                <span class="col-detail">Estimated Suitability</span>
+              </div>
+            </div>
+
+            <div class="yearly-banner" id="simLossBanner" style="background:rgba(239, 68, 68, 0.1); border-color:rgba(239, 68, 68, 0.25); padding:10px; margin-bottom:12px;">
+              <span class="yearly-saving-label" style="color:var(--text-primary); font-weight:600;">
+                ⚡ Range Drain: <span id="simLossPercent">27%</span> loss
+              </span>
+            </div>
+
+            <div class="savings-highlights" style="text-align:left;">
+              <p id="simAdvice">💡 <strong>Dhaka Road Advice:</strong> When stuck on Banani flyover for 45 mins in peak summer, high AC loads consume roughly 1.5 kW/hr just idling. Keep an eye on battery SOC levels!</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Feature 1: Holographic HUD Simulator [NEW] -->
+      <div id="calc-hud" class="calc-tab-content">
+        <div class="calculator-card glass-panel">
+          <div class="calc-section-header">
+            <h3 data-i18n="hud_title">🚗 Holographic HUD Simulator</h3>
+            <p data-i18n="hud_desc">Interactive Head-Up Display visualizing real-time telemetry and custom exterior paints.</p>
+          </div>
+
+          <div class="hud-controls">
+            <label data-i18n="hud_paint" style="font-size:0.8rem;color:var(--text-secondary);margin-bottom:8px;display:block;">Exterior Paint Color</label>
+            <div class="hud-paint-picker">
+              <button class="paint-swatch active" style="background:#00f2fe;" onclick="setHudPaint('#00f2fe', this)" title="Cyber Neon"></button>
+              <button class="paint-swatch" style="background:#b026ff;" onclick="setHudPaint('#b026ff', this)" title="Nebula Purple"></button>
+              <button class="paint-swatch" style="background:#d1d5db;" onclick="setHudPaint('#d1d5db', this)" title="Liquid Titanium"></button>
+              <button class="paint-swatch" style="background:#f9d423;" onclick="setHudPaint('#f9d423', this)" title="Solar Flare"></button>
+              <button class="paint-swatch" style="background:#ffffff;" onclick="setHudPaint('#ffffff', this)" title="Arctic Ice"></button>
+            </div>
+            <button class="btn btn-primary btn-block" id="btnStartHud" onclick="toggleHudSimulation()" data-i18n="hud_start_btn">Start Drive Simulation</button>
+          </div>
+
+          <div class="hud-canvas-container">
+            <div class="hud-canvas">
+              <svg class="hud-vehicle-svg" id="hudVehicleSvg" viewBox="0 0 200 100">
+                <!-- Simple futuristic car silhouette -->
+                <path d="M 30 70 L 40 40 L 70 30 L 130 30 L 170 45 L 180 70 Z" fill="rgba(255,255,255,0.05)" stroke="#00f2fe" stroke-width="2" class="hud-car-body" id="hudCarBodyPath"/>
+                <circle cx="55" cy="70" r="15" fill="#111" stroke="#333" stroke-width="3"/>
+                <circle cx="150" cy="70" r="15" fill="#111" stroke="#333" stroke-width="3"/>
+                <!-- Windows -->
+                <path d="M 48 42 L 75 33 L 110 33 L 135 45 L 80 45 Z" fill="rgba(0,242,254,0.2)"/>
+              </svg>
+              
+              <div class="hud-overlay">
+                <div class="hud-metric hud-speed">
+                  <span class="hud-metric-value" id="hudSpeedVal">0</span>
+                  <span class="hud-metric-label">KM/H</span>
+                </div>
+                <div class="hud-metric hud-soc">
+                  <span class="hud-metric-value" id="hudSocVal">100%</span>
+                  <span class="hud-metric-label">BATTERY</span>
+                </div>
+                
+                <svg class="hud-radar" viewBox="0 0 100 100">
+                  <circle cx="50" cy="50" r="45" fill="none" stroke="rgba(0,242,254,0.2)" stroke-width="1"/>
+                  <circle cx="50" cy="50" r="30" fill="none" stroke="rgba(0,242,254,0.2)" stroke-width="1"/>
+                  <path class="hud-radar-sweep" id="hudRadarSweep" d="M 50 50 L 50 5 A 45 45 0 0 1 95 50 Z" fill="url(#radarGradient)"/>
+                  <defs>
+                    <linearGradient id="radarGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="rgba(0,242,254,0.5)"/>
+                      <stop offset="100%" stop-color="rgba(0,242,254,0)"/>
+                    </linearGradient>
+                  </defs>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Feature 2: Highway Range Predictor [NEW] -->
+      <div id="calc-highway" class="calc-tab-content">
+        <div class="calculator-card glass-panel">
+          <div class="calc-section-header">
+            <h3 data-i18n="highway_title">🗺️ Highway Range Predictor</h3>
+            <p data-i18n="highway_desc">Calculate expected EV range and charging stops across major BD highways.</p>
+          </div>
+
+          <div class="input-form">
+            <div class="form-group">
+              <label data-i18n="highway_route">Select Route</label>
+              <select id="highwayRouteSel" class="form-control" onchange="runHighwaySim()">
+                <!-- Populated via JS -->
+              </select>
+            </div>
+            
+            <div class="form-group">
+              <label data-i18n="highway_vehicle">Select Vehicle</label>
+              <select id="highwayVehicleSel" class="form-control" onchange="runHighwaySim()">
+                <!-- Populated via JS -->
+              </select>
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-header">
+                <span data-i18n="highway_temp">Outside Temp</span>
+                <span class="value-highlight"><span id="hwTempVal">30</span>°C</span>
+              </div>
+              <input type="range" id="hwTempSlider" min="20" max="45" value="30" class="custom-slider hw-temp-slider" oninput="document.getElementById('hwTempVal').innerText=this.value; runHighwaySim()">
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-header">
+                <span data-i18n="highway_traffic">Traffic Density</span>
+                <span class="value-highlight" id="hwTrafficVal" data-i18n="highway_traffic_med">Medium</span>
+              </div>
+              <input type="range" id="hwTrafficSlider" min="0" max="2" value="1" class="custom-slider hw-traffic-slider" oninput="updateHwTrafficLabel(this.value); runHighwaySim()">
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-header">
+                <span data-i18n="highway_rain">Rain Intensity</span>
+                <span class="value-highlight" id="hwRainVal" data-i18n="highway_rain_none">None</span>
+              </div>
+              <input type="range" id="hwRainSlider" min="0" max="2" value="0" class="custom-slider hw-rain-slider" oninput="updateHwRainLabel(this.value); runHighwaySim()">
+            </div>
+          </div>
+
+          <div class="comparison-results-panel">
+            <div class="highway-map-visual">
+              <div class="map-endpoint map-start">Dhaka</div>
+              <div class="map-line-container">
+                <div class="map-line"></div>
+                <div id="mapChargingStops"></div>
+              </div>
+              <div class="map-endpoint map-end" id="mapDestLabel">Chattogram</div>
+            </div>
+
+            <div class="highway-results-grid mt-3" style="display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-top:15px;">
+              <div class="result-box" style="background:rgba(0,0,0,0.2);padding:10px;border-radius:8px;text-align:center;">
+                <span class="result-lbl" data-i18n="highway_res_range" style="display:block;font-size:0.75rem;color:var(--text-secondary);margin-bottom:4px;">Est. Range</span>
+                <span class="result-val" style="font-family:var(--font-title);font-size:1.2rem;font-weight:700;"><span id="hwResRange" style="color:var(--primary);">--</span> km</span>
+              </div>
+              <div class="result-box" style="background:rgba(0,0,0,0.2);padding:10px;border-radius:8px;text-align:center;">
+                <span class="result-lbl" data-i18n="highway_res_stops" style="display:block;font-size:0.75rem;color:var(--text-secondary);margin-bottom:4px;">Required Stops</span>
+                <span class="result-val highlight" id="hwResStops" style="font-family:var(--font-title);font-size:1.2rem;font-weight:700;color:var(--accent);">--</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ================= COMMUNITY TAB ================= -->
+    <section id="community" class="tab-content">
+      <div class="page-header">
+        <h1 data-i18n="feed_title">Community <span class="text-gradient">Feed</span></h1>
+        <p data-i18n="feed_subtitle">Talk modifications, share builds, and read reviews from local BD drivers.</p>
+      </div>
+
+      <!-- Quick Posting Box -->
+      <div class="post-box-container glass-panel">
+        <div class="post-box-header">
+          <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=100" class="post-avatar" alt="Avatar">
+          <input type="text" id="postInputText" placeholder="What's your latest build or question, Dhaka?" class="post-input" data-i18n="feed_post_placeholder">
+        </div>
+        <div class="post-box-footer" id="postExpandedOptions">
+          <div class="category-select-wrapper">
+            <select id="postCategory" class="post-select">
+              <option value="General" data-i18n="feed_cat_general">General</option>
+              <option value="Builds" data-i18n="feed_cat_builds">My Build</option>
+              <option value="EV-Tech" data-i18n="feed_cat_evtech">EV Tech</option>
+              <option value="Auction-Sheet" data-i18n="feed_cat_auction">Auction Sheet Help</option>
+            </select>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="createNewPost()" data-i18n="feed_btn_post">Post Buzz</button>
+        </div>
+      </div>
+
+      <!-- Feed Container -->
+      <div class="community-feed-container" id="communityFeed">
+        <!-- Dynamic Posts inserted by JavaScript -->
+      </div>
+    </section>
+
+    <!-- ================= BLOG TAB ================= -->
+    <section id="blog" class="tab-content">
+      <div class="page-header">
+        <h1 data-i18n="blog_title">Car <span class="text-gradient">Blog</span></h1>
+        <p data-i18n="blog_subtitle">Expert advice, local BD roadtrips, and hybrid car maintenance guides.</p>
+      </div>
+
+      <!-- Blog Search -->
+      <div class="search-directory-panel glass-panel">
+        <input type="text" id="blogSearchInput" class="form-control" placeholder="Search articles..." data-i18n="blog_search_placeholder">
+      </div>
+
+      <!-- Blog Grid -->
+      <div class="blog-grid" id="blogGrid">
+        <!-- Dynamic Blog entries inserted by JavaScript -->
+      </div>
+    </section>
+
+    <!-- ================= DIRECTORY TAB ================= -->
+    <section id="directory" class="tab-content">
+      <div class="page-header">
+        <h1 data-i18n="dir_title">BD Auto <span class="text-gradient">Directory</span></h1>
+        <p data-i18n="dir_subtitle">Locate active EV chargers, specialized hybrid workshops, and detailing shops.</p>
+      </div>
+
+      <!-- Search & Toggle Area -->
+      <div class="search-directory-panel glass-panel">
+        <input type="text" id="directorySearchInput" class="form-control" placeholder="Search by area (e.g. Gulshan, Uttara, Purbachal)..." data-i18n="dir_search_placeholder">
+        
+        <div class="directory-filter-badges">
+          <button class="dir-badge active" data-type="all" onclick="filterDirectory('all', this)" data-i18n="dir_all">All Places</button>
+          <button class="dir-badge" data-type="charger" onclick="filterDirectory('charger', this)" data-i18n="dir_chargers">⚡ Charging Hubs</button>
+          <button class="dir-badge" data-type="workshop" onclick="filterDirectory('workshop', this)" data-i18n="dir_workshops">🔧 Specialist Workshops</button>
+        </div>
+      </div>
+
+      <!-- Directory Grid -->
+      <div class="directory-grid" id="directoryGrid">
+        <!-- Dynamic Directory entries inserted by JavaScript -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Premium Bottom Navigation Bar (Mobile Native Feel) -->
+  <nav class="bottom-nav glass-panel">
+    <button class="nav-item active-nav" data-tab="home" onclick="switchTab('home')">
+      <svg class="nav-icon" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>
+      <span class="nav-label" data-i18n="nav_home">Home</span>
+    </button>
+    <button class="nav-item" data-tab="showroom" onclick="switchTab('showroom')">
+      <svg class="nav-icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/></svg>
+      <span class="nav-label" data-i18n="nav_showroom">Showroom</span>
+    </button>
+    <button class="nav-item" data-tab="calculators" onclick="switchTab('calculators')">
+      <svg class="nav-icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <span class="nav-label" data-i18n="nav_tools">Tools</span>
+    </button>
+    <button class="nav-item" data-tab="blog" onclick="switchTab('blog')">
+      <svg class="nav-icon" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M4 19.5A2.5 2.5 0 0 0 6.5 22H20M4 19.5V5A2.5 2.5 0 0 1 6.5 2.5H20M10 6h8M10 10h8M10 14h8"/></svg>
+      <span class="nav-label" data-i18n="nav_blog">Blog</span>
+    </button>
+    <button class="nav-item" data-tab="community" onclick="switchTab('community')">
+      <svg class="nav-icon" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      <span class="nav-label" data-i18n="nav_feed">Feed</span>
+    </button>
+    <button class="nav-item" data-tab="directory" onclick="switchTab('directory')">
+      <svg class="nav-icon" viewBox="0 0 24 24"><path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z"/><circle cx="12" cy="10" r="3"/></svg>
+      <span class="nav-label" data-i18n="nav_directory">Directory</span>
+    </button>
+  </nav>
+
+  <!-- Dynamic Modal for Car Details -->
+  <div class="modal-backdrop" id="carModal">
+    <div class="modal-card glass-panel">
+      <div class="modal-header">
+        <h2 id="modalCarName">BYD Seal</h2>
+        <button class="btn-close" onclick="closeModal()">×</button>
+      </div>
+      <div class="modal-body" id="modalCarDetails">
+        <!-- Content will be dynamically inserted -->
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
