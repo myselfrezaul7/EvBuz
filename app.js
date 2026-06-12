@@ -1088,6 +1088,16 @@ document.addEventListener("DOMContentLoaded", () => {
 // ==========================================
 // MULTILINGUAL BILINGUAL CONTROLLER ENGINE [NEW]
 // ==========================================
+function getTranslation(key) {
+  if (TRANSLATIONS[currentLanguage] && TRANSLATIONS[currentLanguage][key]) {
+    return TRANSLATIONS[currentLanguage][key];
+  }
+  if (TRANSLATIONS['en'] && TRANSLATIONS['en'][key]) {
+    return TRANSLATIONS['en'][key];
+  }
+  return key;
+}
+
 function toggleLanguage() {
   currentLanguage = currentLanguage === "en" ? "bn" : "en";
   localStorage.setItem("language", currentLanguage);
