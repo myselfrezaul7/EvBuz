@@ -1,3 +1,77 @@
+
+// ==========================================
+// EVBUZ CORE NAMESPACE & EVENT DELEGATOR
+// ==========================================
+window.EVBUZ = window.EVBUZ || {};
+
+// Global Error Boundary
+window.onerror = function(msg, url, line, col, error) {
+  console.error("Global Error Boundary Caught:", msg, "at line", line);
+  // We can add a toast notification here later
+  return false; // let default handler run too
+};
+window.onunhandledrejection = function(event) {
+  console.error("Unhandled Promise Rejection:", event.reason);
+};
+
+// Event Delegator
+document.addEventListener('DOMContentLoaded', () => {
+  ['click', 'input', 'change', 'dragover', 'drop'].forEach(eventType => {
+    document.body.addEventListener(eventType, (e) => {
+      let target = e.target;
+      while (target && target !== document.body) {
+        if (target.hasAttribute('data-action') && target.getAttribute('data-trigger') === eventType) {
+          const action = target.getAttribute('data-action');
+          const argsStr = target.getAttribute('data-args');
+          const args = argsStr ? argsStr.split(',') : [];
+          
+          if (eventType === 'input' || eventType === 'change') {
+            args.push(target.value);
+          }
+          
+          if (eventType === 'dragover' || eventType === 'drop') {
+            args.push(e);
+          }
+          
+          // Special handlers
+          if (action === 'switchTabHome') {
+            if (typeof switchTab === 'function') switchTab('home');
+            window.scrollTo({top:0, behavior:'smooth'});
+            if(eventType === 'click') e.preventDefault();
+            return;
+          }
+          if (action === 'hwTempUpdate') {
+            document.getElementById('hwTempVal').innerText = target.value;
+            if (typeof runHighwaySim === 'function') runHighwaySim();
+            return;
+          }
+
+          // Call global function
+          if (typeof window[action] === 'function') {
+            if (eventType === 'dragover') e.preventDefault(); // necessary for drag/drop
+            window[action](...args);
+          }
+          break; // Stop climbing DOM tree once an action is found
+        }
+        target = target.parentElement;
+      }
+    });
+  });
+});
+
+// Debounce Utility
+function debounce(func, wait) {
+  let timeout;
+  return function executedFunction(...args) {
+    const later = () => {
+      clearTimeout(timeout);
+      func(...args);
+    };
+    clearTimeout(timeout);
+    timeout = setTimeout(later, wait);
+  };
+}
+
 /* ==========================================
    EVBUZ APPLICATION ENGINE (JAVASCRIPT)
    Interactivity, Math Calculators & Database
@@ -11,16 +85,16 @@ let GLOBAL_MARKET_RATES = {
 };
 
 // Load saved market rates if available
-if (localStorage.getItem("GLOBAL_MARKET_RATES")) {
+if ((function(k){try{return localStorage.getItem(k);}catch(e){return null;}})("GLOBAL_MARKET_RATES")) {
   try {
-    GLOBAL_MARKET_RATES = JSON.parse(localStorage.getItem("GLOBAL_MARKET_RATES"));
+    GLOBAL_MARKET_RATES = JSON.parse((function(k){try{return localStorage.getItem(k);}catch(e){return null;}})("GLOBAL_MARKET_RATES"));
   } catch (e) {
     console.error("Error parsing market rates", e);
   }
 }
 
 // 1.5 GLOBAL BILINGUAL TRANSLATION SYSTEM
-let currentLanguage = localStorage.getItem("language") || "en";
+let currentLanguage = (function(k){try{return localStorage.getItem(k);}catch(e){return null;}})("language") || "en";
 
 const TRANSLATIONS = {
   en: {
@@ -226,7 +300,35 @@ const TRANSLATIONS = {
     compare_range: "Range",
     compare_power: "Power",
     compare_clearance: "Clearance",
-    compare_price: "Landed Cost"
+    compare_price: "Landed Cost",
+    
+    // Blog Filters
+    blog_filter_all: "All Articles",
+    blog_filter_roadtrip: "Road Trips",
+    blog_filter_maintenance: "Maintenance",
+    blog_filter_policies: "Policies",
+    
+    // Feed Filters & Sorting
+    feed_filter_all: "All Categories",
+    feed_filter_evtech: "EV Tech",
+    feed_filter_builds: "Builds",
+    feed_filter_auction: "Auction Sheet Help",
+    feed_sort_label: "Sort by:",
+    feed_sort_latest: "Latest",
+    feed_sort_likes: "Most Liked",
+    
+    // Directory Detailing
+    dir_detailing: "✨ Detailing & Wraps",
+    
+    // Privacy Banner
+    privacy_title: "🛡️ Privacy & Cookies",
+    privacy_desc: "We use local storage cookies to remember your vehicle wishlist, calculator settings, and language preferences. No tracking data leaves your device.",
+    privacy_decline: "Decline",
+    privacy_accept: "Accept",
+    
+    // Changelog
+    changelog_title: "🚀 What's New in v2.0",
+    changelog_close: "Awesome"
   },
   bn: {
     // Nav
@@ -431,7 +533,35 @@ const TRANSLATIONS = {
     compare_range: "রেঞ্জ (কিমি)",
     compare_power: "পাওয়ার (হর্সপাওয়ার)",
     compare_clearance: "ক্লিয়ারেন্স (মিমি)",
-    compare_price: "ল্যান্ডেড (টাকা)"
+    compare_price: "ল্যান্ডেড (টাকা)",
+    
+    // Blog Filters
+    blog_filter_all: "সব নিবন্ধ",
+    blog_filter_roadtrip: "রোড ট্রিপ",
+    blog_filter_maintenance: "রক্ষণাবেক্ষণ",
+    blog_filter_policies: "নীতিমালা",
+    
+    // Feed Filters & Sorting
+    feed_filter_all: "সব ক্যাটাগরি",
+    feed_filter_evtech: "ইভি প্রযুক্তি",
+    feed_filter_builds: "আমার গাড়ি",
+    feed_filter_auction: "অকশন শিট সাহায্য",
+    feed_sort_label: "সাজান:",
+    feed_sort_latest: "সর্বশেষ",
+    feed_sort_likes: "সর্বোচ্চ লাইক",
+    
+    // Directory Detailing
+    dir_detailing: "✨ ডিটেইলিং ও র‍্যাপ",
+    
+    // Privacy Banner
+    privacy_title: "🛡️ প্রাইভেসী এবং কুকিজ",
+    privacy_desc: "আপনার উইশলিস্ট, ক্যালকুলেটরের তথ্য এবং ভাষা পছন্দ মনে রাখতে আমরা লোকাল স্টোরেজ ব্যবহার করি। কোনো ট্র্যাকিং ডাটা আপনার ডিভাইসের বাইরে যায় না।",
+    privacy_decline: "প্রত্যাখ্যান",
+    privacy_accept: "সম্মত",
+    
+    // Changelog
+    changelog_title: "🚀 ২.০ সংস্করণে নতুন কী আছে",
+    changelog_close: "অসাধারণ"
   }
 };
 
@@ -772,6 +902,118 @@ const SHOWROOM_VEHICLES = [
     },
     details_en: "The Toyota Corolla Fielder Hybrid is arguably the most versatile and durable wagon in Bangladesh. Beloved by local businesses and family travelers alike for its massive cargo space, flat-folding rear seats, and bulletproof hybrid reliability. The ideal workhorse for city and cross-country BD trips.",
     details_bn: "টয়োটা করোলা ফিল্ডার হাইব্রিড নিঃসন্দেহে বাংলাদেশের সবচেয়ে বহুমুখী এবং টেকসই ওয়াগন। এর বিশাল বুট স্পেস, সম্পূর্ণ ফ্ল্যাট ভাঁজ করা পেছনের সিট এবং অত্যন্ত নির্ভরযোগ্য হাইব্রিড ইঞ্জিনের জন্য এটি ব্যবসায়ী ও পরিবারগুলোর অত্যন্ত প্রিয়। এটি শহর এবং ঢাকার বাইরে ভ্রমণের জন্য চমৎকার একটি নির্ভরযোগ্য বাহন।"
+  },
+  {
+    id: "tesla-model-y",
+    name_en: "Tesla Model Y",
+    name_bn: "টেসলা মডেল ওয়াই",
+    type: "EV",
+    body: "SUV",
+    baseCnfUsd: 35000,
+    tagline_en: "The world's best-selling electric crossover",
+    tagline_bn: "বিশ্বের সবচেয়ে বেশি বিক্রিত ইলেকট্রিক ক্রসওভার",
+    image: "https://images.unsplash.com/photo-1560958089-b8a1929cea89?auto=format&fit=crop&q=80&w=600",
+    specs: {
+      battery_en: "75 kWh Long Range",
+      battery_bn: "৭৫ কিলোওয়াট-আওয়ার লং রেঞ্জ",
+      range_en: "533 km (WLTP)",
+      range_bn: "৫৩৩ কিমি (WLTP)",
+      power_en: "384 HP / Dual Motor",
+      power_bn: "৩৮৪ হর্সপাওয়ার / ডুয়াল মোটর",
+      charging_en: "27 mins (Supercharger)",
+      charging_bn: "২৭ মিনিট (সুপারচার্জার)",
+      clearance_en: "167 mm",
+      clearance_bn: "১৬৭ মিমি",
+      clearanceGrade: "moderate",
+      clearanceGradeLabel_en: "Moderate (Great for urban Dhaka and highways)",
+      clearanceGradeLabel_bn: "মাঝারি (শহরের রাস্তা এবং হাইওয়ের জন্য চমৎকার)"
+    },
+    details_en: "The Tesla Model Y brings the much-needed ground clearance to the Tesla lineup, making it vastly more suitable for Bangladeshi roads than the Model 3. It features a cavernous interior, panoramic glass roof, and the blistering acceleration dual-motor AWD system.",
+    details_bn: "টেসলা মডেল ওয়াই টেসলা লাইনআপে অত্যন্ত প্রয়োজনীয় গ্রাউন্ড ক্লিয়ারেন্স নিয়ে আসে, যা একে মডেল ৩ এর চেয়ে বাংলাদেশের রাস্তার জন্য অনেক বেশি উপযুক্ত করে তোলে। এতে রয়েছে বিশাল ইন্টেরিয়র, প্যানোরামিক গ্লাস রুফ এবং চমৎকার এক্সিলারেশন।"
+  },
+  {
+    id: "byd-atto-3",
+    name_en: "BYD Atto 3",
+    name_bn: "বিওয়াইডি অ্যাত্তো ৩",
+    type: "EV",
+    body: "SUV",
+    baseCnfUsd: 22000,
+    tagline_en: "The revolutionary budget-friendly premium EV SUV",
+    tagline_bn: "বিপ্লবী বাজেট-বান্ধব প্রিমিয়াম ইভি এসইউভি",
+    image: "https://images.unsplash.com/photo-1678129013063-e38fb50b9231?auto=format&fit=crop&q=80&w=600",
+    specs: {
+      battery_en: "60.48 kWh Blade",
+      battery_bn: "৬০.৪৮ কিলোওয়াট-আওয়ার ব্লেড",
+      range_en: "420 km (WLTP)",
+      range_bn: "৪২০ কিমি (WLTP)",
+      power_en: "201 HP",
+      power_bn: "২০১ হর্সপাওয়ার",
+      charging_en: "45 mins (80kW DC)",
+      charging_bn: "৪৫ মিনিট (৮০ কিলোওয়াট ডিসি)",
+      clearance_en: "175 mm",
+      clearance_bn: "১৭৫ মিমি",
+      clearanceGrade: "excellent",
+      clearanceGradeLabel_en: "Excellent (Smoothly tackles potholes and waterlogging)",
+      clearanceGradeLabel_bn: "দারুণ (গর্ত এবং জলাবদ্ধতা মসৃণভাবে মোকাবিলা করে)"
+    },
+    details_en: "The BYD Atto 3 is dominating the EV market in Bangladesh due to its incredibly quirky interior styling, robust LFP blade battery tech, and fantastic ground clearance. It is the definitive middle-class entry into the luxury EV segment.",
+    details_bn: "বিওয়াইডি অ্যাত্তো ৩ এর অবিশ্বাস্য অভ্যন্তরীণ স্টাইলিং, এলএফপি ব্লেড ব্যাটারি প্রযুক্তি এবং দুর্দান্ত গ্রাউন্ড ক্লিয়ারেন্সের কারণে বাংলাদেশের ইভি বাজারে আধিপত্য বিস্তার করছে। এটি প্রিমিয়াম ইভি সেগমেন্টে প্রবেশ করার অন্যতম সেরা মাধ্যম।"
+  },
+  {
+    id: "honda-en1",
+    name_en: "Honda e:N1",
+    name_bn: "হোন্ডা ই:এন১",
+    type: "EV",
+    body: "SUV",
+    baseCnfUsd: 28000,
+    tagline_en: "Honda's electric vision built for urban mobility",
+    tagline_bn: "শহুরে চলাচলের জন্য তৈরি হোন্ডার ইলেকট্রিক ভিশন",
+    image: "https://images.unsplash.com/photo-1617788138017-80ad40651399?auto=format&fit=crop&q=80&w=600",
+    specs: {
+      battery_en: "68.8 kWh Li-ion",
+      battery_bn: "৬৮.৮ কিলোওয়াট-আওয়ার লি-আয়ন",
+      range_en: "412 km (WLTP)",
+      range_bn: "৪১২ কিমি (WLTP)",
+      power_en: "201 HP",
+      power_bn: "২০১ হর্সপাওয়ার",
+      charging_en: "40 mins (100kW DC)",
+      charging_bn: "৪০ মিনিট (১০০ কিলোওয়াট ডিসি)",
+      clearance_en: "165 mm",
+      clearance_bn: "১৬৫ মিমি",
+      clearanceGrade: "moderate",
+      clearanceGradeLabel_en: "Moderate (Great for city potholes)",
+      clearanceGradeLabel_bn: "মাঝারি (শহরের গর্তের জন্য চমৎকার)"
+    },
+    details_en: "Honda's e:N1 is essentially the electric sibling to the popular HR-V/Vezel. It brings Honda's trusted reliability and driving dynamics into the EV era, perfectly suited for the bustling traffic and unpredictable roads of Dhaka.",
+    details_bn: "হোন্ডা ই:এন১ মূলত জনপ্রিয় এইচআর-ভি/ভেজেল-এর ইলেকট্রিক সংস্করণ। এটি হোন্ডার বিশ্বস্ত নির্ভরযোগ্যতা এবং ড্রাইভিং ডায়নামিক্স ইভি যুগে নিয়ে এসেছে, যা ঢাকার যানজট এবং রাস্তার জন্য উপযুক্ত।"
+  },
+  {
+    id: "hyundai-ioniq-5",
+    name_en: "Hyundai Ioniq 5",
+    name_bn: "হুন্ডাই আইওনিক ৫",
+    type: "EV",
+    body: "SUV",
+    baseCnfUsd: 38000,
+    tagline_en: "The retro-futuristic EV masterpiece",
+    tagline_bn: "রেট্রো-ফিউচারিস্টিক ইভি মাস্টারপিস",
+    image: "https://images.unsplash.com/photo-1620882813504-26df489bc4cb?auto=format&fit=crop&q=80&w=600",
+    specs: {
+      battery_en: "77.4 kWh",
+      battery_bn: "৭৭.৪ কিলোওয়াট-আওয়ার",
+      range_en: "507 km (WLTP)",
+      range_bn: "৫০৭ কিমি (WLTP)",
+      power_en: "225 HP / RWD",
+      power_bn: "২২৫ হর্সপাওয়ার / আরডব্লিউডি",
+      charging_en: "18 mins (800V Ultra-fast)",
+      charging_bn: "১৮ মিনিট (৮০০ ভোল্ট আল্ট্রা-ফাস্ট)",
+      clearance_en: "160 mm",
+      clearance_bn: "১৬0 মিমি",
+      clearanceGrade: "moderate",
+      clearanceGradeLabel_en: "Moderate (Standard crossover height)",
+      clearanceGradeLabel_bn: "মাঝারি (স্ট্যান্ডার্ড ক্রসওভার উচ্চতা)"
+    },
+    details_en: "The award-winning Hyundai Ioniq 5 features pixel-inspired design and an ultra-fast 800V charging architecture. Its lounge-like interior and futuristic looks make it an absolute head-turner on Bangladeshi streets.",
+    details_bn: "অ্যাওয়ার্ড বিজয়ী হুন্ডাই আইওনিক ৫-এ রয়েছে পিক্সেল-অনুপ্রাণিত ডিজাইন এবং আল্ট্রা-ফাস্ট ৮০০ভি চার্জিং আর্কিটেকচার। এর লাউঞ্জ-সদৃশ ইন্টেরিয়র এবং ফিউচারিস্টিক লুক একে বাংলাদেশি রাস্তায় সবার নজরে আনে।"
   }
 ];
 
@@ -787,7 +1029,11 @@ let MOCK_COMMUNITY_POSTS = [
     content: "Has anyone experienced thermal throttling on their BYD Seal during these extreme 40-degree Dhaka afternoons? Hit 100% AC and drove from Uttara to Gulshan today—battery temp stayed remarkably stable, but wanted to check if anyone noticed range drops due to cooling systems running flat out?",
     likes: 34,
     liked: false,
-    commentsCount: 9
+    commentsCount: 2,
+    comments: [
+      { authorName: "Sajid Al-Mahi", content: "Blade battery thermal management is top notch! Mine stayed at 32°C even in Banani traffic.", timeAgo: "1 hour ago" },
+      { authorName: "Mahir Adnan", content: "Agreed. I get about 5-8% range drop but no thermal throttling.", timeAgo: "30 mins ago" }
+    ]
   },
   {
     id: "post-2",
@@ -799,7 +1045,10 @@ let MOCK_COMMUNITY_POSTS = [
     content: "Just imported a Toyota Corolla Fielder Hybrid. The local dealer claimed it was a 'Grade 4.5A pristine import.' I did a check on the USS auction chassis database using a sheet verifier: turned out it was a Grade R accident repair car with a replaced left side fender! PLEASE verify auction sheets before handing over booking money, guys. Best 1000 BDT spent.",
     likes: 56,
     liked: true,
-    commentsCount: 14
+    commentsCount: 1,
+    comments: [
+      { authorName: "Niaz Morshed", content: "Very true, USS verification is absolutely essential in BD! Dealers fabricate grading sheets easily.", timeAgo: "3 hours ago" }
+    ]
   },
   {
     id: "post-3",
@@ -811,20 +1060,24 @@ let MOCK_COMMUNITY_POSTS = [
     content: "Wanted to show off the new stance! Just fitted TEIN Flex Z coilovers on my aqua. Dhaka speedbumps are crying, but the highway stability on Dhaka-Mawa expressway is now absolutely mental. Body roll is completely gone! Let me know if you want the contact of the shop in Tejgaon that did the installation.",
     likes: 89,
     liked: false,
-    commentsCount: 22
+    commentsCount: 2,
+    comments: [
+      { authorName: "Zahid Ahmed", content: "Does it scrape on Gulshan-1 speedbumps? Stance looks sick though!", timeAgo: "12 hours ago" },
+      { authorName: "Raihan Chowdhury", content: "@Zahid Ahmed If you take it at an angle, it doesn't scrape! Totally worth it.", timeAgo: "10 hours ago" }
+    ]
   }
 ];
 
 // Load saved community posts if available
-if (localStorage.getItem("MOCK_COMMUNITY_POSTS")) {
+if ((function(k){try{return localStorage.getItem(k);}catch(e){return null;}})("MOCK_COMMUNITY_POSTS")) {
   try {
-    MOCK_COMMUNITY_POSTS = JSON.parse(localStorage.getItem("MOCK_COMMUNITY_POSTS"));
+    MOCK_COMMUNITY_POSTS = JSON.parse((function(k){try{return localStorage.getItem(k);}catch(e){return null;}})("MOCK_COMMUNITY_POSTS"));
   } catch (e) {
     console.error("Error parsing community posts", e);
   }
 } else {
   // Store default posts for the first time
-  localStorage.setItem("MOCK_COMMUNITY_POSTS", JSON.stringify(MOCK_COMMUNITY_POSTS));
+  (function(k,v){try{localStorage.setItem(k,v);}catch(e){}})("MOCK_COMMUNITY_POSTS", JSON.stringify(MOCK_COMMUNITY_POSTS));
 }
 
 // 4. MOCK DIRECTORY DATABASE (EV Chargers & Specialist Workshops)
@@ -837,7 +1090,8 @@ const DIRECTORY_PLACES = [
     amenities: "⚡ 120kW DC Dual Charger (CCS2) | 22kW AC Type 2 charger | Lounge with Wi-Fi & Coffee shop",
     status: "active",
     statusLabel: "Active - 2 of 2 bays free",
-    contact: "+8801711223344"
+    contact: "+8801711223344",
+    hours: "24/7"
   },
   {
     id: "dir-2",
@@ -847,7 +1101,8 @@ const DIRECTORY_PLACES = [
     amenities: "🔧 Specialized in Hybrid Battery Cell Balancing, Replacement (Lexus, Toyota, Honda), and cooling service.",
     status: "active",
     statusLabel: "Open (Booking Required)",
-    contact: "+8801999887766"
+    contact: "+8801999887766",
+    hours: "9:30 AM - 7:00 PM (Friday Closed)"
   },
   {
     id: "dir-3",
@@ -857,17 +1112,19 @@ const DIRECTORY_PLACES = [
     amenities: "⚡ 60kW DC Fast Charger (CCS2/GB-T combo) | Snack kiosk nearby",
     status: "active",
     statusLabel: "Active - 1 bay free",
-    contact: "+8801811556677"
+    contact: "+8801811556677",
+    hours: "24/7"
   },
   {
     id: "dir-4",
     name: "Apex Auto Care & Detailing Studio",
-    type: "workshop",
+    type: "detailing",
     area: "Gulshan-1, Dhaka",
-    amenities: "🔧 High-end Paint Correction, Graphene Coatings, and under-chassis armor coatings (highly recommended for low EVs).",
+    amenities: "✨ High-end Paint Correction, Ceramic & Graphene Coatings, Paint Protection Film (PPF), and under-chassis armor coatings.",
     status: "active",
     statusLabel: "Open - 4 bays open",
-    contact: "+8801611334455"
+    contact: "+8801611334455",
+    hours: "10:00 AM - 8:30 PM (Daily)"
   },
   {
     id: "dir-5",
@@ -877,7 +1134,8 @@ const DIRECTORY_PLACES = [
     amenities: "⚡ 7kW AC Charger (Type 2) | Residential public lane",
     status: "inactive",
     statusLabel: "Temporary Offline (Grid Maintenance)",
-    contact: "+8801555112233"
+    contact: "+8801555112233",
+    hours: "8:00 AM - 10:00 PM"
   },
   {
     id: "dir-6",
@@ -887,7 +1145,8 @@ const DIRECTORY_PLACES = [
     amenities: "⚡ 22kW AC Type 2 Fast Charger | Location inside commercial mall parking lot | Café and restroom accessible",
     status: "active",
     statusLabel: "Active - 1 of 1 bays free",
-    contact: "+8801711990011"
+    contact: "+8801711990011",
+    hours: "10:00 AM - 10:00 PM"
   },
   {
     id: "dir-7",
@@ -897,7 +1156,63 @@ const DIRECTORY_PLACES = [
     amenities: "🔧 Comprehensive diagnostics scanner, hybrid battery conditioning, ABS actuator repairs, and suspension tuning.",
     status: "active",
     statusLabel: "Open - Call ahead",
-    contact: "+8801811224466"
+    contact: "+8801811224466",
+    hours: "9:00 AM - 6:00 PM (Friday Closed)"
+  },
+  {
+    id: "dir-8",
+    name: "Gulshan Club Private EV Station",
+    type: "charger",
+    area: "Gulshan-2, Dhaka",
+    amenities: "⚡ 22kW AC Type 2 smart charger | Accessible for members and guests | Secure underground parking area",
+    status: "active",
+    statusLabel: "Active - Member Card Required",
+    contact: "+88029884407",
+    hours: "6:00 AM - 11:30 PM"
+  },
+  {
+    id: "dir-9",
+    name: "Banani Wrap Studio & PPF Lab",
+    type: "detailing",
+    area: "Banani Rd 11, Dhaka",
+    amenities: "✨ Premium vehicle vinyl wrapping, custom decals, self-healing Paint Protection Film (PPF), and paint correction.",
+    status: "active",
+    statusLabel: "Open - Booking advised",
+    contact: "+8801712345678",
+    hours: "10:00 AM - 9:00 PM"
+  },
+  {
+    id: "dir-10",
+    name: "ElectroDrive Hybrid Diagnostics",
+    type: "workshop",
+    area: "Mohakhali C/A, Dhaka",
+    amenities: "🔧 Specialized dealership-level electrical diagnostics, hybrid inverter unit cooling flushes, and steering rack rebuilds.",
+    status: "active",
+    statusLabel: "Open - 2 slots free",
+    contact: "+8801911998877",
+    hours: "9:00 AM - 7:00 PM (Daily)"
+  },
+  {
+    id: "dir-11",
+    name: "Purbachal Bypass Super Charging Hub",
+    type: "charger",
+    area: "Purbachal Expressway Bypass, Dhaka",
+    amenities: "⚡ Dual 80kW DC Fast Chargers (CCS2 & GB/T) | Multi-vehicle high voltage bay | Food court & retail access",
+    status: "active",
+    statusLabel: "Active - 3 of 4 bays free",
+    contact: "+8801811223399",
+    hours: "24/7"
+  },
+  {
+    id: "dir-12",
+    name: "Shield Auto Wrap & Paint Protection",
+    type: "detailing",
+    area: "Tejgaon Industrial Area, Dhaka",
+    amenities: "✨ Professional TPU self-healing PPF wraps, window tinting, car detailing, and paintless dent removal (PDR).",
+    status: "active",
+    statusLabel: "Open - Call for quotes",
+    contact: "+8801611776655",
+    hours: "9:30 AM - 8:00 PM"
   }
 ];
 
@@ -987,7 +1302,7 @@ const BLOG_POSTS = [
     title_en: "Dhaka to Cox's Bazar EV Roadtrip Guide: Charging & Route Planning",
     title_bn: "ঢাকা থেকে কক্সবাজার ইভি রোড ট্রিপ গাইড: চার্জিং ও রুট প্ল্যানিং",
     summary_en: "Can you actually drive an electric vehicle from Dhaka to Cox's Bazar? We outline the active fast charging hubs, optimal highway speeds, and highway mileage tips.",
-    summary_bn: "আপনি কি সত্যিই ঢাকা থেকে কক্সবাজারে একটি ইলেকট্রিক গাড়ি চালাতে পারবেন? আমরা সচল ফাস্ট চার্জিং স্টেশন, আদর্শ গতি এবং হাইওয়েতে রেঞ্জ বাড়ানোর টিপসগুলো তুলে ধরছি।",
+    summary_bn: "আপনি কি সত্যিই ঢাকা থেকে কক্সবাজারে একটি ইলেকট্রিক গাড়ি চালাতে পারবেন? আমরা সচল ফাস্ট চার্জিং স্টেশন, আদেশ গতি এবং হাইওয়েতে রেঞ্জ বাড়ানোর টিপসগুলো তুলে ধরছি।",
     content_en: "Yes, you can! With the rapid expansion of highway DC fast chargers, driving your BYD Seal or Tesla Model Y from Dhaka to Cox's Bazar is now fully viable. The journey spans roughly 400 km. Your first critical stop is the Comilla Highway Fast Charger (approx. 100 km). Charge for 20 minutes while enjoying a quick snack. Next, stop at Chittagong Outer Ring Road Charger for a top-up. Keep your speed around 80-90 km/h on the tollways for maximum range efficiency. Ensure AC is on Eco mode to save 8-10% battery life.",
     content_bn: "হ্যাঁ, আপনি পারবেন! হাইওয়ে ডিসি ফাস্ট চার্জারের দ্রুত সম্প্রসারণের সাথে, ঢাকা থেকে কক্সবাজারে আপনার বিওয়াইডি সিল বা টেসলা মডেল ওয়াই ড্রাইভ করা এখন পুরোপুরি বাস্তবসম্মত। এই যাত্রা প্রায় ৪০০ কিলোমিটার। আপনার প্রথম গুরুত্বপূর্ণ স্টপ হলো কুমিল্লা হাইওয়ে ফাস্ট চার্জার (প্রায় ১০০ কিমি)। সেখানে ২০ মিনিট চার্জ দিয়ে একটি কুইক স্ন্যাক্স উপভোগ করুন। এরপর, চট্টগ্রাম আউটার রিং রোড চার্জারে টপ-আপ করুন। সর্বোচ্চ রেঞ্জ দক্ষতার জন্য এক্সপ্রেসওয়েতে গতি ৮০-৯০ কিমি/ঘণ্টার কাছাকাছি রাখুন। ৮-১০% ব্যাটারি বাঁচাতে এসি ইকো মোডে রাখুন।",
     image: "https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&q=80&w=600",
@@ -1035,6 +1350,78 @@ const BLOG_POSTS = [
     date_bn: "৫ মে, ২০২৬",
     readTime_en: "6 min read",
     readTime_bn: "৬ মিনিট পাঠ"
+  },
+  {
+    id: "blog-4",
+    title_en: "Public EV Charging Etiquette: A Guide for Dhaka's Hubs",
+    title_bn: "পাবলিক ইভি চার্জিং শিষ্টাচার: ঢাকার হাবসমূহের জন্য গাইড",
+    summary_en: "With public EV chargers popping up across Tejgaon and Purbachal, practicing proper etiquette is crucial for smooth charging experiences.",
+    summary_bn: "তেজগাঁও এবং পূর্বাচলে নতুন ইভি চার্জার চালুর সাথে সাথে, নির্বিঘ্ন চার্জিং অভিজ্ঞতার জন্য সঠিক শিষ্টাচার অনুসরণ করা অত্যন্ত গুরুত্বপূর্ণ।",
+    content_en: "As the EV community grows in Dhaka, mutual respect at public charging hubs is vital. First rule: Do not park at a charging bay if you are not actively charging (often called 'ICE-ing' when fossil fuel cars do it, or just blocking when done charging). Second rule: Unplug and move your car immediately once you hit 80% charge. DC fast charging slows down significantly after 80%, so leaving your car plugged in blocks others who need it urgently. Third rule: Keep the charging cable neatly coiled after use to prevent safety hazards and cable damage.",
+    content_bn: "ঢাকায় ইভি কমিউনিটি বড় হওয়ার সাথে সাথে, চার্জিং হাবগুলোতে পারস্পরিক সম্মান প্রদর্শন গুরুত্বপূর্ণ। প্রথম নিয়ম: আপনি যদি সক্রিয়ভাবে চার্জ না করেন, তবে চার্জিং বে-তে গাড়ি পার্ক করবেন না। দ্বিতীয় নিয়ম: আপনার গাড়ির চার্জ ৮০% হয়ে গেলে সাথে সাথে গাড়িটি সরিয়ে নিন। ৮০% চার্জের পর ডিসি চার্জার অনেক ধীর গতিতে কাজ করে, তাই গাড়ি ফেলে রাখলে অন্যদের অসুবিধা হয়। তৃতীয় নিয়ম: ব্যবহারের পর চার্জিং ক্যাবলটি গুছিয়ে রাখুন যাতে ক্যাবলের ক্ষতি না হয় ও কেউ হোঁচট না খায়।",
+    image: "https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?auto=format&fit=crop&q=80&w=600",
+    category_en: "Road Trip",
+    category_bn: "রোড ট্রিপ",
+    author_en: "Farhan Tanvir",
+    author_bn: "ফারহান তানভীর",
+    date_en: "June 02, 2026",
+    date_bn: "২ জুন, ২০২৬",
+    readTime_en: "4 min read",
+    readTime_bn: "৪ মিনিট পাঠ"
+  },
+  {
+    id: "blog-5",
+    title_en: "Solar Canopy Integration: Maximizing Range via Rooftops in BD",
+    title_bn: "সোলার ক্যানোপি স্থাপন: বাংলাদেশে গাড়ির ছাদ থেকে রেঞ্জ বৃদ্ধির উপায়",
+    summary_en: "Is solar canopy integration worth it under Bangladesh's sunny skies? We calculate the energy yield and range offsets.",
+    summary_bn: "বাংলাদেশের রৌদ্রোজ্জ্বল আবহাওয়ায় সোলার ক্যানোপি স্থাপন কি সত্যিই সাশ্রয়ী? আমরা এর শক্তি উৎপাদন ও সম্ভাব্য মাইলেজ বৃদ্ধির হিসেব তুলে ধরেছি।",
+    content_en: "With abundant sunlight throughout the year, installing solar panel canopies on carports or integrating PV roofs on vehicles is gaining interest. On a typical sunny Dhaka afternoon, a 300W high-efficiency monocrystalline solar roof canopy can generate roughly 1.2 to 1.5 kWh of clean energy over 5 hours of outdoor parking. This translates to about 8-10 km of free driving range daily. While this seems modest, it completely offsets the range drain from standby power draw and sentry modes, while keeping hybrid battery starter systems perfectly topped up.",
+    content_bn: "সারা বছর প্রচুর সূর্যালোক থাকায়, গাড়ির গ্যারেজে সোলার প্যানেল ক্যানোপি স্থাপন বা গাড়ির ছাদে পিভি প্যানেল যুক্ত করা নিয়ে আগ্রহ বাড়ছে। ঢাকার একটি রৌদ্রোজ্জ্বল দুপুরে, ৩০০ ওয়াটের একটি সোলার ক্যানোপি থেকে ৫ ঘণ্টায় প্রায় ১.২ থেকে ১.৫ কিলোওয়াট বিদ্যুৎ উৎপাদন করা সম্ভব। এর ফলে দৈনিক প্রায় ৮-১০ কিমি বাড়তি রেঞ্জ পাওয়া যায়। এটি শুনতে সামান্য মনে হলেও, স্ট্যান্ডবাই পাওয়ার ড্রেন এবং সেন্ট্রি মোডের ব্যাটারি ক্ষয়কে এটি সম্পূর্ণ পুষিয়ে দেয়।",
+    image: "https://images.unsplash.com/photo-1509391366360-2e959784a276?auto=format&fit=crop&q=80&w=600",
+    category_en: "Maintenance",
+    category_bn: "রক্ষণাবেক্ষণ",
+    author_en: "Engr. Rafid Rahman",
+    author_bn: "ইঞ্জি. রাফিদ রহমান",
+    date_en: "June 10, 2026",
+    date_bn: "১০ জুন, ২০২৬",
+    readTime_en: "5 min read",
+    readTime_bn: "৫ মিনিট পাঠ"
+  },
+  {
+    id: "blog-6",
+    title_en: "LFP vs NMC Battery Chemistry: Which Suits Dhaka Traffic Best?",
+    title_bn: "এলএফপি বনাম এনএমসি ব্যাটারি প্রযুক্তি: ঢাকার ট্রাফিকের জন্য কোনটি সেরা?",
+    summary_en: "Comparing Lithium Iron Phosphate (LFP) and Nickel Manganese Cobalt (NMC) battery chemistries on longevity, heat tolerance, and safety in BD.",
+    summary_bn: "স্থায়িত্ব, তাপ সহনশীলতা এবং নিরাপত্তার নিরিখে লিথিয়াম আয়রন ফসফেট (LFP) এবং নিকেল ম্যাঙ্গানিজ কোবাল্ট (NMC) ব্যাটারির তুলনামূলক বিশ্লেষণ।",
+    content_en: "EV buyers in Bangladesh are faced with choosing between LFP and NMC battery packs. LFP batteries (used in BYD Seal Dynamic and Atto 3) are extremely safe, have longer cycle lives (up to 3000+ charges), and tolerate high heat with minimal degradation, making them perfect for Dhaka's bumper-to-bumper 40°C summer commutes. NMC batteries (found in Teslas and Audis) offer higher energy density and longer initial range but degrade faster if charged to 100% daily and are more sensitive to high temperatures. LFP represents the most sensible long-term choice for typical urban city driving in BD.",
+    content_bn: "বাংলাদেশে ইভি ক্রেতারা প্রায়শই LFP ও NMC ব্যাটারির মধ্যে দ্বিধায় পড়েন। LFP ব্যাটারি (যেমন বিওয়াইডি সিলের ব্লেড ব্যাটারি) অত্যন্ত নিরাপদ, দীর্ঘস্থায়ী (৩০০০+ চার্জ সাইকেল) এবং অতিরিক্ত গরম সহ্য করতে পারে, যা ঢাকার ৪০ ডিগ্রি গরমে জ্যামের জন্য আদর্শ। অন্যদিকে NMC ব্যাটারি (যেমন টেসলা বা অডি) বেশি রেঞ্জ দিলেও নিয়মিত ১০০% চার্জ করলে দ্রুত কার্যক্ষমতা হারায় এবং গরমের প্রতি বেশি সংবেদনশীল। দীর্ঘমেয়াদী স্থায়িত্বের জন্য LFP-ই ঢাকার রাস্তার জন্য সেরা পছন্দ।",
+    image: "https://images.unsplash.com/photo-1558441719-ff34b0524a24?auto=format&fit=crop&q=80&w=600",
+    category_en: "Maintenance",
+    category_bn: "রক্ষণাবেক্ষণ",
+    author_en: "Tasnim Chowdhury",
+    author_bn: "তাসনিম চৌধুরী",
+    date_en: "June 14, 2026",
+    date_bn: "১৪ জুন, ২০২৬",
+    readTime_en: "6 min read",
+    readTime_bn: "৬ মিনিট পাঠ"
+  },
+  {
+    id: "blog-7",
+    title_en: "Navigating NBR Import Policies for Hybrid & Electric Vehicles (2026)",
+    title_bn: "হাইব্রিড ও ইলেকট্রিক গাড়ি আমদানিতে রাজস্ব বোর্ডের শুল্ক নীতিমালা (২০২৬)",
+    summary_en: "Understand NBR's latest duty slabs, green tax incentives, and registration rebates available for eco-friendly vehicle importers in Bangladesh.",
+    summary_bn: "বাংলাদেশী কাস্টমস ও রাজস্ব বোর্ডের সর্বশেষ ডিউটি স্ল্যাব, সবুজ ট্যাক্স প্রণোদনা এবং পরিবেশবান্ধব গাড়ি আমদানিকারকদের জন্য রেজিস্ট্রেশন সুবিধা জানুন।",
+    content_en: "The National Board of Revenue (NBR) continues to adjust customs duties to promote eco-friendly transport. Currently, battery electric vehicles (BEVs) enjoy a reduced customs duty slab compared to standard petrol engines of equivalent horsepower. For reconditioned hybrids, the duty calculation depends heavily on the engine capacity (CC), with a significant discount up to 1500cc. However, beware of annual Advanced Income Tax (AIT) fees, which are calculated on CC for hybrids but are heavily subsidized for EVs under 150 kW, making full EVs increasingly attractive financially over a 5-year ownership period.",
+    content_bn: "পরিবেশবান্ধব যানবাহন উৎসাহিত করতে জাতীয় রাজস্ব বোর্ড (NBR) শুল্ক কাঠামো নিয়মিত সমন্বয় করছে। বর্তমানে, সমপরিমাণ ক্ষমতার অকটেন গাড়ির তুলনায় ইলেকট্রিক গাড়িতে (BEV) অনেক কম শুল্ক দিতে হয়। রিকন্ডিশন্ড হাইব্রিডের ক্ষেত্রে ১৫০০ সিসি পর্যন্ত শুল্ক ছাড় অনেক বেশি। তবে বার্ষিক ফিটনেস নবায়নের ক্ষেত্রে অগ্রিম আয়কর (AIT) সিসি অনুযায়ী বেশি হলেও, ১৫০ কিলোওয়াটের নিচের ইভিগুলোর জন্য এটি অনেক কম, যা ৫ বছর মেয়াদে ইভি ব্যবহারকে অর্থনৈতিকভাবে সাশ্রয়ী করে তোলে।",
+    image: "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&q=80&w=600",
+    category_en: "Policies",
+    category_bn: "নীতিমালা",
+    author_en: "Niaz Morshed",
+    author_bn: "নিয়াজ মোর্শেদ",
+    date_en: "June 19, 2026",
+    date_bn: "১৯ জুন, ২০২৬",
+    readTime_en: "5 min read",
+    readTime_bn: "৫ মিনিট পাঠ"
   }
 ];
 
@@ -1077,9 +1464,19 @@ document.addEventListener("DOMContentLoaded", () => {
   const initialDist = parseInt(document.getElementById("widgetDistance").value) || 1500;
   updateWidgetCost(initialDist);
 
-  // Initialize theme icon based on current state
-  const isLight = document.body.classList.contains("light-theme");
-  updateThemeIcon(isLight);
+  // Initialize theme mode
+  const savedMode = (function(k){try{return localStorage.getItem(k);}catch(e){return null;}})("themeMode") || "dark";
+  const sel = document.getElementById("themeModeSel");
+  if (sel) sel.value = savedMode;
+  changeThemeMode(savedMode);
+
+  // Initialize accent color
+  const savedAccent = (function(k){try{return localStorage.getItem(k);}catch(e){return null;}})("accentColor") || "neon";
+  setAccentColor(savedAccent);
+
+  // Initialize Privacy and Changelog
+  initPrivacyBanner();
+  initChangelogModal();
 
   // Apply multilingual translations immediately on startup
   applyTranslations();
@@ -1100,7 +1497,7 @@ function getTranslation(key) {
 
 function toggleLanguage() {
   currentLanguage = currentLanguage === "en" ? "bn" : "en";
-  localStorage.setItem("language", currentLanguage);
+  (function(k,v){try{localStorage.setItem(k,v);}catch(e){}})("language", currentLanguage);
   applyTranslations();
 }
 
@@ -1190,6 +1587,16 @@ function switchTab(tabId) {
     }
   });
 
+  // Analytics: Tab Visit Tracking
+  try {
+    let visits = JSON.parse(localStorage.getItem("EVBUZ_TAB_VISITS") || "{}");
+    visits[tabId] = (visits[tabId] || 0) + 1;
+    localStorage.setItem("EVBUZ_TAB_VISITS", JSON.stringify(visits));
+    console.log(`[Analytics] Tab visit logged: "${tabId}" (Total: ${visits[tabId]})`);
+  } catch (e) {
+    console.error("Error logging tab visits", e);
+  }
+
   // Scroll to top of app
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
@@ -1218,13 +1625,60 @@ function switchCalcTab(calcId) {
 // THEME & SETTINGS DRAWER CONTROLLERS (FLEXIBILITY CORNER)
 // ==========================================
 function toggleTheme() {
-  const body = document.body;
+  const currentMode = (function(k){try{return localStorage.getItem(k);}catch(e){return null;}})("themeMode") || "dark";
+  const newMode = currentMode === "dark" ? "light" : "dark";
+  changeThemeMode(newMode);
   
-  body.classList.toggle("light-theme");
-  const isLight = body.classList.contains("light-theme");
-  localStorage.setItem("theme", isLight ? "light" : "dark");
+  // Sync select dropdown if it exists
+  const sel = document.getElementById("themeModeSel");
+  if (sel) sel.value = newMode;
+}
+
+function changeThemeMode(mode) {
+  const body = document.body;
+  (function(k,v){try{localStorage.setItem(k,v);}catch(e){}})("themeMode", mode);
+  
+  let isLight = false;
+  if (mode === "light") {
+    isLight = true;
+  } else if (mode === "auto") {
+    isLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+  }
+  
+  if (isLight) {
+    body.classList.add("light-theme");
+  } else {
+    body.classList.remove("light-theme");
+  }
   
   updateThemeIcon(isLight);
+}
+
+// Watch for system theme changes if on auto mode
+if (window.matchMedia) {
+  window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', e => {
+    const mode = (function(k){try{return localStorage.getItem(k);}catch(e){return null;}})("themeMode") || "auto";
+    if (mode === "auto") {
+      changeThemeMode("auto");
+    }
+  });
+}
+
+function setAccentColor(color) {
+  // Remove existing accent classes
+  document.body.classList.remove("theme-accent-neon", "theme-accent-sunset", "theme-accent-emerald", "theme-accent-violet");
+  if (color !== 'none') {
+    document.body.classList.add(`theme-accent-${color}`);
+  }
+  (function(k,v){try{localStorage.setItem(k,v);}catch(e){}})("accentColor", color);
+
+  // Update active state on swatches
+  document.querySelectorAll(".accent-swatch").forEach(btn => {
+    btn.classList.remove("active");
+    if (btn.getAttribute("data-args") === color) {
+      btn.classList.add("active");
+    }
+  });
 }
 
 function updateThemeIcon(isLight) {
@@ -1271,7 +1725,7 @@ function applyMarketRates() {
   GLOBAL_MARKET_RATES.dpdcRate = dpdcInput;
 
   // Save to localStorage for dynamic real-time persistence
-  localStorage.setItem("GLOBAL_MARKET_RATES", JSON.stringify(GLOBAL_MARKET_RATES));
+  (function(k,v){try{localStorage.setItem(k,v);}catch(e){}})("GLOBAL_MARKET_RATES", JSON.stringify(GLOBAL_MARKET_RATES));
 
   // 1. Update Homepage widget labels
   document.getElementById("homeRateBadge").textContent = `Dhaka: ৳${octaneInput}/L`;
@@ -1342,6 +1796,26 @@ function setupSliders() {
   }
 }
 
+function animateValue(id, start, end, duration) {
+  const obj = document.getElementById(id);
+  if (!obj) return;
+  // If it's the first time or we just want instant
+  if (duration === 0) {
+    obj.innerHTML = end.toLocaleString();
+    return;
+  }
+  let startTimestamp = null;
+  const step = (timestamp) => {
+    if (!startTimestamp) startTimestamp = timestamp;
+    const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+    obj.innerHTML = Math.floor(progress * (end - start) + start).toLocaleString();
+    if (progress < 1) {
+      window.requestAnimationFrame(step);
+    }
+  };
+  window.requestAnimationFrame(step);
+}
+
 // Quick Savings calculation formula for widget (uses Global configs)
 function updateWidgetCost(distance) {
   const octanePrice = GLOBAL_MARKET_RATES.octanePrice; // Dynamically reads global rates
@@ -1353,9 +1827,19 @@ function updateWidgetCost(distance) {
   const monthlyEV = Math.round((distance / evEfficiency) * electricTariff);
   const netSavings = monthlyOctane - monthlyEV;
 
-  document.getElementById("widgetOctaneCost").textContent = monthlyOctane.toLocaleString();
-  document.getElementById("widgetEVCost").textContent = monthlyEV.toLocaleString();
-  document.getElementById("widgetSavings").textContent = netSavings.toLocaleString();
+  const octEl = document.getElementById("widgetOctaneCost");
+  const evEl = document.getElementById("widgetEVCost");
+  const savEl = document.getElementById("widgetSavings");
+  
+  if (octEl && evEl && savEl) {
+    const startOct = parseInt(octEl.textContent.replace(/,/g, '')) || 0;
+    const startEv = parseInt(evEl.textContent.replace(/,/g, '')) || 0;
+    const startSav = parseInt(savEl.textContent.replace(/,/g, '')) || 0;
+
+    animateValue("widgetOctaneCost", startOct, monthlyOctane, 400);
+    animateValue("widgetEVCost", startEv, monthlyEV, 400);
+    animateValue("widgetSavings", startSav, netSavings, 400);
+  }
 }
 
 // ==========================================
@@ -1376,7 +1860,14 @@ function setupShowroomFilters() {
 function renderShowroom(filter) {
   const showroomGrid = document.getElementById("showroomGrid");
   if (!showroomGrid) return;
-  showroomGrid.innerHTML = "";
+
+  // 1. Render Skeletons
+  showroomGrid.innerHTML = `
+    <div class="showroom-card glass-panel skeleton" style="height: 420px;"></div>
+    <div class="showroom-card glass-panel skeleton" style="height: 420px;"></div>
+    <div class="showroom-card glass-panel skeleton" style="height: 420px;"></div>
+    <div class="showroom-card glass-panel skeleton" style="height: 420px;"></div>
+  `;
 
   const filteredCars = SHOWROOM_VEHICLES.filter(car => {
     if (filter === "all") return true;
@@ -1387,7 +1878,10 @@ function renderShowroom(filter) {
     return false;
   });
 
-  filteredCars.forEach(car => {
+  // 2. Render Real Content after delay
+  setTimeout(() => {
+    showroomGrid.innerHTML = "";
+    filteredCars.forEach(car => {
     // Dynamic price calculation connected to global exchange rates!
     const dynamicPrice = calculateDynamicLandedPrice(car.baseCnfUsd, car.type);
 
@@ -1413,12 +1907,22 @@ function renderShowroom(filter) {
     if (car.specs.clearanceGrade === "moderate") suitabilityLabelText = labelModerate;
     if (car.specs.clearanceGrade === "excellent") suitabilityLabelText = labelExcellent;
 
+    let wishlist = [];
+    try { wishlist = JSON.parse(localStorage.getItem('wishlist') || '[]'); } catch(e){}
+    const inWishlist = wishlist.includes(car.id) ? 'active' : '';
+
     const card = document.createElement("div");
-    card.className = "showroom-card glass-panel";
+    card.className = "showroom-card glass-panel fade-up-element";
     card.innerHTML = `
       <div class="car-image-box">
         <img src="${car.image}" alt="${name}" class="car-img">
         <span class="badge ${car.type === 'EV' ? 'badge-primary' : 'badge-accent'} car-overlay-badge">${car.type}</span>
+        <div class="car-quick-specs">
+          <p>${battery} <span>${car.type === 'EV' ? labelBattery : labelPower}</span></p>
+          <p>${range} <span>${labelRange}</span></p>
+          <p>${clearance} <span>${labelClearance}</span></p>
+        </div>
+        <button class="btn-wishlist ${inWishlist}" data-action="toggleWishlist" data-trigger="click" data-args="${car.id}">❤️</button>
       </div>
       <div class="car-body">
         <div class="car-header">
@@ -1453,13 +1957,36 @@ function renderShowroom(filter) {
           </span>
         </div>
 
-        <button class="btn btn-secondary btn-block" style="margin-top: 15px;" onclick="openCarModal('${car.id}')">
+        <button class="btn btn-secondary btn-block" style="margin-top: 15px;" data-action="openCarModal" data-trigger="click" data-args="${car.id}">
           ${labelReviewBtn}
         </button>
       </div>
     `;
     showroomGrid.appendChild(card);
-  });
+    });
+    
+    // Trigger fade animations
+    if(window.EVBUZ && window.EVBUZ.observeFadeElements) {
+      window.EVBUZ.observeFadeElements();
+    }
+  }, 400);
+}
+
+function toggleWishlist(carId) {
+  let wishlist = [];
+  try { wishlist = JSON.parse(localStorage.getItem('wishlist') || '[]'); } catch(e){}
+  
+  if (wishlist.includes(carId)) {
+    wishlist = wishlist.filter(id => id !== carId);
+  } else {
+    wishlist.push(carId);
+  }
+  localStorage.setItem('wishlist', JSON.stringify(wishlist));
+  
+  const btn = document.querySelector(`.btn-wishlist[data-args="${carId}"]`);
+  if (btn) {
+    btn.classList.toggle('active');
+  }
 }
 
 function openCarModal(carId) {
@@ -1553,9 +2080,19 @@ function calculateRunningSavings() {
   const monthlySavings = monthlyIceCost - monthlyEvCost;
   const annualSavings = monthlySavings * 12;
 
-  document.getElementById("resIceCost").textContent = monthlyIceCost.toLocaleString();
-  document.getElementById("resEvCost").textContent = monthlyEvCost.toLocaleString();
-  document.getElementById("resAnnualSavings").textContent = annualSavings.toLocaleString();
+  const resIce = document.getElementById("resIceCost");
+  const resEv = document.getElementById("resEvCost");
+  const resAnn = document.getElementById("resAnnualSavings");
+
+  if (resIce && resEv && resAnn) {
+    const startIce = parseInt(resIce.textContent.replace(/,/g, '')) || 0;
+    const startEv = parseInt(resEv.textContent.replace(/,/g, '')) || 0;
+    const startAnn = parseInt(resAnn.textContent.replace(/,/g, '')) || 0;
+
+    animateValue("resIceCost", startIce, monthlyIceCost, 500);
+    animateValue("resEvCost", startEv, monthlyEvCost, 500);
+    animateValue("resAnnualSavings", startAnn, annualSavings, 500);
+  }
 }
 
 // ==========================================
@@ -1638,14 +2175,50 @@ function calculateImportTax() {
 
   const totalLandedCost = baseValueBdt + totalTaxDuties + brtaCost;
 
-  document.getElementById("taxBdtValue").textContent = baseValueBdt.toLocaleString();
-  document.getElementById("taxCustomsDuty").textContent = customsDutyAndSd.toLocaleString();
-  document.getElementById("taxVat").textContent = aitAndVat.toLocaleString();
-  document.getElementById("taxBrta").textContent = brtaCost.toLocaleString();
-  document.getElementById("taxTotalLanded").textContent = totalLandedCost.toLocaleString();
+  const elBdt = document.getElementById("taxBdtValue");
+  const elCust = document.getElementById("taxCustomsDuty");
+  const elVat = document.getElementById("taxVat");
+  const elBrta = document.getElementById("taxBrta");
+  const elTotal = document.getElementById("taxTotalLanded");
+
+  if (elBdt && elCust && elVat && elBrta && elTotal) {
+    animateValue("taxBdtValue", parseInt(elBdt.textContent.replace(/,/g, '')) || 0, baseValueBdt, 500);
+    animateValue("taxCustomsDuty", parseInt(elCust.textContent.replace(/,/g, '')) || 0, customsDutyAndSd, 500);
+    animateValue("taxVat", parseInt(elVat.textContent.replace(/,/g, '')) || 0, aitAndVat, 500);
+    animateValue("taxBrta", parseInt(elBrta.textContent.replace(/,/g, '')) || 0, brtaCost, 500);
+    animateValue("taxTotalLanded", parseInt(elTotal.textContent.replace(/,/g, '')) || 0, totalLandedCost, 500);
+  }
 
   const resPanel = document.getElementById("taxResults");
   resPanel.style.display = "block";
+}
+
+function setTaxPreset(presetId) {
+  let btnChips = document.querySelectorAll(".preset-chips .filter-chip");
+  btnChips.forEach(b => b.classList.remove("active"));
+  const btn = document.querySelector(`.preset-chips .filter-chip[data-args="${presetId}"]`);
+  if (btn) btn.classList.add("active");
+
+  const ageEl = document.getElementById("vehicleAge");
+  const priceEl = document.getElementById("carBasePrice");
+
+  if (presetId === "aqua") {
+    setTaxVehicleType("Hybrid");
+    document.getElementById("carCC").value = "1500";
+    ageEl.value = "recon5";
+    priceEl.value = "9500";
+  } else if (presetId === "vezel") {
+    setTaxVehicleType("Hybrid");
+    document.getElementById("carCC").value = "1500";
+    ageEl.value = "recon5";
+    priceEl.value = "18500";
+  } else if (presetId === "atto3") {
+    setTaxVehicleType("EV");
+    document.getElementById("carKw").value = "150";
+    ageEl.value = "new";
+    priceEl.value = "22000";
+  }
+  calculateImportTax();
 }
 
 // ==========================================
@@ -1724,11 +2297,41 @@ function calculateBrtaFees() {
   // First time digital plates and base service taxes
   const firstYearTotal = regBase + aitYearly + roadTax;
 
-  document.getElementById("brtaRegBase").textContent = regBase.toLocaleString();
-  document.getElementById("brtaRegAit").textContent = aitYearly.toLocaleString();
-  document.getElementById("brtaRegTax").textContent = roadTax.toLocaleString();
-  document.getElementById("brtaRegTotal").textContent = firstYearTotal.toLocaleString();
-  document.getElementById("brtaAnnualAit").textContent = aitYearly.toLocaleString();
+  const elRegBase = document.getElementById("brtaRegBase");
+  const elRegAit = document.getElementById("brtaRegAit");
+  const elRegTax = document.getElementById("brtaRegTax");
+  const elRegTotal = document.getElementById("brtaRegTotal");
+  const elAnnAit = document.getElementById("brtaAnnualAit");
+
+  if (elRegBase && elRegAit && elRegTax && elRegTotal && elAnnAit) {
+    animateValue("brtaRegBase", parseInt(elRegBase.textContent.replace(/,/g, '')) || 0, regBase, 400);
+    animateValue("brtaRegAit", parseInt(elRegAit.textContent.replace(/,/g, '')) || 0, aitYearly, 400);
+    animateValue("brtaRegTax", parseInt(elRegTax.textContent.replace(/,/g, '')) || 0, roadTax, 400);
+    animateValue("brtaRegTotal", parseInt(elRegTotal.textContent.replace(/,/g, '')) || 0, firstYearTotal, 400);
+    animateValue("brtaAnnualAit", parseInt(elAnnAit.textContent.replace(/,/g, '')) || 0, aitYearly, 400);
+  }
+
+  const projContainer = document.getElementById("brtaProjectionBars");
+  if (projContainer) {
+    let projHtml = '';
+    let currentCost = firstYearTotal;
+    let maxCost = firstYearTotal; 
+    for (let i = 1; i <= 5; i++) {
+      let widthPct = (currentCost / maxCost) * 100;
+      projHtml += \`
+        <div class="brta-projection-row">
+          <span class="brta-proj-year">Year \${i}</span>
+          <div class="brta-proj-bar-container">
+            <div class="brta-proj-bar" style="width: \${widthPct}%"></div>
+          </div>
+          <span class="brta-proj-val">৳ \${currentCost.toLocaleString()}</span>
+        </div>
+      \`;
+      // Next year cost is only AIT + fitness (approx 5000)
+      currentCost = aitYearly + 5000;
+    }
+    projContainer.innerHTML = projHtml;
+  }
 
   document.getElementById("brtaResults").style.display = "block";
 }
@@ -1882,6 +2485,8 @@ function runRangeSimulation() {
 // ==========================================
 // DYNAMIC CAR BLOG ENGINE [NEW]
 // ==========================================
+let currentBlogFilter = "all";
+
 function renderBlog() {
   const blogGrid = document.getElementById("blogGrid");
   if (!blogGrid) return;
@@ -1891,15 +2496,21 @@ function renderBlog() {
   const searchTerm = searchInput ? searchInput.value.toLowerCase() : "";
 
   const filteredBlogPosts = BLOG_POSTS.filter(post => {
+    // Search filter
     const title = currentLanguage === "en" ? post.title_en : post.title_bn;
     const summary = currentLanguage === "en" ? post.summary_en : post.summary_bn;
     const content = currentLanguage === "en" ? post.content_en : post.content_bn;
     const category = currentLanguage === "en" ? post.category_en : post.category_bn;
     
-    return title.toLowerCase().includes(searchTerm) ||
-           summary.toLowerCase().includes(searchTerm) ||
-           content.toLowerCase().includes(searchTerm) ||
-           category.toLowerCase().includes(searchTerm);
+    const matchesSearch = title.toLowerCase().includes(searchTerm) ||
+                          summary.toLowerCase().includes(searchTerm) ||
+                          content.toLowerCase().includes(searchTerm) ||
+                          category.toLowerCase().includes(searchTerm);
+
+    // Category filter
+    const matchesCategory = currentBlogFilter === "all" || post.category_en === currentBlogFilter;
+
+    return matchesSearch && matchesCategory;
   });
 
   if (filteredBlogPosts.length === 0) {
@@ -1949,9 +2560,11 @@ function openBlogModal(postId) {
   const post = BLOG_POSTS.find(p => p.id === postId);
   if (!post) return;
 
-  const modal = document.getElementById("carModal");
-  const modalName = document.getElementById("modalCarName");
-  const modalDetails = document.getElementById("modalCarDetails");
+  const modal = document.getElementById("blogModal");
+  const modalTitle = document.getElementById("modalBlogTitle");
+  const modalContent = document.getElementById("modalBlogContent");
+  const progressBar = document.getElementById("blogReadingProgress");
+  if (!modal || !modalTitle || !modalContent || !progressBar) return;
 
   const title = currentLanguage === "en" ? post.title_en : post.title_bn;
   const content = currentLanguage === "en" ? post.content_en : post.content_bn;
@@ -1960,28 +2573,46 @@ function openBlogModal(postId) {
   const date = currentLanguage === "en" ? post.date_en : post.date_bn;
   const readTime = currentLanguage === "en" ? post.readTime_en : post.readTime_bn;
 
-  modalName.textContent = title;
-  modalDetails.innerHTML = `
-    <img src="${post.image}" alt="${title}" class="modal-img">
-    <span class="badge badge-primary">${category} | ${readTime}</span>
-    <p style="font-size:0.75rem; color:var(--text-muted); margin-top:-6px; margin-bottom: 10px;">
+  modalTitle.textContent = title;
+  modalContent.innerHTML = `
+    <img src="${post.image}" alt="${title}" class="modal-img" style="width: 100%; border-radius: 12px; margin-bottom: 15px; max-height: 300px; object-fit: cover;">
+    <span class="badge badge-primary" style="margin-bottom: 10px;">${category} | ${readTime}</span>
+    <p style="font-size:0.75rem; color:var(--text-muted); margin-top:-6px; margin-bottom: 15px;">
       ${currentLanguage === 'en' ? 'Published: ' : 'প্রকাশিত: '}${date} ${currentLanguage === 'en' ? 'by ' : 'দ্বারা '}${author}
     </p>
-    <div style="font-size:0.95rem; line-height:1.6; color:var(--text-primary);">
-      ${content.split('\n\n').map(para => `<p style="margin-bottom:12px;">${para}</p>`).join('')}
+    <div style="font-size:0.95rem; line-height:1.7; color:var(--text-primary);">
+      ${content.split('\n\n').map(para => `<p style="margin-bottom:14px;">${para}</p>`).join('')}
     </div>
     
-    <div class="yearly-banner" style="margin-bottom:0; padding:12px; margin-top:15px; background:rgba(0, 242, 254, 0.05); border-color:var(--border-glass-active);">
-      <span class="yearly-saving-label" style="font-size:0.75rem;">${currentLanguage === 'en' ? 'SHARE THIS ARTICLE' : 'নিবন্ধটি শেয়ার করুন'}</span>
-      <div style="display:flex; justify-content:center; gap:12px; margin-top:8px;">
+    <div class="yearly-banner" style="margin-bottom:0; padding:12px; margin-top:20px; background:rgba(0, 242, 254, 0.03); border-color:var(--border-glass-active);">
+      <span class="yearly-saving-label" style="font-size:0.75rem; color: var(--text-secondary); text-align: center; display: block;">${currentLanguage === 'en' ? 'SHARE THIS ARTICLE' : 'নিবন্ধটি শেয়ার করুন'}</span>
+      <div style="display:flex; justify-content:center; gap:12px; margin-top:10px;">
         <button class="btn btn-secondary btn-sm" onclick="alert('${currentLanguage === 'en' ? 'Copied link to clipboard!' : 'লিঙ্ক ক্লিপবোর্ডে কপি করা হয়েছে!'}')">🔗 ${currentLanguage === 'en' ? 'Copy Link' : 'লিঙ্ক কপি'}</button>
         <button class="btn btn-secondary btn-sm" onclick="alert('${currentLanguage === 'en' ? 'Sharing to Facebook...' : 'ফেসবুকে শেয়ার করা হচ্ছে...'}')">👥 Facebook</button>
       </div>
     </div>
   `;
 
+  progressBar.style.width = "0%";
   modal.classList.add("active-modal");
-  document.body.style.overflow = "hidden"; // Disable background scrolling
+  document.body.style.overflow = "hidden";
+
+  modalContent.scrollTop = 0;
+  modalContent.onscroll = () => {
+    const totalHeight = modalContent.scrollHeight - modalContent.clientHeight;
+    if (totalHeight > 0) {
+      const progress = (modalContent.scrollTop / totalHeight) * 100;
+      progressBar.style.width = `${progress}%`;
+    }
+  };
+}
+
+function closeBlogModal() {
+  const modal = document.getElementById("blogModal");
+  if (modal) {
+    modal.classList.remove("active-modal");
+    document.body.style.overflow = "";
+  }
 }
 
 function setupBlogSearch() {
@@ -1991,11 +2622,86 @@ function setupBlogSearch() {
       renderBlog();
     });
   }
+
+  // Blog Category Chips Filter Setup
+  const blogFilters = document.getElementById("blogFilters");
+  if (blogFilters) {
+    blogFilters.addEventListener("click", (e) => {
+      const btn = e.target.closest(".filter-chip");
+      if (!btn) return;
+      
+      blogFilters.querySelectorAll(".filter-chip").forEach(c => c.classList.remove("active"));
+      btn.classList.add("active");
+      
+      currentBlogFilter = btn.getAttribute("data-filter");
+      renderBlog();
+    });
+  }
 }
 
 // ==========================================
 // COMMUNITY FEED ENGINE
 // ==========================================
+let currentFeedFilter = "all";
+let currentFeedSort = "latest";
+let openedCommentsPosts = {};
+
+function togglePostImageField() {
+  const imgField = document.getElementById("postInputImage");
+  if (imgField) {
+    const isHidden = imgField.style.display === "none";
+    imgField.style.display = isHidden ? "block" : "none";
+  }
+}
+
+function filterFeed(filter) {
+  currentFeedFilter = filter;
+  const badges = document.getElementById("feedCategoryFilters");
+  if (badges) {
+    badges.querySelectorAll(".dir-badge").forEach(btn => {
+      if (btn.getAttribute("data-filter") === filter) {
+        btn.classList.add("active");
+      } else {
+        btn.classList.remove("active");
+      }
+    });
+  }
+  renderCommunityFeed();
+}
+
+function sortFeed(sortBy) {
+  currentFeedSort = sortBy;
+  renderCommunityFeed();
+}
+
+function toggleComments(postId) {
+  openedCommentsPosts[postId] = !openedCommentsPosts[postId];
+  const element = document.getElementById(`comments-${postId}`);
+  if (element) {
+    element.style.display = openedCommentsPosts[postId] ? "flex" : "none";
+  }
+}
+
+function addComment(postId) {
+  const input = document.getElementById(`comment-input-${postId}`);
+  if (!input || !input.value.trim()) return;
+
+  const post = MOCK_COMMUNITY_POSTS.find(p => p.id === postId);
+  if (!post) return;
+
+  if (!post.comments) post.comments = [];
+  
+  post.comments.push({
+    authorName: currentLanguage === "en" ? "Enthusiast User" : "গাড়ি প্রেমী",
+    content: input.value.trim(),
+    timeAgo: currentLanguage === "en" ? "Just now" : "এইমাত্র"
+  });
+  post.commentsCount = post.comments.length;
+
+  localStorage.setItem("MOCK_COMMUNITY_POSTS", JSON.stringify(MOCK_COMMUNITY_POSTS));
+  renderCommunityFeed();
+}
+
 function renderCommunityFeed() {
   const feed = document.getElementById("communityFeed");
   if (!feed) return;
@@ -2004,9 +2710,40 @@ function renderCommunityFeed() {
   const labelLikes = currentLanguage === "en" ? "Likes" : "লাইক";
   const labelComments = currentLanguage === "en" ? "Comments" : "মন্তব্য";
 
-  MOCK_COMMUNITY_POSTS.forEach(post => {
+  // Filter posts
+  let posts = MOCK_COMMUNITY_POSTS.filter(post => {
+    return currentFeedFilter === "all" || post.category === currentFeedFilter;
+  });
+
+  // Sort posts
+  if (currentFeedSort === "latest") {
+    posts.sort((a, b) => b.id.localeCompare(a.id));
+  } else if (currentFeedSort === "likes") {
+    posts.sort((a, b) => b.likes - a.likes);
+  }
+
+  posts.forEach(post => {
     const postCard = document.createElement("div");
     postCard.className = "forum-card glass-panel";
+    
+    // Check if post has image URL
+    const imageHtml = post.image 
+      ? `<img src="${post.image}" alt="Post Image" class="forum-card-image" style="width: 100%; border-radius: 8px; margin-top: 10px; max-height: 220px; object-fit: cover;">`
+      : "";
+
+    // Generate Comments HTML
+    const commentsListHtml = (post.comments || []).map(c => `
+      <div class="comment-item">
+        <div class="comment-meta">
+          <span class="comment-author">${c.authorName}</span>
+          <span>${c.timeAgo}</span>
+        </div>
+        <div>${c.content}</div>
+      </div>
+    `).join("");
+
+    const isCommentsVisible = openedCommentsPosts[post.id] ? "flex" : "none";
+
     postCard.innerHTML = `
       <div class="forum-card-header">
         <div class="user-info-row">
@@ -2021,16 +2758,28 @@ function renderCommunityFeed() {
       <div class="forum-card-body">
         <h3>${post.title}</h3>
         <p>${post.content}</p>
+        ${imageHtml}
       </div>
       <div class="forum-card-footer">
-        <button class="footer-action-btn ${post.liked ? 'active' : ''}" onclick="toggleLike('${post.id}')">
+        <button class="footer-action-btn ${post.liked ? 'active' : ''}" data-action="toggleLike" data-trigger="click" data-args="${post.id}">
           <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
           <span>${post.likes} ${labelLikes}</span>
         </button>
-        <button class="footer-action-btn">
+        <button class="footer-action-btn" data-action="toggleComments" data-trigger="click" data-args="${post.id}">
           <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
           <span>${post.commentsCount} ${labelComments}</span>
         </button>
+      </div>
+      
+      <!-- Threaded Comments -->
+      <div class="post-comments-container" id="comments-${post.id}" style="display: ${isCommentsVisible};">
+        <div class="comments-list">
+          ${commentsListHtml || `<p style="font-size: 0.75rem; color: var(--text-muted); text-align: center; margin: 5px 0;">${currentLanguage === 'en' ? 'No comments yet. Start the conversation!' : 'এখনো কোনো মন্তব্য নেই। আলোচনা শুরু করুন!'}</p>`}
+        </div>
+        <div class="comment-input-row">
+          <input type="text" id="comment-input-${post.id}" placeholder="${currentLanguage === 'en' ? 'Add a comment...' : 'একটি মন্তব্য যোগ করুন...'}" onkeydown="if(event.key === 'Enter') addComment('${post.id}')">
+          <button class="btn btn-primary btn-sm" data-action="addComment" data-trigger="click" data-args="${post.id}">➔</button>
+        </div>
       </div>
     `;
     feed.appendChild(postCard);
@@ -2049,13 +2798,22 @@ function toggleLike(postId) {
     post.liked = true;
   }
   
-  // Save updated feed status
   localStorage.setItem("MOCK_COMMUNITY_POSTS", JSON.stringify(MOCK_COMMUNITY_POSTS));
   renderCommunityFeed();
+
+  // Add micro-animation bounce effect on the specific clicked button
+  setTimeout(() => {
+    const btn = document.querySelector(`button[data-action="toggleLike"][data-args="${postId}"]`);
+    if (btn) {
+      btn.classList.add("animate-like");
+      setTimeout(() => btn.classList.remove("animate-like"), 360);
+    }
+  }, 50);
 }
 
 function createNewPost() {
   const inputText = document.getElementById("postInputText");
+  const inputImage = document.getElementById("postInputImage");
   const category = document.getElementById("postCategory").value;
 
   if (!inputText || !inputText.value.trim()) {
@@ -2075,17 +2833,22 @@ function createNewPost() {
     category: category,
     title: title,
     content: inputText.value.trim(),
+    image: inputImage && inputImage.value.trim() ? inputImage.value.trim() : null,
     likes: 1,
     liked: true,
-    commentsCount: 0
+    commentsCount: 0,
+    comments: []
   };
 
   MOCK_COMMUNITY_POSTS.unshift(newPost);
   
-  // Save updated feed status
   localStorage.setItem("MOCK_COMMUNITY_POSTS", JSON.stringify(MOCK_COMMUNITY_POSTS));
   
   inputText.value = "";
+  if (inputImage) {
+    inputImage.value = "";
+    inputImage.style.display = "none";
+  }
   renderCommunityFeed();
 }
 
@@ -2112,34 +2875,55 @@ function renderDirectory(places) {
   const labelCall = currentLanguage === "en" ? "Call Hub" : "কল করুন";
   const labelCharger = currentLanguage === "en" ? "⚡ Charger" : "⚡ চার্জার";
   const labelWorkshop = currentLanguage === "en" ? "🔧 Workshop" : "🔧 ওয়ার্কশপ";
+  const labelDetailing = currentLanguage === "en" ? "✨ Detailing" : "✨ ডিটেইলিং";
   const labelPort = currentLanguage === "en" ? "Charging Port" : "চার্জিং পোর্ট";
   const labelRepair = currentLanguage === "en" ? "Repair Hub" : "মেরামত কেন্দ্র";
 
   places.forEach(place => {
     const card = document.createElement("div");
     card.className = "directory-card glass-panel";
+    
+    let badgeLabel = "";
+    let badgeClass = "";
+    if (place.type === 'charger') {
+      badgeLabel = labelCharger;
+      badgeClass = "badge-primary";
+    } else if (place.type === 'workshop') {
+      badgeLabel = labelWorkshop;
+      badgeClass = "badge-accent";
+    } else if (place.type === 'detailing') {
+      badgeLabel = labelDetailing;
+      badgeClass = "badge-accent";
+    }
+
     card.innerHTML = `
       <div class="dir-header">
         <h3 class="dir-title">${place.name}</h3>
-        <span class="badge ${place.type === 'charger' ? 'badge-primary' : 'badge-accent'}">${place.type === 'charger' ? labelCharger : labelWorkshop}</span>
+        <span class="badge ${badgeClass}">${badgeLabel}</span>
       </div>
       
-      <div class="dir-meta">
+      <div class="dir-meta" style="flex-wrap: wrap; gap: 8px;">
         <span class="dir-area">${place.area}</span>
-        <span class="dir-tag">${place.type === 'charger' ? labelPort : labelRepair}</span>
+        <span class="dir-tag">${place.type === 'charger' ? labelPort : (place.type === 'detailing' ? (currentLanguage === 'en' ? 'Detailing & Wraps' : 'র‍্যাপ ও ডিটেইলিং') : labelRepair)}</span>
+        <span class="dir-hours" style="font-size: 0.7rem; color: var(--text-secondary); background: rgba(255,255,255,0.05); padding: 2px 6px; border-radius: 4px;">🕒 ${place.hours || '9:00 AM - 8:00 PM'}</span>
       </div>
 
       <p class="dir-amenities">${place.amenities}</p>
 
-      <div class="dir-footer">
+      <div class="dir-footer" style="flex-wrap: wrap; gap: 10px;">
         <div class="status-indicator">
           <span class="status-pulse status-${place.status === 'active' ? 'active' : 'inactive'}"></span>
           <span>${place.statusLabel}</span>
         </div>
-        <a href="tel:${place.contact}" class="btn-contact">
-          <svg class="icon" viewBox="0 0 24 24" style="width: 14px; height: 14px;"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-          ${labelCall}
-        </a>
+        <div style="display: flex; gap: 8px;">
+          <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place.name + ' ' + place.area)}" target="_blank" rel="noopener" class="btn-contact" style="background: rgba(255,255,255,0.05); border-color: var(--border-glass);">
+            🗺️ ${currentLanguage === 'en' ? 'Directions' : 'দিকনির্দেশ'}
+          </a>
+          <a href="tel:${place.contact}" class="btn-contact">
+            <svg class="icon" viewBox="0 0 24 24" style="width: 14px; height: 14px;"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            ${labelCall}
+          </a>
+        </div>
       </div>
     `;
     dirGrid.appendChild(card);
@@ -2151,20 +2935,33 @@ function setupDirectorySearch() {
   if (searchInput) {
     searchInput.addEventListener("input", (e) => {
       const term = e.target.value.toLowerCase();
+      // Filter based on active badge type
+      const activeBadge = document.querySelector(".dir-badge.active");
+      const activeType = activeBadge ? activeBadge.getAttribute("data-args") : "all";
+      
       const filtered = DIRECTORY_PLACES.filter(place => {
-        return place.name.toLowerCase().includes(term) || 
-               place.area.toLowerCase().includes(term) || 
-               place.amenities.toLowerCase().includes(term);
+        const matchesSearch = place.name.toLowerCase().includes(term) || 
+                              place.area.toLowerCase().includes(term) || 
+                              place.amenities.toLowerCase().includes(term);
+        const matchesType = activeType === "all" ? true : place.type === activeType;
+        return matchesSearch && matchesType;
       });
       renderDirectory(filtered);
     });
   }
 }
 
-function filterDirectory(type, chipElement) {
+function filterDirectory(type) {
   const badges = document.querySelectorAll(".dir-badge");
   badges.forEach(b => b.classList.remove("active"));
-  if (chipElement) chipElement.classList.add("active");
+  
+  const targetElement = window.event ? window.event.target : null;
+  if (targetElement) {
+    targetElement.classList.add("active");
+  } else {
+    const activeBadge = document.querySelector(`.dir-badge[data-args="${type}"]`);
+    if (activeBadge) activeBadge.classList.add("active");
+  }
 
   const searchVal = document.getElementById("directorySearchInput").value.toLowerCase();
   
@@ -2300,7 +3097,12 @@ function runHighwaySim() {
   const trafficPenalty = [0, 0.15, 0.28][traffic];
   const rainPenalty = [0, 0.05, 0.12][rain];
 
-  let totalPenalty = tempPenalty + trafficPenalty + rainPenalty;
+  const elevationEl = document.getElementById('hwElevationSel');
+  let elevationPenalty = 0;
+  if (elevationEl && elevationEl.value === 'hilly') elevationPenalty = 0.15;
+  if (elevationEl && elevationEl.value === 'steep') elevationPenalty = 0.30;
+
+  let totalPenalty = tempPenalty + trafficPenalty + rainPenalty + elevationPenalty;
   let actualRange = Math.round(baseRange * (1 - totalPenalty));
 
   document.getElementById('hwResRange').innerText = actualRange;
@@ -2556,7 +3358,7 @@ function allowDrop(ev) {
   ev.currentTarget.classList.add('drag-over');
 }
 
-function handleDrop(ev, slotLetter) {
+function handleDrop(slotLetter, ev) {
   ev.preventDefault();
   const slot = ev.currentTarget;
   slot.classList.remove('drag-over');
@@ -2666,8 +3468,129 @@ function renderComparison(idA, idB) {
 // Hook into existing init
 document.addEventListener("DOMContentLoaded", () => {
   setTimeout(() => {
-    initHighwaySim();
-    initSolarTracker();
-    initCompareDeck();
+    if (typeof initHighwaySim === 'function') initHighwaySim();
+    if (typeof initSolarTracker === 'function') initSolarTracker();
+    if (typeof initCompareDeck === 'function') initCompareDeck();
   }, 500);
+
+  // Input Validation Logic
+  document.body.addEventListener('input', (e) => {
+    const el = e.target;
+    if (el.tagName === 'INPUT' && (el.type === 'number' || el.type === 'text')) {
+      if (!el.checkValidity() || (el.type === 'number' && Number(el.value) < 0)) {
+        el.style.borderColor = 'var(--danger)';
+        el.style.boxShadow = '0 0 5px var(--danger-glow)';
+      } else {
+        el.style.borderColor = '';
+        el.style.boxShadow = '';
+      }
+    }
+  });
+
+  // Apply debounce to sliders
+  if (typeof runHighwaySim === 'function') {
+    window.runHighwaySim = debounce(runHighwaySim, 150);
+  }
+  if (typeof updateWidgetCost === 'function') {
+    window.updateWidgetCost = debounce(updateWidgetCost, 100);
+  }
+
+  // Sticky Header, FAB Scroll Logic & Parallax Hero
+  const header = document.querySelector('.app-header');
+  const fab = document.getElementById('scrollTopFab');
+  const heroOverlay = document.querySelector('.hero-overlay');
+  
+  window.addEventListener('scroll', debounce(() => {
+    const scrollY = window.scrollY;
+    
+    if (scrollY > 50) {
+      if (header) header.classList.add('scrolled');
+    } else {
+      if (header) header.classList.remove('scrolled');
+    }
+
+    if (scrollY > 300) {
+      if (fab) fab.classList.add('visible');
+    } else {
+      if (fab) fab.classList.remove('visible');
+    }
+    
+    // Parallax
+    if (heroOverlay && scrollY < 500) {
+      heroOverlay.style.transform = `translateY(${scrollY * 0.4}px)`;
+    }
+  }, 10)); // very light debounce for scroll
+
+  // Intersection Observer for staggered fade-up animations
+  const fadeUpObserver = new IntersectionObserver((entries, observer) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+
+  // Expose observer globally so dynamic renders can use it
+  window.EVBUZ.observeFadeElements = function() {
+    document.querySelectorAll('.fade-up-element:not(.is-visible)').forEach(el => {
+      fadeUpObserver.observe(el);
+    });
+  };
+
+  // Initial observation
+  setTimeout(window.EVBUZ.observeFadeElements, 500);
 });
+
+window.scrollToTop = function() {
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+};
+
+// ==========================================
+// PRIVACY & COOKIE CONSENT BANNER LOGIC [NEW]
+// ==========================================
+window.initPrivacyBanner = function() {
+  const banner = document.getElementById("privacyBanner");
+  if (!banner) return;
+  const consent = localStorage.getItem("EVBUZ_PRIVACY_CONSENT");
+  if (!consent) {
+    setTimeout(() => {
+      banner.style.display = "block";
+    }, 1000);
+  }
+};
+
+window.dismissPrivacyBanner = function(choice) {
+  const banner = document.getElementById("privacyBanner");
+  if (banner) {
+    banner.style.display = "none";
+    localStorage.setItem("EVBUZ_PRIVACY_CONSENT", choice);
+    console.log(`[Privacy] User choice: ${choice}`);
+  }
+};
+
+// ==========================================
+// CHANGELOG MODAL LOGIC [NEW]
+// ==========================================
+window.initChangelogModal = function() {
+  const modal = document.getElementById("changelogModal");
+  if (!modal) return;
+  const shownVersion = localStorage.getItem("EVBUZ_SHOWN_VERSION");
+  if (shownVersion !== "2.0") {
+    setTimeout(() => {
+      modal.classList.add("active-modal");
+      document.body.style.overflow = "hidden";
+    }, 2000);
+  }
+};
+
+window.closeChangelogModal = function() {
+  const modal = document.getElementById("changelogModal");
+  if (modal) {
+    modal.classList.remove("active-modal");
+    document.body.style.overflow = "";
+    localStorage.setItem("EVBUZ_SHOWN_VERSION", "2.0");
+  }
+};
+
+
