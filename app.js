@@ -2318,15 +2318,15 @@ function calculateBrtaFees() {
     let maxCost = firstYearTotal; 
     for (let i = 1; i <= 5; i++) {
       let widthPct = (currentCost / maxCost) * 100;
-      projHtml += \`
+      projHtml += `
         <div class="brta-projection-row">
-          <span class="brta-proj-year">Year \${i}</span>
+          <span class="brta-proj-year">Year ${i}</span>
           <div class="brta-proj-bar-container">
-            <div class="brta-proj-bar" style="width: \${widthPct}%"></div>
+            <div class="brta-proj-bar" style="width: ${widthPct}%"></div>
           </div>
-          <span class="brta-proj-val">৳ \${currentCost.toLocaleString()}</span>
+          <span class="brta-proj-val">৳ ${currentCost.toLocaleString()}</span>
         </div>
-      \`;
+      `;
       // Next year cost is only AIT + fitness (approx 5000)
       currentCost = aitYearly + 5000;
     }
