@@ -333,11 +333,11 @@
         </div>
 
         <div class="compare-slots-container">
-          <div class="compare-slot" id="compareSlotA" data-action="allowDrop" data-trigger="dragover" data-action="handleDrop" data-trigger="drop" data-args="A">
+          <div class="compare-slot" id="compareSlotA" data-action="handleDrop" data-trigger="drop" data-args="A">
             <span class="slot-placeholder" data-i18n="compare_drag_here">Drag Car A Here</span>
             <div class="slot-content" id="slotContentA" style="display:none;"></div>
           </div>
-          <div class="compare-slot" id="compareSlotB" data-action="allowDrop" data-trigger="dragover" data-action="handleDrop" data-trigger="drop" data-args="B">
+          <div class="compare-slot" id="compareSlotB" data-action="handleDrop" data-trigger="drop" data-args="B">
             <span class="slot-placeholder" data-i18n="compare_drag_here">Drag Car B Here</span>
             <div class="slot-content" id="slotContentB" style="display:none;"></div>
           </div>
@@ -373,13 +373,13 @@
       <div id="calc-savings" class="calc-tab-content active-calc">
         <div class="calculator-card glass-panel">
           <div class="calc-section-header">
-            <h3>⚡ Hybrid / EV Fuel Savings Calculator</h3>
-            <p>Compare running costs of fossil fuel vehicles against EVs using Dhaka utility and fuel prices.</p>
+            <h3 data-i18n="savings_calc_title">⚡ Hybrid / EV Fuel Savings Calculator</h3>
+            <p data-i18n="savings_calc_subtitle">Compare running costs of fossil fuel vehicles against EVs using Dhaka utility and fuel prices.</p>
           </div>
 
           <div class="input-form">
             <div class="form-group">
-              <label for="calcDistance">Monthly Driving Distance (km)</label>
+              <label for="calcDistance" data-i18n="lbl_monthly_dist">Monthly Driving Distance (km)</label>
               <div class="input-slider-combo">
                 <input type="range" id="calcDistance" min="500" max="8000" step="100" value="2000" class="custom-slider">
                 <span class="output-readout"><span id="calcDistanceReadout">2,000</span> km</span>
@@ -388,40 +388,40 @@
 
             <div class="form-grid">
               <div class="form-group">
-                <label for="fuelPrice">Octane/Petrol Price (BDT/L)</label>
+                <label for="fuelPrice" data-i18n="lbl_fuel_price">Octane/Petrol Price (BDT/L)</label>
                 <input type="number" id="fuelPrice" value="125" class="form-control">
               </div>
               <div class="form-group">
-                <label for="iceMileage">ICE Car Fuel Efficiency (km/L)</label>
+                <label for="iceMileage" data-i18n="lbl_ice_efficiency">ICE Car Fuel Efficiency (km/L)</label>
                 <input type="number" id="iceMileage" value="9" class="form-control">
               </div>
             </div>
 
             <div class="form-grid">
               <div class="form-group">
-                <label for="electricityTariff">DPDC Residential Electricity Tariff (BDT/kWh)</label>
+                <label for="electricityTariff" data-i18n="lbl_elec_tariff">DPDC Residential Electricity Tariff (BDT/kWh)</label>
                 <input type="number" id="electricityTariff" value="8.50" step="0.1" class="form-control">
               </div>
               <div class="form-group">
-                <label for="evEfficiency">EV Battery Efficiency (km/kWh)</label>
+                <label for="evEfficiency" data-i18n="lbl_ev_efficiency">EV Battery Efficiency (km/kWh)</label>
                 <input type="number" id="evEfficiency" value="6.5" class="form-control">
               </div>
             </div>
 
-            <button class="btn btn-primary btn-block" data-action="calculateRunningSavings" data-trigger="click" >Calculate Savings</button>
+            <button class="btn btn-primary btn-block" data-action="calculateRunningSavings" data-trigger="click" data-i18n="btn_calc_savings">Calculate Savings</button>
           </div>
 
           <!-- Dynamic Comparison Results Screen -->
           <div class="comparison-results-panel" id="savingsResults">
             <div class="result-columns">
               <div class="result-col ice-col">
-                <span class="col-title">Octane Car</span>
+                <span class="col-title" data-i18n="lbl_octane_car">Octane Car</span>
                 <span class="col-cost">৳ <span id="resIceCost">27,778</span></span>
                 <span class="col-detail">Per Month</span>
               </div>
               <div class="divider-vs">VS</div>
               <div class="result-col ev-col">
-                <span class="col-title">Electric Vehicle</span>
+                <span class="col-title" data-i18n="lbl_ev_car">Electric Vehicle</span>
                 <span class="col-cost">৳ <span id="resEvCost">2,615</span></span>
                 <span class="col-detail">Per Month</span>
               </div>
@@ -437,7 +437,7 @@
             </div>
 
             <div class="yearly-banner">
-              <div class="yearly-saving-label">Your Estimated Annual Savings:</div>
+              <div class="yearly-saving-label" data-i18n="lbl_annual_savings">Your Estimated Annual Savings:</div>
               <div class="yearly-saving-val">৳ <span id="resAnnualSavings">301,950</span></div>
             </div>
             
@@ -452,8 +452,8 @@
       <div id="calc-tax" class="calc-tab-content">
         <div class="calculator-card glass-panel">
           <div class="calc-section-header">
-            <h3>৳ Bangladesh Import Tax Estimator</h3>
-            <p>Estimate import duties and registration taxes based on engine size (CC), electric power (kW), and vehicle condition.</p>
+            <h3 data-i18n="tax_calc_title">৳ Bangladesh Import Tax Estimator</h3>
+            <p data-i18n="tax_calc_subtitle">Estimate import duties and registration taxes based on engine size (CC), electric power (kW), and vehicle condition.</p>
           </div>
 
           <div class="preset-chips" style="margin-bottom: 20px;">
@@ -465,7 +465,7 @@
 
           <div class="input-form">
             <div class="form-group">
-              <label>Vehicle Power Source</label>
+              <label data-i18n="lbl_vehicle_source">Vehicle Power Source</label>
               <div class="segmented-control">
                 <button class="segment-btn active" data-type="EV" data-action="setTaxVehicleType" data-trigger="click" data-args="EV">Electric (EV)</button>
                 <button class="segment-btn" data-type="Hybrid" data-action="setTaxVehicleType" data-trigger="click" data-args="Hybrid">Hybrid</button>
@@ -475,7 +475,7 @@
 
             <!-- Conditional Section for Hybrid/ICE (Engine CC) -->
             <div class="form-group" id="ccSection" style="display:none;">
-              <label for="carCC">Engine Capacity (CC)</label>
+              <label for="carCC" data-i18n="lbl_engine_capacity">Engine Capacity (CC)</label>
               <select id="carCC" class="form-control">
                 <option value="1000">Up to 1000 cc</option>
                 <option value="1500" selected>1001 to 1500 cc (Popular: Axio, Grace, Vezel)</option>
@@ -488,7 +488,7 @@
 
             <!-- Conditional Section for EV (Battery kW) -->
             <div class="form-group" id="evKwSection">
-              <label for="carKw">Motor Power Rating (kW)</label>
+              <label for="carKw" data-i18n="lbl_motor_power">Motor Power Rating (kW)</label>
               <select id="carKw" class="form-control">
                 <option value="100">Up to 100 kW (Wuling Bingo, BYD Dolphin)</option>
                 <option value="150" selected>101 to 200 kW (BYD Seal RWD, MG4, Tesla Model 3)</option>
@@ -499,7 +499,7 @@
 
             <div class="form-grid">
               <div class="form-group">
-                <label for="vehicleAge">Vehicle Condition</label>
+                <label for="vehicleAge" data-i18n="lbl_vehicle_condition">Vehicle Condition</label>
                 <select id="vehicleAge" class="form-control">
                   <option value="new">Brand New</option>
                   <option value="recon5" selected>Reconditioned (3 - 5 Years Old)</option>
@@ -507,43 +507,43 @@
                 </select>
               </div>
               <div class="form-group">
-                <label for="carBasePrice">C&F Invoice Value ($ USD)</label>
+                <label for="carBasePrice" data-i18n="lbl_cf_value">C&F Invoice Value ($ USD)</label>
                 <input type="number" id="carBasePrice" value="22000" class="form-control">
               </div>
             </div>
 
-            <button class="btn btn-primary btn-block" data-action="calculateImportTax" data-trigger="click" >Calculate Duties</button>
+            <button class="btn btn-primary btn-block" data-action="calculateImportTax" data-trigger="click" data-i18n="btn_calc_duties">Calculate Duties</button>
           </div>
 
           <!-- Tax Estimation Outputs -->
           <div class="comparison-results-panel" id="taxResults" style="display: none;">
-            <h4 class="tax-panel-title">Estimate Summary (NBR Regulations)</h4>
+            <h4 class="tax-panel-title" data-i18n="lbl_tax_summary">Estimate Summary (NBR Regulations)</h4>
             
             <div class="tax-rows">
               <div class="tax-row">
-                <span>C&F Value (BDT Equivalent):</span>
+                <span data-i18n="lbl_cf_bdt">C&F Value (BDT Equivalent):</span>
                 <span class="val">৳ <span id="taxBdtValue">2,574,000</span></span>
               </div>
               <div class="tax-row">
-                <span>Customs Duty (CD) & SD:</span>
+                <span data-i18n="lbl_customs_duty">Customs Duty (CD) & SD:</span>
                 <span class="val">৳ <span id="taxCustomsDuty">772,200</span></span>
               </div>
               <div class="tax-row">
-                <span>AIT & VAT:</span>
+                <span data-i18n="lbl_ait_vat">AIT & VAT:</span>
                 <span class="val">৳ <span id="taxVat">617,760</span></span>
               </div>
               <div class="tax-row">
-                <span>Est. BRTA Registration + AIT:</span>
+                <span data-i18n="lbl_brta_reg_ait">Est. BRTA Registration + AIT:</span>
                 <span class="val">৳ <span id="taxBrta">150,000</span></span>
               </div>
               <div class="tax-row total-row">
-                <span>Estimated Total Landed Cost:</span>
+                <span data-i18n="lbl_total_landed">Estimated Total Landed Cost:</span>
                 <span class="val-highlight">৳ <span id="taxTotalLanded">4,113,960</span></span>
               </div>
             </div>
 
             <div class="tax-note">
-              <p>⚠️ <strong>Disclaimer:</strong> NBR tax calculations vary based on exchange rates and custom valuation yellow books. This represents a close average approximation.</p>
+              <p data-i18n="tax_disclaimer">⚠️ <strong>Disclaimer:</strong> NBR tax calculations vary based on exchange rates and custom valuation yellow books. This represents a close average approximation.</p>
             </div>
           </div>
         </div>
@@ -553,13 +553,13 @@
       <div id="calc-brta" class="calc-tab-content">
         <div class="calculator-card glass-panel">
           <div class="calc-section-header">
-            <h3>📋 BRTA Registration Fee Estimator</h3>
-            <p>Compute vehicle registration costs, yearly road taxes, and Advanced Income Taxes (AIT) in Bangladesh.</p>
+            <h3 data-i18n="brta_calc_title">📋 BRTA Registration Fee Estimator</h3>
+            <p data-i18n="brta_calc_subtitle">Compute vehicle registration costs, yearly road taxes, and Advanced Income Taxes (AIT) in Bangladesh.</p>
           </div>
 
           <div class="input-form">
             <div class="form-group">
-              <label>Vehicle Fuel Type</label>
+              <label data-i18n="lbl_brta_fuel_type">Vehicle Fuel Type</label>
               <div class="segmented-control">
                 <button class="segment-btn active" id="brtaTypeEV" data-action="setBrtaVehicleType" data-trigger="click" data-args="EV">EV (Electric)</button>
                 <button class="segment-btn" id="brtaTypeICE" data-action="setBrtaVehicleType" data-trigger="click" data-args="ICE">ICE / Hybrid</button>
@@ -568,7 +568,7 @@
 
             <!-- Conditional Section for BRTA Engine CC -->
             <div class="form-group" id="brtaCcSection" style="display:none;">
-              <label for="brtaCarCc">Engine Displacement (CC)</label>
+              <label for="brtaCarCc" data-i18n="lbl_brta_displacement">Engine Displacement (CC)</label>
               <select id="brtaCarCc" class="form-control" data-action="calculateBrtaFees" data-trigger="change" >
                 <option value="1500" selected>Up to 1500 cc (Popular: Premiox/Grace/Aqua/Axio)</option>
                 <option value="2000">1501 cc to 2000 cc (Popular: Harrier/Noah/Prado)</option>
@@ -580,7 +580,7 @@
 
             <!-- Conditional Section for BRTA EV kW -->
             <div class="form-group" id="brtaKwSection">
-              <label for="brtaCarKw">EV Motor Power (kW)</label>
+              <label for="brtaCarKw" data-i18n="lbl_brta_motor">EV Motor Power (kW)</label>
               <select id="brtaCarKw" class="form-control" data-action="calculateBrtaFees" data-trigger="change" >
                 <option value="80" selected>Up to 100 kW (Subsidized)</option>
                 <option value="180">101 kW to 200 kW</option>
@@ -590,31 +590,31 @@
             </div>
 
             <div class="form-group">
-              <label for="brtaBasePrice">Assessed Market Value of Car (BDT)</label>
+              <label for="brtaBasePrice" data-i18n="lbl_brta_market_value">Assessed Market Value of Car (BDT)</label>
               <input type="number" id="brtaBasePrice" value="3500000" class="form-control" data-action="calculateBrtaFees" data-trigger="input" >
             </div>
 
-            <button class="btn btn-primary btn-block" data-action="calculateBrtaFees" data-trigger="click" >Calculate BRTA Fees</button>
+            <button class="btn btn-primary btn-block" data-action="calculateBrtaFees" data-trigger="click" data-i18n="btn_calc_brta">Calculate BRTA Fees</button>
           </div>
 
           <!-- BRTA Results Panel -->
           <div class="comparison-results-panel" id="brtaResults" style="display: none;">
-            <h4 class="tax-panel-title">Est. BRTA Charge Sheet (First Year)</h4>
+            <h4 class="tax-panel-title" data-i18n="lbl_brta_summary">Est. BRTA Charge Sheet (First Year)</h4>
             <div class="tax-rows">
               <div class="tax-row">
-                <span>BRTA Base Registration Cost:</span>
+                <span data-i18n="lbl_brta_base">BRTA Base Registration Cost:</span>
                 <span class="val">৳ <span id="brtaRegBase">45,000</span></span>
               </div>
               <div class="tax-row">
-                <span>Advanced Income Tax (AIT):</span>
+                <span data-i18n="lbl_brta_ait">Advanced Income Tax (AIT):</span>
                 <span class="val" style="color: var(--danger);">৳ <span id="brtaRegAit">25,000</span></span>
               </div>
               <div class="tax-row">
-                <span>Road Tax & Digital Plate Fee:</span>
+                <span data-i18n="lbl_brta_road">Road Tax & Digital Plate Fee:</span>
                 <span class="val">৳ <span id="brtaRegTax">18,500</span></span>
               </div>
               <div class="tax-row total-row">
-                <span>Total First-Year BRTA Cost:</span>
+                <span data-i18n="lbl_brta_total">Total First-Year BRTA Cost:</span>
                 <span class="val-highlight">৳ <span id="brtaRegTotal">88,500</span></span>
               </div>
             </div>
@@ -627,7 +627,7 @@
               </div>
             </div>
             <div class="tax-note">
-              <p>💡 <strong>Note:</strong> Road tax & digital plates are paid once. Advanced Income Tax (AIT) of <strong>৳ <span id="brtaAnnualAit">25,000</span></strong> is payable every year during fitness renewals.</p>
+              <p data-i18n="brta_note">💡 <strong>Note:</strong> Road tax & digital plates are paid once. Advanced Income Tax (AIT) of <strong>৳ <span id="brtaAnnualAit">25,000</span></strong> is payable every year during fitness renewals.</p>
             </div>
           </div>
         </div>
@@ -637,14 +637,14 @@
       <div id="calc-auction" class="calc-tab-content">
         <div class="calculator-card glass-panel">
           <div class="calc-section-header">
-            <h3>🇯🇵 USS Japanese Auction Sheet Decoder</h3>
-            <p>Deconstruct Japan's inspection marks and overall grading standard into plain English.</p>
+            <h3 data-i18n="auction_calc_title">🇯🇵 USS Japanese Auction Sheet Decoder</h3>
+            <p data-i18n="auction_calc_subtitle">Deconstruct Japan's inspection marks and overall grading standard into plain English.</p>
           </div>
 
           <div class="input-form">
             <div class="form-grid">
               <div class="form-group">
-                <label for="auctionGrade">Overall Car Grade</label>
+                <label for="auctionGrade" data-i18n="lbl_overall_grade">Overall Car Grade</label>
                 <select id="auctionGrade" class="form-control" data-action="decodeAuctionSheet" data-trigger="change" >
                   <option value="S">Grade S / 6 (Brand New)</option>
                   <option value="5">Grade 5 (As Good As New)</option>
@@ -658,7 +658,7 @@
               </div>
 
               <div class="form-group">
-                <label for="auctionSymbol">Map Code / Symbol</label>
+                <label for="auctionSymbol" data-i18n="lbl_map_code">Map Code / Symbol</label>
                 <select id="auctionSymbol" class="form-control" data-action="decodeAuctionSheet" data-trigger="change" >
                   <option value="none">-- No Symbols --</option>
                   <option value="A" selected>A - Scratch</option>
@@ -673,7 +673,7 @@
             </div>
 
             <div class="form-group" id="symbolLevelSection">
-              <label for="auctionLevel">Symbol Severity Level</label>
+              <label for="auctionLevel" data-i18n="lbl_severity_level">Symbol Severity Level</label>
               <div class="segmented-control">
                 <button class="segment-btn active" id="btnLvl1" data-action="setAuctionLevel" data-trigger="click" data-args="1">1 (Minor)</button>
                 <button class="segment-btn" id="btnLvl2" data-action="setAuctionLevel" data-trigger="click" data-args="2">2 (Medium)</button>
@@ -685,7 +685,7 @@
 
           <!-- Dynamic Analysis Output -->
           <div class="comparison-results-panel" id="auctionResults">
-            <h4 class="tax-panel-title">Inspection Sheet Translation</h4>
+            <h4 class="tax-panel-title" data-i18n="lbl_inspection_translation">Inspection Sheet Translation</h4>
             
             <div class="glass-panel" style="background:rgba(255,255,255,0.02); border-color:var(--border-glass-active); padding:16px;">
               <h4 style="color:var(--primary); font-family:var(--font-title); margin-bottom:6px;">
@@ -712,20 +712,20 @@
       <div id="calc-traffic" class="calc-tab-content">
         <div class="calculator-card glass-panel">
           <div class="calc-section-header">
-            <h3>🚦 Dhaka Traffic & AC EV Range Simulator</h3>
-            <p>Test how battery range shrinks in Dhaka gridlocks with cooling fans running at 100%.</p>
+            <h3 data-i18n="traffic_calc_title">🚦 Dhaka Traffic & AC EV Range Simulator</h3>
+            <p data-i18n="traffic_calc_subtitle">Test how battery range shrinks in Dhaka gridlocks with cooling fans running at 100%.</p>
           </div>
 
           <div class="input-form">
             <div class="form-group">
-              <label for="simulatorCar">Select Electric Vehicle</label>
+              <label for="simulatorCar" data-i18n="lbl_select_ev">Select Electric Vehicle</label>
               <select id="simulatorCar" class="form-control" data-action="runRangeSimulation" data-trigger="change" >
                 <!-- Populated dynamically via JS from showroom base models -->
               </select>
             </div>
 
             <div class="form-group">
-              <label>Dhaka Traffic Level</label>
+              <label data-i18n="lbl_traffic_level">Dhaka Traffic Level</label>
               <div class="segmented-control">
                 <button class="segment-btn active" id="btnTrafficExpress" data-action="setSimTraffic" data-trigger="click" data-args="express">Expressway</button>
                 <button class="segment-btn" id="btnTrafficNormal" data-action="setSimTraffic" data-trigger="click" data-args="normal">Typical Dhaka</button>
@@ -734,7 +734,7 @@
             </div>
 
             <div class="form-group">
-              <label>Air Conditioning Intensity</label>
+              <label data-i18n="lbl_ac_intensity">Air Conditioning Intensity</label>
               <div class="segmented-control">
                 <button class="segment-btn" id="btnAcOff" data-action="setSimAc" data-trigger="click" data-args="off">AC Off</button>
                 <button class="segment-btn active" id="btnAcEco" data-action="setSimAc" data-trigger="click" data-args="eco">Eco AC</button>
@@ -747,13 +747,13 @@
           <div class="comparison-results-panel" id="simResults">
             <div class="result-columns" style="margin-bottom:15px;">
               <div class="result-col ice-col" style="align-items:center;">
-                <span class="col-title">Standard Range</span>
+                <span class="col-title" data-i18n="lbl_standard_range">Standard Range</span>
                 <span class="col-cost" style="color:var(--text-secondary);"><span id="simBaseRange">570</span> km</span>
                 <span class="col-detail">Manufacturer Rated</span>
               </div>
               <div class="divider-vs">➔</div>
               <div class="result-col ev-col" style="align-items:center;">
-                <span class="col-title">DHAKA ACTUAL RANGE</span>
+                <span class="col-title" data-i18n="lbl_dhaka_actual">DHAKA ACTUAL RANGE</span>
                 <span class="col-cost" style="color:var(--accent); text-shadow:0 0 10px var(--accent-glow);">
                   <span id="simDhakaRange">415</span> km
                 </span>
@@ -763,7 +763,7 @@
 
             <div class="yearly-banner" id="simLossBanner" style="background:rgba(239, 68, 68, 0.1); border-color:rgba(239, 68, 68, 0.25); padding:10px; margin-bottom:12px;">
               <span class="yearly-saving-label" style="color:var(--text-primary); font-weight:600;">
-                ⚡ Range Drain: <span id="simLossPercent">27%</span> loss
+                <span data-i18n="lbl_range_drain">⚡ Range Drain:</span> <span id="simLossPercent">27%</span> <span data-i18n="lbl_loss">loss</span>
               </span>
             </div>
 
@@ -868,7 +868,7 @@
                 <span data-i18n="highway_traffic">Traffic Density</span>
                 <span class="value-highlight" id="hwTrafficVal" data-i18n="highway_traffic_med">Medium</span>
               </div>
-              <input type="range" id="hwTrafficSlider" min="0" max="2" value="1" class="custom-slider hw-traffic-slider" data-action="updateHwTrafficLabel" data-trigger="input" data-args="this.value); runHighwaySim(">
+              <input type="range" id="hwTrafficSlider" min="0" max="2" value="1" class="custom-slider hw-traffic-slider" data-action="updateHwTrafficLabel" data-trigger="input">
             </div>
 
             <div class="slider-group">
@@ -876,7 +876,7 @@
                 <span data-i18n="highway_rain">Rain Intensity</span>
                 <span class="value-highlight" id="hwRainVal" data-i18n="highway_rain_none">None</span>
               </div>
-              <input type="range" id="hwRainSlider" min="0" max="2" value="0" class="custom-slider hw-rain-slider" data-action="updateHwRainLabel" data-trigger="input" data-args="this.value); runHighwaySim(">
+              <input type="range" id="hwRainSlider" min="0" max="2" value="0" class="custom-slider hw-rain-slider" data-action="updateHwRainLabel" data-trigger="input">
             </div>
 
             <div class="form-group" style="margin-top: 15px;">

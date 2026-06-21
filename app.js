@@ -18,6 +18,16 @@ window.onunhandledrejection = function(event) {
 document.addEventListener('DOMContentLoaded', () => {
   ['click', 'input', 'change', 'dragover', 'drop'].forEach(eventType => {
     document.body.addEventListener(eventType, (e) => {
+      if (eventType === 'dragover') {
+        let dragTarget = e.target;
+        while (dragTarget && dragTarget !== document.body) {
+          if (dragTarget.getAttribute('data-trigger') === 'drop') {
+            e.preventDefault();
+            break;
+          }
+          dragTarget = dragTarget.parentElement;
+        }
+      }
       let target = e.target;
       while (target && target !== document.body) {
         if (target.hasAttribute('data-action') && target.getAttribute('data-trigger') === eventType) {
@@ -1218,79 +1228,168 @@ const DIRECTORY_PLACES = [
 
 // 5. JAPANESE AUCTION SHEET KNOWLEDGE DB [NEW]
 const AUCTION_SHEET_GRADES = {
-  "S": { title: "Grade S / 6", desc: "Brand New / Showroom quality. Undriven vehicle since rolling off factory floor, with odometer showing under 50 km." },
-  "5": { title: "Grade 5", desc: "Flawless reconditioned car. Under 5,000 km mileage. Exterior panels and interior are in mint factory condition." },
-  "4.5": { title: "Grade 4.5", desc: "Excellent reconditioned grade (Highly Recommended). Excellent interior & exterior. Minor hairline blemishes that are barely noticeable." },
-  "4": { title: "Grade 4", desc: "Very Good reconditioned grade (Standard BD Import). May show very minor scratches, tiny dents, or light interior bolster wear. Reliable." },
-  "3.5": { title: "Grade 3.5", desc: "Good/Average reconditioned grade. Body panels will show visible scratches, small dents, or minor carpet blemishes. Easily fixable by local denting shops." },
-  "3": { title: "Grade 3", desc: "Average condition. Visible scratches and noticeable panel dents present. Requires minor paint touch-ups and extensive detailing." },
-  "R": { title: "Grade R / A", desc: "Repaired/Restored vehicle (Accident history). Car suffered collision damage in Japan but was fully repaired by manufacturer-certified standards. Look out for chassis frame markings!" },
-  "XX": { title: "Grade XX", desc: "Unrepaired damaged vehicle. Heavy collision panel damages. Typically bought by salvage yards or parts suppliers." }
+  "S": { 
+    title_en: "Grade S / 6", 
+    title_bn: "গ্রেড S / ৬", 
+    desc_en: "Brand New / Showroom quality. Undriven vehicle since rolling off factory floor, with odometer showing under 50 km.",
+    desc_bn: "ব্র্যান্ড নিউ / শোরুম কোয়ালিটি। ফ্যাক্টরি থেকে বের হওয়ার পর চালানো হয়নি এমন গাড়ি, ওডোমিটারে ৫০ কিমি-এর কম রিডিং।"
+  },
+  "5": { 
+    title_en: "Grade 5", 
+    title_bn: "গ্রেড ৫", 
+    desc_en: "Flawless reconditioned car. Under 5,000 km mileage. Exterior panels and interior are in mint factory condition.",
+    desc_bn: "নিখুঁত রিকন্ডিশনড গাড়ি। ৫,০০০ কিমি-এর কম মাইলেজ। এক্সটেরিয়র এবং ইন্টেরিয়র একদম নিখুঁত ফ্যাক্টরি কন্ডিশন।"
+  },
+  "4.5": { 
+    title_en: "Grade 4.5", 
+    title_bn: "গ্রেড ৪.৫", 
+    desc_en: "Excellent reconditioned grade (Highly Recommended). Excellent interior & exterior. Minor hairline blemishes that are barely noticeable.",
+    desc_bn: "চমৎকার রিকন্ডিশনড গ্রেড (অত্যন্ত সাজেস্টেড)। চমৎকার ইন্টেরিয়র এবং এক্সটেরিয়র। সামান্য হেয়ারলাইন স্ক্র্যাচ থাকতে পারে যা সহজে চোখে পড়ে না।"
+  },
+  "4": { 
+    title_en: "Grade 4", 
+    title_bn: "গ্রেড ৪", 
+    desc_en: "Very Good reconditioned grade (Standard BD Import). May show very minor scratches, tiny dents, or light interior bolster wear. Reliable.",
+    desc_bn: "খুব ভালো রিকন্ডিশনড গ্রেড (স্ট্যান্ডার্ড বিডি ইম্পোর্ট)। খুব সামান্য স্ক্র্যাচ, ছোট টোল বা সামান্য সিট ক্ষয়ের দাগ থাকতে পারে। নির্ভরযোগ্য।"
+  },
+  "3.5": { 
+    title_en: "Grade 3.5", 
+    title_bn: "গ্রেড ৩.৫", 
+    desc_en: "Good/Average reconditioned grade. Body panels will show visible scratches, small dents, or minor carpet blemishes. Easily fixable by local denting shops.",
+    desc_bn: "সাধারণ মানের রিকন্ডিশনড গ্রেড। দৃশ্যমান স্ক্র্যাচ, ছোট ডেন্ট বা কার্পেটে সামান্য দাগ থাকতে পারে। স্থানীয় ডেন্টিং শপে সহজেই মেরামত করা সম্ভব।"
+  },
+  "3": { 
+    title_en: "Grade 3", 
+    title_bn: "গ্রেড ৩", 
+    desc_en: "Average condition. Visible scratches and noticeable panel dents present. Requires minor paint touch-ups and extensive detailing.",
+    desc_bn: "সাধারণ মানের নিচে। বডিতে দৃশ্যমান স্ক্র্যাচ এবং বড় ডেন্ট রয়েছে। সামান্য ডেন্ট-পেইন্ট এবং ভালো ডিটেইলিং-এর কাজ প্রয়োজন।"
+  },
+  "R": { 
+    title_en: "Grade R / A", 
+    title_bn: "গ্রেড R / A", 
+    desc_en: "Repaired/Restored vehicle (Accident history). Car suffered collision damage in Japan but was fully repaired by manufacturer-certified standards. Look out for chassis frame markings!",
+    desc_bn: "মেরামত করা গাড়ি (অ্যাক্সিডেন্ট হিস্ট্রি)। জাপানে ক্ষতিগ্রস্ত হওয়ার পর প্রস্তুতকারকের মানদণ্ডে সম্পূর্ণ মেরামত করা গাড়ি। চেসিস ফ্রেমের মার্কিংগুলো ভালোভাবে দেখে নিন!"
+  },
+  "XX": { 
+    title_en: "Grade XX", 
+    title_bn: "গ্রেড XX", 
+    desc_en: "Unrepaired damaged vehicle. Heavy collision panel damages. Typically bought by salvage yards or parts suppliers.",
+    desc_bn: "মেরামতহীন ক্ষতিগ্রস্ত গাড়ি। ভারী সংঘর্ষের ফলে বডি প্যানেল ক্ষতিগ্রস্ত। সাধারণত পার্টস বা স্ক্র্যাপ হিসেবে বিক্রির জন্য উপযুক্ত।"
+  }
 };
 
 const AUCTION_SHEET_SYMBOLS = {
   "none": "No additional inspector map symbols selected.",
   "A": {
-    name: "A (Scratch)",
-    levels: {
+    name_en: "A (Scratch)",
+    name_bn: "A (আঁচড় / স্ক্র্যাচ)",
+    levels_en: {
       1: "Hairline scratch. Can be easily removed via simple detailing compound buffing.",
       2: "Noticeable scratch, but does not penetrate the prime paint clear-coat. Recommended touchup.",
       3: "Deep, long scratch penetrating into the primary paint. Requires spray touch-up.",
       4: "Severe scraping. Metal panel underneath is exposed. High risk of corrosion if untreated."
+    },
+    levels_bn: {
+      1: "সামান্য চুলের মতো আঁচড়। পলিশ বা ডিটেইলিং বাফিং করলেই দূর হয়ে যায়।",
+      2: "দৃশ্যমান স্ক্র্যাচ, তবে প্রাইমারি পেইন্ট ভেদ করেনি। টাচ-আপ করার পরামর্শ দেওয়া হলো।",
+      3: "গভীর ও দীর্ঘ আঁচড় যা প্রাইমারি পেইন্ট ভেদ করেছে। স্প্রে টাচ-আপ প্রয়োজন।",
+      4: "গুরুতর স্ক্র্যাচ। নিচে মেটাল শিট বের হয়ে গেছে। প্রলেপ না দিলে মরিচা পড়ার উচ্চ ঝুঁকি রয়েছে।"
     }
   },
   "U": {
-    name: "U (Dent)",
-    levels: {
+    name_en: "U (Dent)",
+    name_bn: "U (টোল / ডেন্ট)",
+    levels_en: {
       1: "Tiny dimple dent, smaller than a coin. Barely visible unless inspected at an angle.",
       2: "Small dent. Visible to the naked eye. Can be easily restored using local paintless dent repair (PDR).",
       3: "Medium creased dent. Requires professional panel pulling and block sanding.",
       4: "Severe denting. The panel is structural crumpled. Body shop filler work is mandatory."
+    },
+    levels_bn: {
+      1: "একেবারে ছোট টোল, কয়েনের চেয়েও ছোট। কোনো কোণ থেকে আলোর বিপরীতে না তাকালে বোঝা যায় না।",
+      2: "ছোট ডেন্ট। খালি চোখে দৃশ্যমান। লোকাল পেইন্টলেস ডেন্ট রিপেয়ার (PDR) দিয়ে সহজেই ঠিক করা যায়।",
+      3: "মাঝারি ধরনের টোল। প্রফেশনাল প্যানেল পুলিং এবং স্যান্ডিং কাজ প্রয়োজন।",
+      4: "গুরুতর ডেন্ট। বডি প্যানেল দুমড়ে গেছে। মেটাল শিট ফিলার বা ডেন্টিং-এর কাজ অবশ্যই করতে হবে।"
     }
   },
   "W": {
-    name: "W (Repair / Wavy Paint)",
-    levels: {
+    name_en: "W (Repair / Wavy Paint)",
+    name_bn: "W (মেরামত / ঢেউখেলানো পেইন্ট)",
+    levels_en: {
       1: "Extremely high-quality Japanese repair. Paint is wavy but matches factory texture under standard light.",
       2: "Slightly visible wave repair. Minor color mismatch can be seen under close inspection.",
       3: "Poor wave repair. Heavy body filler compound detected underneath panel. Prone to cracking.",
       4: "Extensive panels repair. Thick bondo compound and mismatched respray clearly visible."
+    },
+    levels_bn: {
+      1: "খুবই ভালো মানের জাপানি মেরামত। পেইন্ট কিছুটা ঢেউখেলানো হলেও কারখানার পেইন্টের সাথে মিলে যায়।",
+      2: "সামান্য দৃশ্যমান ঢেউখেলানো ভাব। খুব কাছে থেকে দেখলে রঙের সামান্য অমিল চোখে পড়তে পারে।",
+      3: "নিম্নমানের মেরামত। প্যানেলের নিচে অতিরিক্ত বডি ফিলার ব্যবহার করা হয়েছে। ফাটল ধরার ঝুঁকি আছে।",
+      4: "ব্যাপক মেরামত ও রি-স্প্রে। অতিরিক্ত ফিলার ও অসামঞ্জস্যপূর্ণ রি-স্প্রে স্পষ্টভাবে দৃশ্যমান।"
     }
   },
   "S": {
-    name: "S (Rust)",
-    levels: {
+    name_en: "S (Rust)",
+    name_bn: "S (মরিচা / রাস্ট)",
+    levels_en: {
       1: "Underbody pin-head surface rust. Normal for vehicles originating from cold Japanese snowy areas.",
       2: "Visible rust spots forming on under-chassis. Strongly recommend anti-rust undercoating immediately.",
       3: "Deep structural under-car rust. Demands grinding and active rust-converter coating.",
       4: "Severe sheet metal rust holes. Avoid import unless pre-negotiated for scrap salvage."
+    },
+    levels_bn: {
+      1: "নিচের অংশে পিন-হেড পরিমাণ মরিচা। জাপানের তুষারপাত প্রবণ এলাকার গাড়িতে এটি স্বাভাবিক।",
+      2: "নিচের চ্যাসিসে দৃশ্যমান মরিচা তৈরি হচ্ছে। দ্রুত অ্যান্টি-রাস্ট আন্ডারকোট করিয়ে নেওয়ার পরামর্শ রইল।",
+      3: "চ্যাসিসের গভীরে মরিচা। গ্রাইন্ডিং করে রাস্ট-কনভার্টার প্রলেপ দেওয়া প্রয়োজন।",
+      4: "গুরুতর মরিচাজনিত ফুটো। পার্টস বা স্ক্র্যাপ হিসেবে ছাড়া এ ধরনের গাড়ি আমদানি এড়িয়ে চলুন।"
     }
   },
   "C": {
-    name: "C (Corrosion)",
-    levels: {
+    name_en: "C (Corrosion)",
+    name_bn: "C (ক্ষয় / করোসন)",
+    levels_en: {
       1: "Minor localized under-chassis scale rust. Paint is bubbling slightly near mounting brackets.",
       2: "Rust corrosion eating panel corners. Demands prompt sandblast grinding.",
       3: "Advanced structural oxidation. Suspension mounting brackets show structural deterioration.",
       4: "Severe frame corrosion. Structural integrity compromised. Safety hazard."
+    },
+    levels_bn: {
+      1: "নিচের চ্যাসিসে সামান্য ক্ষয়। মাউন্টিং ব্র্যাকেটের কাছে পেইন্ট বুদবুদ হয়ে ফুলে উঠছে।",
+      2: "প্যানেলের কোণায় ক্ষয়। দ্রুত স্যান্ডব্লাস্ট গ্রাইন্ডিং করা প্রয়োজন।",
+      3: "চ্যাসিস কাঠামোর মারাত্মক অক্সিডেশন। সাসপেনশন মাউন্টিং ব্র্যাকেট দুর্বল হয়ে পড়েছে।",
+      4: "গুরুতর ক্ষয় ও জং। চ্যাসিস ফ্রেমের স্থায়িত্ব নষ্ট হয়েছে। এটি চালানো খুবই ঝুঁকিপূর্ণ।"
     }
   },
   "X": {
-    name: "X (Needs Replacement)",
-    levels: {
+    name_en: "X (Needs Replacement)",
+    name_bn: "X (প্যানেল প্রতিস্থাপন প্রয়োজন)",
+    levels_en: {
       1: "Panel has major structural tearing or deep damage that cannot be safely dent-pulled. Needs a complete new panel.",
       2: "Panel has major structural tearing or deep damage that cannot be safely dent-pulled. Needs a complete new panel.",
       3: "Panel has major structural tearing or deep damage that cannot be safely dent-pulled. Needs a complete new panel.",
       4: "Panel has major structural tearing or deep damage that cannot be safely dent-pulled. Needs a complete new panel."
+    },
+    levels_bn: {
+      1: "প্যানেল মারাত্মকভাবে ক্ষতিগ্রস্ত যা মেরামত করা সম্ভব নয়। এটি সম্পূর্ণ নতুন প্যানেল দিয়ে বদলাতে হবে।",
+      2: "প্যানেল মারাত্মকভাবে ক্ষতিগ্রস্ত যা মেরামত করা সম্ভব নয়। এটি সম্পূর্ণ নতুন প্যানেল দিয়ে বদলাতে হবে।",
+      3: "প্যানেল মারাত্মকভাবে ক্ষতিগ্রস্ত যা মেরামত করা সম্ভব নয়। এটি সম্পূর্ণ নতুন প্যানেল দিয়ে বদলাতে হবে।",
+      4: "প্যানেল মারাত্মকভাবে ক্ষতিগ্রস্ত যা মেরামত করা সম্ভব নয়। এটি সম্পূর্ণ নতুন প্যানেল দিয়ে বদলাতে হবে।"
     }
   },
   "XX": {
-    name: "XX (Panel Replaced)",
-    levels: {
+    name_en: "XX (Panel Replaced)",
+    name_bn: "XX (প্যানেল প্রতিস্থাপন করা হয়েছে)",
+    levels_en: {
       1: "Panel has already been replaced with an OEM part during Japanese service repairs. (Common on front fenders).",
       2: "Panel has already been replaced with an OEM part during Japanese service repairs. (Common on front fenders).",
       3: "Panel has already been replaced with an OEM part during Japanese service repairs. (Common on front fenders).",
       4: "Panel has already been replaced with an OEM part during Japanese service repairs. (Common on front fenders)."
+    },
+    levels_bn: {
+      1: "জাপানেই সার্ভিসিংয়ের সময় প্যানেলটি অরিজিনাল OEM পার্টস দিয়ে বদলানো হয়েছে (যেমন: সামনের মাডগার্ড)।",
+      2: "জাপানেই সার্ভিসিংয়ের সময় প্যানেলটি অরিজিনাল OEM পার্টস দিয়ে বদলানো হয়েছে (যেমন: সামনের মাডগার্ড)।",
+      3: "জাপানেই সার্ভিসিংয়ের সময় প্যানেলটি অরিজিনাল OEM পার্টস দিয়ে বদলানো হয়েছে (যেমন: সামনের মাডগার্ড)।",
+      4: "জাপানেই সার্ভিসিংয়ের সময় প্যানেলটি অরিজিনাল OEM পার্টস দিয়ে বদলানো হয়েছে (যেমন: সামনের মাডগার্ড)।"
     }
   }
 };
@@ -1544,6 +1643,11 @@ function applyTranslations() {
   // Update savings calculator widget
   const distWidget = parseInt(document.getElementById("widgetDistance").value) || 1500;
   updateWidgetCost(distWidget);
+
+  // Translate dynamic calculators
+  if (typeof calculateBrtaFees === "function") calculateBrtaFees();
+  if (typeof decodeAuctionSheet === "function") decodeAuctionSheet();
+  if (typeof initHighwaySim === "function") initHighwaySim();
 }
 
 function getActiveShowroomFilter() {
@@ -1607,7 +1711,8 @@ function switchCalcTab(calcId) {
   buttons.forEach(btn => btn.classList.remove("active"));
   
   // Activate selected button based on search
-  event.target.classList.add("active");
+  const btn = document.querySelector(`.calc-tab-btn[data-args="${calcId}"]`);
+  if (btn) btn.classList.add("active");
   
   // Toggle calculator contents
   const contents = document.querySelectorAll(".calc-tab-content");
@@ -1846,7 +1951,7 @@ function updateWidgetCost(distance) {
 // SHOWROOM ENGINE (RENDERING, FILTERS, DETAIL MODAL)
 // ==========================================
 function setupShowroomFilters() {
-  const chips = document.querySelectorAll(".filter-chip");
+  const chips = document.querySelectorAll("#carFilters .filter-chip");
   chips.forEach(chip => {
     chip.addEventListener("click", (e) => {
       chips.forEach(c => c.classList.remove("active"));
@@ -2354,11 +2459,12 @@ function setAuctionLevel(level) {
 function decodeAuctionSheet() {
   const gradeKey = document.getElementById("auctionGrade").value;
   const symbolKey = document.getElementById("auctionSymbol").value;
+  const isEn = currentLanguage === "en";
 
   // 1. Grade decoding
   const gradeData = AUCTION_SHEET_GRADES[gradeKey];
-  document.getElementById("resAuctionGradeText").textContent = gradeData.title;
-  document.getElementById("resAuctionGradeDesc").textContent = gradeData.desc;
+  document.getElementById("resAuctionGradeText").textContent = isEn ? gradeData.title_en : gradeData.title_bn;
+  document.getElementById("resAuctionGradeDesc").textContent = isEn ? gradeData.desc_en : gradeData.desc_bn;
 
   // 2. Map symbol decoding
   const symbolBox = document.getElementById("resSymbolBox");
@@ -2371,18 +2477,22 @@ function decodeAuctionSheet() {
     symbolBox.style.display = "block";
     
     // X and XX replacements do not have levels in auction maps
+    const symData = AUCTION_SHEET_SYMBOLS[symbolKey];
+    const symName = isEn ? symData.name_en : symData.name_bn;
+    const levelsMap = isEn ? symData.levels_en : symData.levels_bn;
+
     if (symbolKey === "X" || symbolKey === "XX") {
       symbolLvlSection.style.display = "none";
-      const symData = AUCTION_SHEET_SYMBOLS[symbolKey];
       document.getElementById("resSymbolCodeText").textContent = symbolKey;
-      document.getElementById("resSymbolCodeDesc").textContent = symData.levels[1];
+      document.getElementById("resSymbolCodeDesc").textContent = levelsMap[1];
     } else {
       symbolLvlSection.style.display = "block";
-      const symData = AUCTION_SHEET_SYMBOLS[symbolKey];
-      const levelDesc = symData.levels[currentAuctionLevel];
+      const levelDesc = levelsMap[currentAuctionLevel];
       
       document.getElementById("resSymbolCodeText").textContent = `${symbolKey}${currentAuctionLevel}`;
-      document.getElementById("resSymbolCodeDesc").textContent = `${symData.name} - Level ${currentAuctionLevel}: ${levelDesc}`;
+      document.getElementById("resSymbolCodeDesc").textContent = isEn 
+        ? `${symName} - Level ${currentAuctionLevel}: ${levelDesc}`
+        : `${symName} - লেভেল ${currentAuctionLevel}: ${levelDesc}`;
     }
   }
 }
@@ -2393,6 +2503,7 @@ function decodeAuctionSheet() {
 function populateSimulatorCars() {
   const dropdown = document.getElementById("simulatorCar");
   if (!dropdown) return;
+  const savedVal = dropdown.value;
   dropdown.innerHTML = "";
 
   // Filter only Electric vehicles for simulator clarity
@@ -2406,6 +2517,9 @@ function populateSimulatorCars() {
     opt.textContent = `${name} (${baseText}: ${range})`;
     dropdown.appendChild(opt);
   });
+  if (savedVal !== "") {
+    dropdown.value = savedVal;
+  }
 }
 
 function setSimTraffic(traffic) {
@@ -2438,7 +2552,7 @@ function runRangeSimulation() {
   if (!car) return;
 
   // Extract base numerical range from string (e.g. "570 km (WLTP)" -> 570)
-  const baseRange = parseInt(currentLanguage === "en" ? car.specs.range_en : car.specs.range_bn);
+  const baseRange = parseInt(car.specs.range_en);
 
   // 1. Calculate Traffic Range drops
   let trafficModifier = 0.05; // Expressway has low idle draw (5% loss due to speed friction)
@@ -2987,10 +3101,15 @@ let currentSpeed = 0;
 let targetSpeed = 0;
 let currentSoc = 100;
 
-function setHudPaint(color, btn) {
+function setHudPaint(color) {
   document.getElementById('hudCarBodyPath').style.fill = color;
-  document.querySelectorAll('.hud-paint-picker .paint-swatch').forEach(b => b.classList.remove('active'));
-  if (btn) btn.classList.add('active');
+  document.querySelectorAll('.hud-paint-picker .paint-swatch').forEach(b => {
+    if (b.getAttribute('data-args') === color) {
+      b.classList.add('active');
+    } else {
+      b.classList.remove('active');
+    }
+  });
 }
 
 function toggleHudSimulation() {
@@ -3058,23 +3177,31 @@ const HIGHWAY_ROUTES = [
 function initHighwaySim() {
   const routeSel = document.getElementById('highwayRouteSel');
   if (!routeSel) return;
+  const savedRouteVal = routeSel.value;
   routeSel.innerHTML = HIGHWAY_ROUTES.map((r, i) => `<option value="${i}">${currentLanguage === 'en' ? r.name_en : r.name_bn}</option>`).join('');
+  if (savedRouteVal !== "") routeSel.value = savedRouteVal;
   
   const evs = SHOWROOM_VEHICLES.filter(v => v.type === 'EV');
   const vehSel = document.getElementById('highwayVehicleSel');
+  const savedVehVal = vehSel.value;
   vehSel.innerHTML = evs.map((v, i) => `<option value="${v.id}">${currentLanguage === 'en' ? v.name_en : v.name_bn}</option>`).join('');
+  if (savedVehVal !== "") vehSel.value = savedVehVal;
   
   runHighwaySim();
 }
 
 function updateHwTrafficLabel(val) {
   const labels = ['highway_traffic_low', 'highway_traffic_med', 'highway_traffic_high'];
-  document.getElementById('hwTrafficVal').innerText = getTranslation(labels[val]);
+  const labelEl = document.getElementById('hwTrafficVal');
+  if (labelEl) labelEl.innerText = getTranslation(labels[val]);
+  if (typeof runHighwaySim === 'function') runHighwaySim();
 }
 
 function updateHwRainLabel(val) {
   const labels = ['highway_rain_none', 'highway_rain_light', 'highway_rain_heavy'];
-  document.getElementById('hwRainVal').innerText = getTranslation(labels[val]);
+  const labelEl = document.getElementById('hwRainVal');
+  if (labelEl) labelEl.innerText = getTranslation(labels[val]);
+  if (typeof runHighwaySim === 'function') runHighwaySim();
 }
 
 function runHighwaySim() {
@@ -3134,6 +3261,7 @@ let engineLfo = null;
 let isEngineRunning = false;
 let currentTone = 'hypercar';
 let throttleVal = 0;
+let engineRestartTimeout = null;
 
 function toggleSoundscapePanel() {
   const panel = document.getElementById('soundscapePanel');
@@ -3159,13 +3287,22 @@ function setEngineTone(tone) {
   else btnId = 'tonePresetCyber';
   document.getElementById(btnId).classList.add('active');
   
+  if (engineRestartTimeout) {
+    clearTimeout(engineRestartTimeout);
+    engineRestartTimeout = null;
+  }
+  
   if (isEngineRunning) {
     stopEngineSound();
-    setTimeout(startEngineSound, 600);
+    engineRestartTimeout = setTimeout(startEngineSound, 600);
   }
 }
 
 function startEngineSound() {
+  if (engineRestartTimeout) {
+    clearTimeout(engineRestartTimeout);
+    engineRestartTimeout = null;
+  }
   initAudio();
   isEngineRunning = true;
   engineGain = audioCtx.createGain();
@@ -3225,6 +3362,10 @@ function startEngineSound() {
 }
 
 function stopEngineSound() {
+  if (engineRestartTimeout) {
+    clearTimeout(engineRestartTimeout);
+    engineRestartTimeout = null;
+  }
   if (!isEngineRunning) return;
   isEngineRunning = false;
   
@@ -3360,7 +3501,8 @@ function allowDrop(ev) {
 
 function handleDrop(slotLetter, ev) {
   ev.preventDefault();
-  const slot = ev.currentTarget;
+  const slot = document.getElementById(`compareSlot${slotLetter}`);
+  if (!slot) return;
   slot.classList.remove('drag-over');
   let carId = ev.dataTransfer.getData("text") || draggedCarId;
   if (!carId) return;

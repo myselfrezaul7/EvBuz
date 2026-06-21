@@ -2285,6 +2285,11 @@ body.light-theme .fab-scroll-top {
    DESKTOP FLEXIBILITY & iOS 26.7 FLOAT DOCK
    ========================================== */
 @media screen and (min-width: 1024px) {
+  .app-header {
+    left: 240px;
+    width: calc(100% - 240px);
+  }
+
   .app-content {
     max-width: 1400px;
     padding-top: 100px;
@@ -2589,7 +2594,7 @@ body.light-theme .car-quick-specs {
 .btn-wishlist {
   position: absolute;
   top: 10px;
-  right: 10px;
+  left: 10px;
   background: rgba(0,0,0,0.5);
   backdrop-filter: blur(4px);
   border: none;
