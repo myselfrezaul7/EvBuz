@@ -209,30 +209,30 @@
       <!-- Mini Savings Preview Widget -->
       <div class="quick-calculator-widget glass-panel">
         <div class="widget-header">
-          <h3>⚡ Quick Cost Calculator</h3>
+          <h3 data-i18n="quick_calc_title">⚡ Quick Cost Calculator</h3>
           <span class="badge badge-accent" id="homeRateBadge">Dhaka: ৳125/L</span>
         </div>
-        <p class="widget-desc">See how much you save moving from octane to electricity in Bangladesh.</p>
+        <p class="widget-desc" data-i18n="quick_calc_desc">See how much you save moving from octane to electricity in Bangladesh.</p>
         <div class="slider-group">
           <div class="slider-header">
-            <span>Monthly Distance</span>
+            <span data-i18n="monthly_dist">Monthly Distance</span>
             <span class="value-highlight"><span id="widgetDistanceVal">1,500</span> km</span>
           </div>
           <input type="range" id="widgetDistance" min="500" max="5000" step="100" value="1500" class="custom-slider">
         </div>
         <div class="quick-results">
           <div class="result-item">
-            <span class="label">Octane Cost (Monthly)</span>
+            <span class="label" data-i18n="octane_cost">Octane Cost (Monthly)</span>
             <span class="value value-red">৳ <span id="widgetOctaneCost">15,000</span></span>
           </div>
           <div class="result-item">
-            <span class="label">EV Cost (Residential DPDC)</span>
+            <span class="label" data-i18n="ev_cost">EV Cost (Residential DPDC)</span>
             <span class="value value-green">৳ <span id="widgetEVCost">2,400</span></span>
           </div>
         </div>
         <div class="savings-banner">
-          <span>Net Savings:</span>
-          <span class="savings-amount">৳ <span id="widgetSavings">12,600</span> / month</span>
+          <span data-i18n="net_savings">Net Savings:</span>
+          <span class="savings-amount">৳ <span id="widgetSavings">12,600</span> <span data-i18n="per_month">/ month</span></span>
         </div>
       </div>
 
@@ -278,19 +278,19 @@
 
       <!-- Featured Community Spotlight -->
       <div class="section-header">
-        <h2>🔥 Dhaka Car Culture</h2>
-        <a href="#" data-action="switchTab" data-trigger="click" data-args="community" class="view-all-link">See all posts</a>
+        <h2 data-i18n="dhaka_car_culture">🔥 Dhaka Car Culture</h2>
+        <a href="#" data-action="switchTab" data-trigger="click" data-args="community" class="view-all-link" data-i18n="view_all_posts">See all posts</a>
       </div>
       <div class="spotlight-card glass-panel">
         <div class="spotlight-image-container">
           <img loading="lazy" src="https://images.unsplash.com/photo-1617788138017-80ad40651399?auto=format&fit=crop&q=80&w=800" alt="Dhaka Car Meet" class="spotlight-image">
-          <span class="image-tag">CAR MEET SPOTLIGHT</span>
+          <span class="image-tag" data-i18n="spotlight_tag">CAR MEET SPOTLIGHT</span>
         </div>
         <div class="spotlight-body">
-          <h3>Dhaka EV & Clean Drive Meet 2026</h3>
-          <p>Over 50 electric vehicles and hybrids gathered at Purbachal Expressway last Friday. A massive display of BYD Seals, Tesla Model Ys, and customized Toyota Prius models showing off Dhaka's silent revolution.</p>
+          <h3 data-i18n="spotlight_title">Dhaka EV & Clean Drive Meet 2026</h3>
+          <p data-i18n="spotlight_desc">Over 50 electric vehicles and hybrids gathered at Purbachal Expressway last Friday. A massive display of BYD Seals, Tesla Model Ys, and customized Toyota Prius models showing off Dhaka's silent revolution.</p>
           <div class="spotlight-footer">
-            <span class="author">By Redwan Hussain</span>
+            <span class="author" data-i18n="spotlight_author">By Redwan Hussain</span>
             <span class="likes">❤️ 142 Likes</span>
           </div>
         </div>
@@ -467,9 +467,9 @@
             <div class="form-group">
               <label data-i18n="lbl_vehicle_source">Vehicle Power Source</label>
               <div class="segmented-control">
-                <button class="segment-btn active" data-type="EV" data-action="setTaxVehicleType" data-trigger="click" data-args="EV">Electric (EV)</button>
-                <button class="segment-btn" data-type="Hybrid" data-action="setTaxVehicleType" data-trigger="click" data-args="Hybrid">Hybrid</button>
-                <button class="segment-btn" data-type="ICE" data-action="setTaxVehicleType" data-trigger="click" data-args="ICE">Fossil Fuel (ICE)</button>
+                <button class="segment-btn active" data-type="EV" data-action="setTaxVehicleType" data-trigger="click" data-args="EV" data-i18n="btn_tax_ev">Electric (EV)</button>
+                <button class="segment-btn" data-type="Hybrid" data-action="setTaxVehicleType" data-trigger="click" data-args="Hybrid" data-i18n="btn_tax_hybrid">Hybrid</button>
+                <button class="segment-btn" data-type="ICE" data-action="setTaxVehicleType" data-trigger="click" data-args="ICE" data-i18n="btn_tax_ice">Fossil Fuel (ICE)</button>
               </div>
             </div>
 
@@ -477,12 +477,12 @@
             <div class="form-group" id="ccSection" style="display:none;">
               <label for="carCC" data-i18n="lbl_engine_capacity">Engine Capacity (CC)</label>
               <select id="carCC" class="form-control">
-                <option value="1000">Up to 1000 cc</option>
-                <option value="1500" selected>1001 to 1500 cc (Popular: Axio, Grace, Vezel)</option>
-                <option value="2000">1501 to 2000 cc (Popular: Noah, Harrier, X-Trail)</option>
-                <option value="2500">2001 to 2500 cc</option>
-                <option value="3000">2501 to 3000 cc</option>
-                <option value="4000">Above 3000 cc</option>
+                <option value="1000" data-i18n="opt_cc_1000">Up to 1000 cc</option>
+                <option value="1500" selected data-i18n="opt_cc_1500">1001 to 1500 cc (Popular: Axio, Grace, Vezel)</option>
+                <option value="2000" data-i18n="opt_cc_2000">1501 to 2000 cc (Popular: Noah, Harrier, X-Trail)</option>
+                <option value="2500" data-i18n="opt_cc_2500">2001 to 2500 cc</option>
+                <option value="3000" data-i18n="opt_cc_3000">2501 to 3000 cc</option>
+                <option value="4000" data-i18n="opt_cc_4000">Above 3000 cc</option>
               </select>
             </div>
 
@@ -490,10 +490,10 @@
             <div class="form-group" id="evKwSection">
               <label for="carKw" data-i18n="lbl_motor_power">Motor Power Rating (kW)</label>
               <select id="carKw" class="form-control">
-                <option value="100">Up to 100 kW (Wuling Bingo, BYD Dolphin)</option>
-                <option value="150" selected>101 to 200 kW (BYD Seal RWD, MG4, Tesla Model 3)</option>
-                <option value="300">201 to 300 kW (BYD Seal AWD)</option>
-                <option value="400">Above 300 kW (Performance EVs)</option>
+                <option value="100" data-i18n="opt_kw_100">Up to 100 kW (Wuling Bingo, BYD Dolphin)</option>
+                <option value="150" selected data-i18n="opt_kw_150">101 to 200 kW (BYD Seal RWD, MG4, Tesla Model 3)</option>
+                <option value="300" data-i18n="opt_kw_300">201 to 300 kW (BYD Seal AWD)</option>
+                <option value="400" data-i18n="opt_kw_400">Above 300 kW (Performance EVs)</option>
               </select>
             </div>
 
@@ -501,9 +501,9 @@
               <div class="form-group">
                 <label for="vehicleAge" data-i18n="lbl_vehicle_condition">Vehicle Condition</label>
                 <select id="vehicleAge" class="form-control">
-                  <option value="new">Brand New</option>
-                  <option value="recon5" selected>Reconditioned (3 - 5 Years Old)</option>
-                  <option value="recon2">Reconditioned (1 - 2 Years Old)</option>
+                  <option value="new" data-i18n="opt_age_new">Brand New</option>
+                  <option value="recon5" selected data-i18n="opt_age_recon5">Reconditioned (3 - 5 Years Old)</option>
+                  <option value="recon2" data-i18n="opt_age_recon2">Reconditioned (1 - 2 Years Old)</option>
                 </select>
               </div>
               <div class="form-group">
@@ -561,8 +561,8 @@
             <div class="form-group">
               <label data-i18n="lbl_brta_fuel_type">Vehicle Fuel Type</label>
               <div class="segmented-control">
-                <button class="segment-btn active" id="brtaTypeEV" data-action="setBrtaVehicleType" data-trigger="click" data-args="EV">EV (Electric)</button>
-                <button class="segment-btn" id="brtaTypeICE" data-action="setBrtaVehicleType" data-trigger="click" data-args="ICE">ICE / Hybrid</button>
+                <button class="segment-btn active" id="brtaTypeEV" data-action="setBrtaVehicleType" data-trigger="click" data-args="EV" data-i18n="btn_brta_ev">EV (Electric)</button>
+                <button class="segment-btn" id="brtaTypeICE" data-action="setBrtaVehicleType" data-trigger="click" data-args="ICE" data-i18n="btn_brta_ice">ICE / Hybrid</button>
               </div>
             </div>
 
@@ -570,11 +570,11 @@
             <div class="form-group" id="brtaCcSection" style="display:none;">
               <label for="brtaCarCc" data-i18n="lbl_brta_displacement">Engine Displacement (CC)</label>
               <select id="brtaCarCc" class="form-control" data-action="calculateBrtaFees" data-trigger="change" >
-                <option value="1500" selected>Up to 1500 cc (Popular: Premiox/Grace/Aqua/Axio)</option>
-                <option value="2000">1501 cc to 2000 cc (Popular: Harrier/Noah/Prado)</option>
-                <option value="2500">2001 cc to 2500 cc</option>
-                <option value="3000">2501 cc to 3000 cc</option>
-                <option value="4000">Above 3000 cc</option>
+                <option value="1500" selected data-i18n="opt_brta_cc_1500">Up to 1500 cc (Popular: Premiox/Grace/Aqua/Axio)</option>
+                <option value="2000" data-i18n="opt_brta_cc_2000">1501 cc to 2000 cc (Popular: Harrier/Noah/Prado)</option>
+                <option value="2500" data-i18n="opt_brta_cc_2500">2001 cc to 2500 cc</option>
+                <option value="3000" data-i18n="opt_brta_cc_3000">2501 cc to 3000 cc</option>
+                <option value="4000" data-i18n="opt_brta_cc_4000">Above 3000 cc</option>
               </select>
             </div>
 
@@ -582,10 +582,10 @@
             <div class="form-group" id="brtaKwSection">
               <label for="brtaCarKw" data-i18n="lbl_brta_motor">EV Motor Power (kW)</label>
               <select id="brtaCarKw" class="form-control" data-action="calculateBrtaFees" data-trigger="change" >
-                <option value="80" selected>Up to 100 kW (Subsidized)</option>
-                <option value="180">101 kW to 200 kW</option>
-                <option value="280">201 kW to 300 kW</option>
-                <option value="400">Above 300 kW</option>
+                <option value="80" selected data-i18n="opt_brta_kw_80">Up to 100 kW (Subsidized)</option>
+                <option value="180" data-i18n="opt_brta_kw_180">101 kW to 200 kW</option>
+                <option value="280" data-i18n="opt_brta_kw_280">201 kW to 300 kW</option>
+                <option value="400" data-i18n="opt_brta_kw_400">Above 300 kW</option>
               </select>
             </div>
 
@@ -646,28 +646,28 @@
               <div class="form-group">
                 <label for="auctionGrade" data-i18n="lbl_overall_grade">Overall Car Grade</label>
                 <select id="auctionGrade" class="form-control" data-action="decodeAuctionSheet" data-trigger="change" >
-                  <option value="S">Grade S / 6 (Brand New)</option>
-                  <option value="5">Grade 5 (As Good As New)</option>
-                  <option value="4.5" selected>Grade 4.5 (Excellent Reconditioned)</option>
-                  <option value="4">Grade 4 (Very Good - Normal Wear)</option>
-                  <option value="3.5">Grade 3.5 (Good - Minor Touchup Needed)</option>
-                  <option value="3">Grade 3 (Average - visible dents/scratches)</option>
-                  <option value="R">Grade R / RA (Accident Repair - Restored)</option>
-                  <option value="XX">Grade XX (Unrepaired Collision damage)</option>
+                  <option value="S" data-i18n="opt_auc_grade_S">Grade S / 6 (Brand New)</option>
+                  <option value="5" data-i18n="opt_auc_grade_5">Grade 5 (As Good As New)</option>
+                  <option value="4.5" selected data-i18n="opt_auc_grade_45">Grade 4.5 (Excellent Reconditioned)</option>
+                  <option value="4" data-i18n="opt_auc_grade_4">Grade 4 (Very Good - Normal Wear)</option>
+                  <option value="3.5" data-i18n="opt_auc_grade_35">Grade 3.5 (Good - Minor Touchup Needed)</option>
+                  <option value="3" data-i18n="opt_auc_grade_3">Grade 3 (Average - visible dents/scratches)</option>
+                  <option value="R" data-i18n="opt_auc_grade_R">Grade R / RA (Accident Repair - Restored)</option>
+                  <option value="XX" data-i18n="opt_auc_grade_XX">Grade XX (Unrepaired Collision damage)</option>
                 </select>
               </div>
 
               <div class="form-group">
                 <label for="auctionSymbol" data-i18n="lbl_map_code">Map Code / Symbol</label>
                 <select id="auctionSymbol" class="form-control" data-action="decodeAuctionSheet" data-trigger="change" >
-                  <option value="none">-- No Symbols --</option>
-                  <option value="A" selected>A - Scratch</option>
-                  <option value="U">U - Dent</option>
-                  <option value="W">W - Repair / Wavy Panel</option>
-                  <option value="S">S - Rust</option>
-                  <option value="C">C - Corrosion</option>
-                  <option value="X">X - Needs Replacement</option>
-                  <option value="XX">XX - Panel Replaced</option>
+                  <option value="none" data-i18n="opt_auc_sym_none">-- No Symbols --</option>
+                  <option value="A" selected data-i18n="opt_auc_sym_A">A - Scratch</option>
+                  <option value="U" data-i18n="opt_auc_sym_U">U - Dent</option>
+                  <option value="W" data-i18n="opt_auc_sym_W">W - Repair / Wavy Panel</option>
+                  <option value="S" data-i18n="opt_auc_sym_S">S - Rust</option>
+                  <option value="C" data-i18n="opt_auc_sym_C">C - Corrosion</option>
+                  <option value="X" data-i18n="opt_auc_sym_X">X - Needs Replacement</option>
+                  <option value="XX" data-i18n="opt_auc_sym_XX">XX - Panel Replaced</option>
                 </select>
               </div>
             </div>
@@ -675,10 +675,10 @@
             <div class="form-group" id="symbolLevelSection">
               <label for="auctionLevel" data-i18n="lbl_severity_level">Symbol Severity Level</label>
               <div class="segmented-control">
-                <button class="segment-btn active" id="btnLvl1" data-action="setAuctionLevel" data-trigger="click" data-args="1">1 (Minor)</button>
-                <button class="segment-btn" id="btnLvl2" data-action="setAuctionLevel" data-trigger="click" data-args="2">2 (Medium)</button>
-                <button class="segment-btn" id="btnLvl3" data-action="setAuctionLevel" data-trigger="click" data-args="3">3 (Large)</button>
-                <button class="segment-btn" id="btnLvl4" data-action="setAuctionLevel" data-trigger="click" data-args="4">4 (Severe)</button>
+                <button class="segment-btn active" id="btnLvl1" data-action="setAuctionLevel" data-trigger="click" data-args="1" data-i18n="btn_auc_lvl_1">1 (Minor)</button>
+                <button class="segment-btn" id="btnLvl2" data-action="setAuctionLevel" data-trigger="click" data-args="2" data-i18n="btn_auc_lvl_2">2 (Medium)</button>
+                <button class="segment-btn" id="btnLvl3" data-action="setAuctionLevel" data-trigger="click" data-args="3" data-i18n="btn_auc_lvl_3">3 (Large)</button>
+                <button class="segment-btn" id="btnLvl4" data-action="setAuctionLevel" data-trigger="click" data-args="4" data-i18n="btn_auc_lvl_4">4 (Severe)</button>
               </div>
             </div>
           </div>
@@ -727,18 +727,18 @@
             <div class="form-group">
               <label data-i18n="lbl_traffic_level">Dhaka Traffic Level</label>
               <div class="segmented-control">
-                <button class="segment-btn active" id="btnTrafficExpress" data-action="setSimTraffic" data-trigger="click" data-args="express">Expressway</button>
-                <button class="segment-btn" id="btnTrafficNormal" data-action="setSimTraffic" data-trigger="click" data-args="normal">Typical Dhaka</button>
-                <button class="segment-btn" id="btnTrafficGridlock" data-action="setSimTraffic" data-trigger="click" data-args="gridlock">Extreme Gridlock</button>
+                <button class="segment-btn active" id="btnTrafficExpress" data-action="setSimTraffic" data-trigger="click" data-args="express" data-i18n="btn_sim_traffic_express">Expressway</button>
+                <button class="segment-btn" id="btnTrafficNormal" data-action="setSimTraffic" data-trigger="click" data-args="normal" data-i18n="btn_sim_traffic_normal">Typical Dhaka</button>
+                <button class="segment-btn" id="btnTrafficGridlock" data-action="setSimTraffic" data-trigger="click" data-args="gridlock" data-i18n="btn_sim_traffic_gridlock">Extreme Gridlock</button>
               </div>
             </div>
 
             <div class="form-group">
               <label data-i18n="lbl_ac_intensity">Air Conditioning Intensity</label>
               <div class="segmented-control">
-                <button class="segment-btn" id="btnAcOff" data-action="setSimAc" data-trigger="click" data-args="off">AC Off</button>
-                <button class="segment-btn active" id="btnAcEco" data-action="setSimAc" data-trigger="click" data-args="eco">Eco AC</button>
-                <button class="segment-btn" id="btnAcSummer" data-action="setSimAc" data-trigger="click" data-args="summer">40°C Heat</button>
+                <button class="segment-btn" id="btnAcOff" data-action="setSimAc" data-trigger="click" data-args="off" data-i18n="btn_sim_ac_off">AC Off</button>
+                <button class="segment-btn active" id="btnAcEco" data-action="setSimAc" data-trigger="click" data-args="eco" data-i18n="btn_sim_ac_eco">Eco AC</button>
+                <button class="segment-btn" id="btnAcSummer" data-action="setSimAc" data-trigger="click" data-args="summer" data-i18n="btn_sim_ac_summer">40°C Heat</button>
               </div>
             </div>
           </div>
@@ -860,7 +860,7 @@
                 <span data-i18n="highway_temp">Outside Temp</span>
                 <span class="value-highlight"><span id="hwTempVal">30</span>°C</span>
               </div>
-              <input type="range" id="hwTempSlider" min="20" max="45" value="30" class="custom-slider hw-temp-slider" oninput="document.getElementById('hwTempVal').innerText=this.value; runHighwaySim()">
+              <input type="range" id="hwTempSlider" min="20" max="45" value="30" class="custom-slider hw-temp-slider" data-action="hwTempUpdate" data-trigger="input">
             </div>
 
             <div class="slider-group">
@@ -880,11 +880,11 @@
             </div>
 
             <div class="form-group" style="margin-top: 15px;">
-              <label>Elevation Profile</label>
+              <label data-i18n="lbl_brta_displacement">Elevation Profile</label>
               <select id="hwElevationSel" class="form-control" data-action="runHighwaySim" data-trigger="change">
-                <option value="flat" selected>Flat (Delta Plains)</option>
-                <option value="hilly">Hilly (Chattogram Hill Tracts)</option>
-                <option value="steep">Steep (Bandarban Slopes)</option>
+                <option value="flat" selected data-i18n="opt_elev_flat">Flat (Delta Plains)</option>
+                <option value="hilly" data-i18n="opt_elev_hilly">Hilly (Chattogram Hill Tracts)</option>
+                <option value="steep" data-i18n="opt_elev_steep">Steep (Bandarban Slopes)</option>
               </select>
             </div>
           </div>

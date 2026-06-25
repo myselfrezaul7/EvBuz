@@ -16,13 +16,24 @@ window.onunhandledrejection = function(event) {
 
 // Event Delegator
 document.addEventListener('DOMContentLoaded', () => {
-  ['click', 'input', 'change', 'dragover', 'drop'].forEach(eventType => {
+  ['click', 'input', 'change', 'dragover', 'drop', 'dragenter', 'dragleave'].forEach(eventType => {
     document.body.addEventListener(eventType, (e) => {
-      if (eventType === 'dragover') {
+      if (eventType === 'dragover' || eventType === 'dragenter') {
         let dragTarget = e.target;
         while (dragTarget && dragTarget !== document.body) {
           if (dragTarget.getAttribute('data-trigger') === 'drop') {
             e.preventDefault();
+            dragTarget.classList.add('drag-over');
+            break;
+          }
+          dragTarget = dragTarget.parentElement;
+        }
+      }
+      if (eventType === 'dragleave') {
+        let dragTarget = e.target;
+        while (dragTarget && dragTarget !== document.body) {
+          if (dragTarget.getAttribute('data-trigger') === 'drop') {
+            dragTarget.classList.remove('drag-over');
             break;
           }
           dragTarget = dragTarget.parentElement;
@@ -80,6 +91,14 @@ function debounce(func, wait) {
     clearTimeout(timeout);
     timeout = setTimeout(later, wait);
   };
+}
+
+// Localized Integer Parser to prevent NaN issues in Bangla
+function parseLocalizedInt(str) {
+  if (!str) return 0;
+  const banglaDigits = {'০':'0','১':'1','২':'2','৩':'3','৪':'4','৫':'5','৬':'6','৭':'7','৮':'8','৯':'9'};
+  let cleanStr = str.replace(/,/g, '').replace(/[০-৯]/g, d => banglaDigits[d]);
+  return parseInt(cleanStr.replace(/[^0-9-]/g, '')) || 0;
 }
 
 /* ==========================================
@@ -338,7 +357,66 @@ const TRANSLATIONS = {
     
     // Changelog
     changelog_title: "🚀 What's New in v2.0",
-    changelog_close: "Awesome"
+    changelog_close: "Awesome",
+    
+    // Custom options & compare extensions
+    winner: "WIN",
+    opt_cc_1000: "Up to 1000 cc",
+    opt_cc_1500: "1001 to 1500 cc (Popular: Aqua, Axio, Grace, Vezel)",
+    opt_cc_2000: "1501 to 2000 cc (Popular: Noah, Harrier, X-Trail)",
+    opt_cc_2500: "2001 to 2500 cc",
+    opt_cc_3000: "2501 to 3000 cc",
+    opt_cc_4000: "Above 3000 cc",
+    opt_kw_100: "Up to 100 kW (Wuling Bingo, BYD Dolphin)",
+    opt_kw_150: "101 to 200 kW (BYD Seal RWD, MG4, Tesla Model 3)",
+    opt_kw_300: "201 to 300 kW (BYD Seal AWD)",
+    opt_kw_400: "Above 300 kW (Performance EVs)",
+    opt_age_new: "Brand New",
+    opt_age_recon5: "Reconditioned (3 - 5 Years Old)",
+    opt_age_recon2: "Reconditioned (1 - 2 Years Old)",
+    opt_brta_cc_1500: "Up to 1500 cc (Popular: Premiox/Grace/Aqua/Axio)",
+    opt_brta_cc_2000: "1501 cc to 2000 cc (Popular: Harrier/Noah/Prado)",
+    opt_brta_cc_2500: "2001 cc to 2500 cc",
+    opt_brta_cc_3000: "2501 cc to 3000 cc",
+    opt_brta_cc_4000: "Above 3000 cc",
+    opt_brta_kw_80: "Up to 100 kW (Subsidized)",
+    opt_brta_kw_180: "101 kW to 200 kW",
+    opt_brta_kw_280: "201 kW to 300 kW",
+    opt_brta_kw_400: "Above 300 kW",
+    opt_auc_grade_S: "Grade S / 6 (Brand New)",
+    opt_auc_grade_5: "Grade 5 (As Good As New)",
+    opt_auc_grade_45: "Grade 4.5 (Excellent Reconditioned)",
+    opt_auc_grade_4: "Grade 4 (Very Good - Normal Wear)",
+    opt_auc_grade_35: "Grade 3.5 (Good - Minor Touchup)",
+    opt_auc_grade_3: "Grade 3 (Average - visible scratches)",
+    opt_auc_grade_R: "Grade R / RA (Accident Repair)",
+    opt_auc_grade_XX: "Grade XX (Unrepaired Damage)",
+    opt_auc_sym_none: "-- No Symbols --",
+    opt_auc_sym_A: "A - Scratch",
+    opt_auc_sym_U: "U - Dent",
+    opt_auc_sym_W: "W - Repair / Wavy Panel",
+    opt_auc_sym_S: "S - Rust",
+    opt_auc_sym_C: "C - Corrosion",
+    opt_auc_sym_X: "X - Needs Replacement",
+    opt_auc_sym_XX: "XX - Panel Replaced",
+    opt_elev_flat: "Flat (Delta Plains)",
+    opt_elev_hilly: "Hilly (Chattogram Hill Tracts)",
+    opt_elev_steep: "Steep (Bandarban Slopes)",
+    btn_tax_ev: "Electric (EV)",
+    btn_tax_hybrid: "Hybrid",
+    btn_tax_ice: "Fossil Fuel (ICE)",
+    btn_brta_ev: "EV (Electric)",
+    btn_brta_ice: "ICE / Hybrid",
+    btn_auc_lvl_1: "1 (Minor)",
+    btn_auc_lvl_2: "2 (Medium)",
+    btn_auc_lvl_3: "3 (Large)",
+    btn_auc_lvl_4: "4 (Severe)",
+    btn_sim_traffic_express: "Expressway",
+    btn_sim_traffic_normal: "Typical Dhaka",
+    btn_sim_traffic_gridlock: "Extreme Gridlock",
+    btn_sim_ac_off: "AC Off",
+    btn_sim_ac_eco: "Eco AC",
+    btn_sim_ac_summer: "40°C Heat"
   },
   bn: {
     // Nav
@@ -571,7 +649,66 @@ const TRANSLATIONS = {
     
     // Changelog
     changelog_title: "🚀 ২.০ সংস্করণে নতুন কী আছে",
-    changelog_close: "অসাধারণ"
+    changelog_close: "অসাধারণ",
+    
+    // Custom options & compare extensions
+    winner: "বিজয়ী",
+    opt_cc_1000: "১০০০ সিসি পর্যন্ত",
+    opt_cc_1500: "১০০১ থেকে ১৫০০ সিসি (জনপ্রিয়: অ্যাকুয়া, এক্সিও, গ্রেস, ভেজেল)",
+    opt_cc_2000: "১৫০১ থেকে ২০০০ সিসি (জনপ্রিয়: নোয়া, হ্যারিয়ার, এক্স-ট্রেইল)",
+    opt_cc_2500: "২০০১ থেকে ২৫০০ সিসি",
+    opt_cc_3000: "২৫০১ থেকে ৩০০০ সিসি",
+    opt_cc_4000: "৩০০০ সিসি-র উপরে",
+    opt_kw_100: "১০০ কিলোওয়াট পর্যন্ত (উলিং বিঙ্গো, বিওয়াইডি ডলফিন)",
+    opt_kw_150: "১০১ থেকে ২০০ কিলোওয়াট (বিওয়াইডি সিল, এমজি৪, টেসলা মডেল ৩)",
+    opt_kw_300: "২০১ থেকে ৩০০ কিলোওয়াট (বিওয়াইডি সিল AWD)",
+    opt_kw_400: "৩০০ কিলোওয়াট-এর উপরে (পারফরম্যান্স ইভি)",
+    opt_age_new: "ব্র্যান্ড নিউ",
+    opt_age_recon5: "রিকন্ডিশনড (৩ - ৫ বছরের পুরোনো)",
+    opt_age_recon2: "রিকন্ডিশনড (১ - ২ বছরের পুরোনো)",
+    opt_brta_cc_1500: "১৫০০ সিসি পর্যন্ত (জনপ্রিয়: প্রিমিও/গ্রেস/অ্যাকুয়া/এক্সিও)",
+    opt_brta_cc_2000: "১৫০১ সিসি থেকে ২০০০ সিসি (জনপ্রিয়: হ্যারিয়ার/নোয়া/প্রাদো)",
+    opt_brta_cc_2500: "২০০১ সিসি থেকে ২৫০০ সিসি",
+    opt_brta_cc_3000: "২৫০১ সিসি থেকে ৩০০০ সিসি",
+    opt_brta_cc_4000: "৩০০০ সিসি-র উপরে",
+    opt_brta_kw_80: "১০০ কিলোওয়াট পর্যন্ত (ভর্তুকি প্রাপ্ত)",
+    opt_brta_kw_180: "১০১ কিলোওয়াট থেকে ২০০ কিলোওয়াট",
+    opt_brta_kw_280: "২০১ কিলোওয়াট থেকে ৩০০ কিলোওয়াট",
+    opt_brta_kw_400: "৩০০ কিলোওয়াট-এর উপরে",
+    opt_auc_grade_S: "গ্রেড S / ৬ (ব্র্যান্ড নিউ)",
+    opt_auc_grade_5: "গ্রেড ৫ (শোরুম কন্ডিশন)",
+    opt_auc_grade_45: "গ্রেড ৪.৫ (চমৎকার রিকন্ডিশনড)",
+    opt_auc_grade_4: "গ্রেড ৪ (খুব ভালো - সাধারণ ব্যবহার)",
+    opt_auc_grade_35: "গ্রেড ৩.৫ (ভালো - সামান্য টাচ-আপ)",
+    opt_auc_grade_3: "গ্রেড ৩ (সাধারণ - দৃশ্যমান টোল/আঁচড়)",
+    opt_auc_grade_R: "গ্রেড R / RA (অ্যাক্সিডেন্ট মেরামতকৃত)",
+    opt_auc_grade_XX: "গ্রেড XX (অমেরামতকৃত ক্ষতিগ্রস্ত)",
+    opt_auc_sym_none: "-- কোনো সিম্বল নেই --",
+    opt_auc_sym_A: "A - আঁচড় (স্ক্র্যাচ)",
+    opt_auc_sym_U: "U - টোল (ডেন্ট)",
+    opt_auc_sym_W: "W - মেরামত / ঢেউখেলানো পেইন্ট",
+    opt_auc_sym_S: "S - মরিচা (রাস্ট)",
+    opt_auc_sym_C: "C - ক্ষয় (করোসন)",
+    opt_auc_sym_X: "X - প্রতিস্থাপন প্রয়োজন",
+    opt_auc_sym_XX: "XX - প্যানেল প্রতিস্থাপিত",
+    opt_elev_flat: "সমতল (বদ্বীপ সমভূমি)",
+    opt_elev_hilly: "পাহাড়ি (চট্টগ্রাম পাহাড়ি অঞ্চল)",
+    opt_elev_steep: "খাড়া পাহাড়ি (বান্দরবান ঢাল)",
+    btn_tax_ev: "ইলেকট্রিক (EV)",
+    btn_tax_hybrid: "হাইব্রিড",
+    btn_tax_ice: "তেল চালিত (ICE)",
+    btn_brta_ev: "ইভি (ইলেকট্রিক)",
+    btn_brta_ice: "আইসিই / হাইব্রিড",
+    btn_auc_lvl_1: "১ (সামান্য)",
+    btn_auc_lvl_2: "২ (মাঝারি)",
+    btn_auc_lvl_3: "৩ (গুরুতর)",
+    btn_auc_lvl_4: "৪ (চরম)",
+    btn_sim_traffic_express: "এক্সপ্রেসওয়ে",
+    btn_sim_traffic_normal: "সাধারণ ঢাকা ট্রাফিক",
+    btn_sim_traffic_gridlock: "তীব্র গ্রিডলক",
+    btn_sim_ac_off: "এসি বন্ধ",
+    btn_sim_ac_eco: "ইকো এসি",
+    btn_sim_ac_summer: "৪০°সেঃ তীব্র গরম"
   }
 };
 
@@ -840,8 +977,8 @@ const SHOWROOM_VEHICLES = [
     tagline_bn: "বাংলাদেশের আভিজাত্য এবং করপোরেট মর্যাদার অন্যতম স্বর্ণমান",
     image: "https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&q=80&w=600",
     specs: {
-      battery_en: "1.5L Atkinson Engine with Hybrid Synergy",
-      battery_bn: "১.৫ লিটার অ্যাটকিনসন ইঞ্জিন ও হাইব্রিড সিস্টেম",
+      battery_en: "0.9 kWh NiMH Hybrid",
+      battery_bn: "০.৯ কিলোওয়াট-আওয়ার এনআইএমএইচ হাইব্রিড",
       range_en: "900+ km (Combined Fuel)",
       range_bn: "৯০০+ কিমি (হাইব্রিড ফুয়েল)",
       power_en: "109 HP / 1.5L Engine",
@@ -1626,6 +1763,28 @@ function applyTranslations() {
     }
   });
 
+  // Keep state translation of HUD button correct
+  const btnStartHud = document.getElementById("btnStartHud");
+  if (btnStartHud) {
+    if (isHudRunning) {
+      btnStartHud.innerText = getTranslation("hud_stop_btn");
+    } else {
+      btnStartHud.innerText = getTranslation("hud_start_btn");
+    }
+  }
+
+  // Keep state translation of Engine Status correct
+  const engineStatus = document.getElementById("engineStatus");
+  if (engineStatus) {
+    if (!isEngineRunning) {
+      engineStatus.innerText = getTranslation("sound_status_off");
+    } else if (throttleVal > 0.1) {
+      engineStatus.innerText = getTranslation("sound_status_rev");
+    } else {
+      engineStatus.innerText = getTranslation("sound_status_idle");
+    }
+  }
+
   // 3. Re-render dynamic loops using translated properties
   renderShowroom(getActiveShowroomFilter());
   renderBlog();
@@ -1642,12 +1801,31 @@ function applyTranslations() {
   
   // Update savings calculator widget
   const distWidget = parseInt(document.getElementById("widgetDistance").value) || 1500;
-  updateWidgetCost(distWidget);
+  window.updateWidgetCost(distWidget);
 
   // Translate dynamic calculators
   if (typeof calculateBrtaFees === "function") calculateBrtaFees();
   if (typeof decodeAuctionSheet === "function") decodeAuctionSheet();
   if (typeof initHighwaySim === "function") initHighwaySim();
+  if (typeof initCompareDeck === "function") initCompareDeck();
+
+  // Re-render comparison slots in correct language if populated
+  ['A', 'B'].forEach(l => {
+    const slot = document.getElementById(`compareSlot${l}`);
+    if (slot && slot.classList.contains('filled') && slot.dataset.carId) {
+      const v = SHOWROOM_VEHICLES.find(x => x.id === slot.dataset.carId);
+      const sc = slot.querySelector('.slot-content');
+      if (v && sc) {
+        sc.innerHTML = `
+          <img src="${v.image}" alt="${currentLanguage === 'en' ? v.name_en : v.name_bn}">
+          <h4>${currentLanguage === 'en' ? v.name_en : v.name_bn}</h4>
+          <p>৳ ${(v.baseCnfUsd * GLOBAL_MARKET_RATES.usdRate * 1.5).toLocaleString()}</p>
+        `;
+      }
+    }
+  });
+
+  if (typeof checkComparison === "function") checkComparison();
 }
 
 function getActiveShowroomFilter() {
@@ -1850,8 +2028,8 @@ function applyMarketRates() {
   toggleSettingsDrawer();
 }
 
-// Helper to compute a vehicle's dynamic landed BDT price based on global USD market rate
-function calculateDynamicLandedPrice(baseCnfUsd, type) {
+// Helper to get raw numerical landed price for a vehicle
+function getLandedPriceValue(baseCnfUsd, type) {
   const usdRate = GLOBAL_MARKET_RATES.usdRate;
   const rawBaseValueBdt = baseCnfUsd * usdRate;
   
@@ -1864,7 +2042,12 @@ function calculateDynamicLandedPrice(baseCnfUsd, type) {
   const calculatedTax = rawBaseValueBdt * dutyMultiplier;
   const registrationFees = type === "EV" ? 80000 : 150000;
   
-  const minLanded = Math.round(rawBaseValueBdt + calculatedTax + registrationFees);
+  return Math.round(rawBaseValueBdt + calculatedTax + registrationFees);
+}
+
+// Helper to compute a vehicle's dynamic landed BDT price based on global USD market rate
+function calculateDynamicLandedPrice(baseCnfUsd, type) {
+  const minLanded = getLandedPriceValue(baseCnfUsd, type);
   // Give a pricing range estimate span
   const maxLanded = Math.round(minLanded * 1.15); 
 
@@ -1889,7 +2072,7 @@ function setupSliders() {
     widgetSlider.addEventListener("input", (e) => {
       const distance = parseInt(e.target.value);
       widgetReadout.textContent = distance.toLocaleString();
-      updateWidgetCost(distance);
+      window.updateWidgetCost(distance);
     });
   }
 
@@ -1904,7 +2087,11 @@ function setupSliders() {
 function animateValue(id, start, end, duration) {
   const obj = document.getElementById(id);
   if (!obj) return;
-  // If it's the first time or we just want instant
+  
+  if (obj.dataset.animFrameId) {
+    cancelAnimationFrame(parseInt(obj.dataset.animFrameId));
+  }
+  
   if (duration === 0) {
     obj.innerHTML = end.toLocaleString();
     return;
@@ -1915,14 +2102,16 @@ function animateValue(id, start, end, duration) {
     const progress = Math.min((timestamp - startTimestamp) / duration, 1);
     obj.innerHTML = Math.floor(progress * (end - start) + start).toLocaleString();
     if (progress < 1) {
-      window.requestAnimationFrame(step);
+      obj.dataset.animFrameId = window.requestAnimationFrame(step);
+    } else {
+      delete obj.dataset.animFrameId;
     }
   };
-  window.requestAnimationFrame(step);
+  obj.dataset.animFrameId = window.requestAnimationFrame(step);
 }
 
 // Quick Savings calculation formula for widget (uses Global configs)
-function updateWidgetCost(distance) {
+let updateWidgetCost = function(distance) {
   const octanePrice = GLOBAL_MARKET_RATES.octanePrice; // Dynamically reads global rates
   const petrolMileage = 9; // Average Dhaka efficiency km/L
   const electricTariff = GLOBAL_MARKET_RATES.dpdcRate; // Dynamically reads global rates
@@ -1937,9 +2126,9 @@ function updateWidgetCost(distance) {
   const savEl = document.getElementById("widgetSavings");
   
   if (octEl && evEl && savEl) {
-    const startOct = parseInt(octEl.textContent.replace(/,/g, '')) || 0;
-    const startEv = parseInt(evEl.textContent.replace(/,/g, '')) || 0;
-    const startSav = parseInt(savEl.textContent.replace(/,/g, '')) || 0;
+    const startOct = parseLocalizedInt(octEl.textContent);
+    const startEv = parseLocalizedInt(evEl.textContent);
+    const startSav = parseLocalizedInt(savEl.textContent);
 
     animateValue("widgetOctaneCost", startOct, monthlyOctane, 400);
     animateValue("widgetEVCost", startEv, monthlyEV, 400);
@@ -2190,9 +2379,9 @@ function calculateRunningSavings() {
   const resAnn = document.getElementById("resAnnualSavings");
 
   if (resIce && resEv && resAnn) {
-    const startIce = parseInt(resIce.textContent.replace(/,/g, '')) || 0;
-    const startEv = parseInt(resEv.textContent.replace(/,/g, '')) || 0;
-    const startAnn = parseInt(resAnn.textContent.replace(/,/g, '')) || 0;
+    const startIce = parseLocalizedInt(resIce.textContent);
+    const startEv = parseLocalizedInt(resEv.textContent);
+    const startAnn = parseLocalizedInt(resAnn.textContent);
 
     animateValue("resIceCost", startIce, monthlyIceCost, 500);
     animateValue("resEvCost", startEv, monthlyEvCost, 500);
@@ -2287,11 +2476,11 @@ function calculateImportTax() {
   const elTotal = document.getElementById("taxTotalLanded");
 
   if (elBdt && elCust && elVat && elBrta && elTotal) {
-    animateValue("taxBdtValue", parseInt(elBdt.textContent.replace(/,/g, '')) || 0, baseValueBdt, 500);
-    animateValue("taxCustomsDuty", parseInt(elCust.textContent.replace(/,/g, '')) || 0, customsDutyAndSd, 500);
-    animateValue("taxVat", parseInt(elVat.textContent.replace(/,/g, '')) || 0, aitAndVat, 500);
-    animateValue("taxBrta", parseInt(elBrta.textContent.replace(/,/g, '')) || 0, brtaCost, 500);
-    animateValue("taxTotalLanded", parseInt(elTotal.textContent.replace(/,/g, '')) || 0, totalLandedCost, 500);
+    animateValue("taxBdtValue", parseLocalizedInt(elBdt.textContent), baseValueBdt, 500);
+    animateValue("taxCustomsDuty", parseLocalizedInt(elCust.textContent), customsDutyAndSd, 500);
+    animateValue("taxVat", parseLocalizedInt(elVat.textContent), aitAndVat, 500);
+    animateValue("taxBrta", parseLocalizedInt(elBrta.textContent), brtaCost, 500);
+    animateValue("taxTotalLanded", parseLocalizedInt(elTotal.textContent), totalLandedCost, 500);
   }
 
   const resPanel = document.getElementById("taxResults");
@@ -2409,11 +2598,11 @@ function calculateBrtaFees() {
   const elAnnAit = document.getElementById("brtaAnnualAit");
 
   if (elRegBase && elRegAit && elRegTax && elRegTotal && elAnnAit) {
-    animateValue("brtaRegBase", parseInt(elRegBase.textContent.replace(/,/g, '')) || 0, regBase, 400);
-    animateValue("brtaRegAit", parseInt(elRegAit.textContent.replace(/,/g, '')) || 0, aitYearly, 400);
-    animateValue("brtaRegTax", parseInt(elRegTax.textContent.replace(/,/g, '')) || 0, roadTax, 400);
-    animateValue("brtaRegTotal", parseInt(elRegTotal.textContent.replace(/,/g, '')) || 0, firstYearTotal, 400);
-    animateValue("brtaAnnualAit", parseInt(elAnnAit.textContent.replace(/,/g, '')) || 0, aitYearly, 400);
+    animateValue("brtaRegBase", parseLocalizedInt(elRegBase.textContent), regBase, 400);
+    animateValue("brtaRegAit", parseLocalizedInt(elRegAit.textContent), aitYearly, 400);
+    animateValue("brtaRegTax", parseLocalizedInt(elRegTax.textContent), roadTax, 400);
+    animateValue("brtaRegTotal", parseLocalizedInt(elRegTotal.textContent), firstYearTotal, 400);
+    animateValue("brtaAnnualAit", parseLocalizedInt(elAnnAit.textContent), aitYearly, 400);
   }
 
   const projContainer = document.getElementById("brtaProjectionBars");
@@ -2445,13 +2634,15 @@ function calculateBrtaFees() {
 // JAPANESE AUCTION SHEET DECODER [NEW]
 // ==========================================
 function setAuctionLevel(level) {
-  currentAuctionLevel = level;
+  currentAuctionLevel = parseInt(level);
   
   // Toggle segmented buttons active styles
   for (let i = 1; i <= 4; i++) {
     const btn = document.getElementById(`btnLvl${i}`);
-    if (i === level) btn.classList.add("active");
-    else btn.classList.remove("active");
+    if (btn) {
+      if (i === currentAuctionLevel) btn.classList.add("active");
+      else btn.classList.remove("active");
+    }
   }
   decodeAuctionSheet();
 }
@@ -3065,11 +3256,11 @@ function setupDirectorySearch() {
   }
 }
 
-function filterDirectory(type) {
+function filterDirectory(type, element) {
   const badges = document.querySelectorAll(".dir-badge");
   badges.forEach(b => b.classList.remove("active"));
   
-  const targetElement = window.event ? window.event.target : null;
+  const targetElement = element || (window.event && window.event.target && window.event.target.classList.contains("dir-badge") ? window.event.target : null);
   if (targetElement) {
     targetElement.classList.add("active");
   } else {
@@ -3100,6 +3291,7 @@ let isHudRunning = false;
 let currentSpeed = 0;
 let targetSpeed = 0;
 let currentSoc = 100;
+let hudDecelInterval = null;
 
 function setHudPaint(color) {
   document.getElementById('hudCarBodyPath').style.fill = color;
@@ -3115,6 +3307,12 @@ function setHudPaint(color) {
 function toggleHudSimulation() {
   const btn = document.getElementById('btnStartHud');
   const radar = document.getElementById('hudRadarSweep');
+  
+  if (hudDecelInterval) {
+    clearInterval(hudDecelInterval);
+    hudDecelInterval = null;
+  }
+  
   if (!isHudRunning) {
     isHudRunning = true;
     btn.innerText = getTranslation("hud_stop_btn");
@@ -3132,9 +3330,13 @@ function toggleHudSimulation() {
     targetSpeed = 0;
     cancelAnimationFrame(hudAnimId);
     
-    let decelInterval = setInterval(() => {
+    hudDecelInterval = setInterval(() => {
       currentSpeed -= 5;
-      if (currentSpeed <= 0) { currentSpeed = 0; clearInterval(decelInterval); }
+      if (currentSpeed <= 0) { 
+        currentSpeed = 0; 
+        clearInterval(hudDecelInterval); 
+        hudDecelInterval = null;
+      }
       document.getElementById('hudSpeedVal').innerText = Math.round(currentSpeed);
     }, 50);
   }
@@ -3204,11 +3406,12 @@ function updateHwRainLabel(val) {
   if (typeof runHighwaySim === 'function') runHighwaySim();
 }
 
-function runHighwaySim() {
+let runHighwaySim = function() {
   const routeIdx = document.getElementById('highwayRouteSel').value;
   const route = HIGHWAY_ROUTES[routeIdx];
   const vehId = document.getElementById('highwayVehicleSel').value;
   const ev = SHOWROOM_VEHICLES.find(v => v.id === vehId);
+  if (!route || !ev) return;
   const temp = parseInt(document.getElementById('hwTempSlider').value);
   const traffic = parseInt(document.getElementById('hwTrafficSlider').value);
   const rain = parseInt(document.getElementById('hwRainSlider').value);
@@ -3519,7 +3722,7 @@ function handleDrop(slotLetter, ev) {
     sc.innerHTML = `
       <img src="${v.image}" alt="${v.name_en}">
       <h4>${currentLanguage === 'en' ? v.name_en : v.name_bn}</h4>
-      <p>৳ ${(v.baseCnfUsd * GLOBAL_MARKET_RATES.usdRate * 1.5).toLocaleString()}</p>
+      <p>৳ ${getLandedPriceValue(v.baseCnfUsd, v.type).toLocaleString()}</p>
     `;
   }
 
@@ -3561,8 +3764,8 @@ function renderComparison(idA, idB) {
   const resPanel = document.getElementById('compareResults');
   if(!resPanel) return;
   
-  const pA = vA.baseCnfUsd * GLOBAL_MARKET_RATES.usdRate * 1.5;
-  const pB = vB.baseCnfUsd * GLOBAL_MARKET_RATES.usdRate * 1.5;
+  const pA = getLandedPriceValue(vA.baseCnfUsd, vA.type);
+  const pB = getLandedPriceValue(vB.baseCnfUsd, vB.type);
   
   const bA = extractNumber(vA.specs.battery_en) || 0;
   const bB = extractNumber(vB.specs.battery_en) || 0;
@@ -3584,15 +3787,17 @@ function renderComparison(idA, idB) {
     let pctA = max > 0 ? (numA / max) * 100 : 50;
     let pctB = max > 0 ? (numB / max) * 100 : 50;
     
+    let winLabel = getTranslation('winner');
+    
     return `
       <div class="compare-row">
-        <div class="compare-val val-a">${valA} ${winA ? '<span class="winner-badge">WIN</span>' : ''}</div>
+        <div class="compare-val val-a">${valA} ${winA ? `<span class="winner-badge">${winLabel}</span>` : ''}</div>
         <div class="compare-bar-container">
           <div class="compare-bar-a" style="width:${pctA}%;"></div>
           <div class="compare-bar-b" style="width:${pctB}%;"></div>
         </div>
         <div class="compare-label" data-i18n="${labelKey}">${getTranslation(labelKey)}</div>
-        <div class="compare-val val-b">${winB ? '<span class="winner-badge">WIN</span>' : ''} ${valB}</div>
+        <div class="compare-val val-b">${winB ? `<span class="winner-badge">${winLabel}</span>` : ''} ${valB}</div>
       </div>
     `;
   };
@@ -3630,12 +3835,10 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   // Apply debounce to sliders
-  if (typeof runHighwaySim === 'function') {
-    window.runHighwaySim = debounce(runHighwaySim, 150);
-  }
-  if (typeof updateWidgetCost === 'function') {
-    window.updateWidgetCost = debounce(updateWidgetCost, 100);
-  }
+  runHighwaySim = debounce(runHighwaySim, 150);
+  window.runHighwaySim = runHighwaySim;
+  updateWidgetCost = debounce(updateWidgetCost, 100);
+  window.updateWidgetCost = updateWidgetCost;
 
   // Sticky Header, FAB Scroll Logic & Parallax Hero
   const header = document.querySelector('.app-header');
