@@ -2037,6 +2037,8 @@ function getLandedPriceValue(baseCnfUsd, type) {
   let dutyMultiplier = 0.20; // 20% flat EV duty average
   if (type === "Hybrid") {
     dutyMultiplier = 0.45; // 45% average 1500cc hybrid tax
+  } else if (type === "ICE") {
+    dutyMultiplier = 1.89; // 189% average ICE tax
   }
 
   const calculatedTax = rawBaseValueBdt * dutyMultiplier;
@@ -2112,13 +2114,14 @@ function animateValue(id, start, end, duration) {
 
 // Quick Savings calculation formula for widget (uses Global configs)
 let updateWidgetCost = function(distance) {
+  const validDistance = parseFloat(distance) || 1500;
   const octanePrice = GLOBAL_MARKET_RATES.octanePrice; // Dynamically reads global rates
   const petrolMileage = 9; // Average Dhaka efficiency km/L
   const electricTariff = GLOBAL_MARKET_RATES.dpdcRate; // Dynamically reads global rates
   const evEfficiency = 6.5; // km per kWh
 
-  const monthlyOctane = Math.round((distance / petrolMileage) * octanePrice);
-  const monthlyEV = Math.round((distance / evEfficiency) * electricTariff);
+  const monthlyOctane = Math.round((validDistance / petrolMileage) * octanePrice);
+  const monthlyEV = Math.round((validDistance / evEfficiency) * electricTariff);
   const netSavings = monthlyOctane - monthlyEV;
 
   const octEl = document.getElementById("widgetOctaneCost");
@@ -2283,6 +2286,20 @@ function toggleWishlist(carId) {
   }
 }
 
+let activeModalCount = 0;
+
+function openModalLock() {
+  activeModalCount++;
+  document.body.style.overflow = "hidden";
+}
+
+function closeModalUnlock() {
+  activeModalCount = Math.max(0, activeModalCount - 1);
+  if (activeModalCount === 0) {
+    document.body.style.overflow = "";
+  }
+}
+
 function openCarModal(carId) {
   const car = SHOWROOM_VEHICLES.find(c => c.id === carId);
   if (!car) return;
@@ -2350,20 +2367,21 @@ function openCarModal(carId) {
   `;
 
   modal.classList.add("active-modal");
-  document.body.style.overflow = "hidden"; // Disable background scrolling
+  openModalLock();
 }
 
 function closeModal() {
   const modal = document.getElementById("carModal");
   modal.classList.remove("active-modal");
-  document.body.style.overflow = ""; // Enable scrolling
+  closeModalUnlock();
 }
 
 // ==========================================
 // DETAILED ENERGY SAVINGS CALCULATOR
 // ==========================================
 function calculateRunningSavings() {
-  const distance = parseFloat(document.getElementById("calcDistance").value);
+  const distEl = document.getElementById("calcDistance");
+  const distance = parseFloat(distEl ? distEl.value : 1500) || 1500;
   const fuelPrice = parseFloat(document.getElementById("fuelPrice").value) || GLOBAL_MARKET_RATES.octanePrice;
   const iceMileage = parseFloat(document.getElementById("iceMileage").value) || 9;
   const electricityTariff = parseFloat(document.getElementById("electricityTariff").value) || GLOBAL_MARKET_RATES.dpdcRate;
@@ -2431,14 +2449,16 @@ function calculateImportTax() {
   let dutyRate = 0.20; 
   
   if (currentTaxType === "EV") {
-    const kw = parseFloat(document.getElementById("carKw").value);
+    const kwInput = document.getElementById("carKw");
+    const kw = parseFloat(kwInput ? kwInput.value : 150) || 150;
     if (kw <= 100) dutyRate = 0.20; 
     else if (kw <= 200) dutyRate = 0.37; 
     else if (kw <= 300) dutyRate = 0.58; 
     else dutyRate = 0.89; 
   } 
   else if (currentTaxType === "Hybrid") {
-    const cc = parseFloat(document.getElementById("carCC").value);
+    const ccInput = document.getElementById("carCC");
+    const cc = parseFloat(ccInput ? ccInput.value : 1500) || 1500;
     if (cc <= 1000) dutyRate = 0.31;
     else if (cc <= 1500) dutyRate = 0.45;
     else if (cc <= 2000) dutyRate = 0.89;
@@ -2447,7 +2467,8 @@ function calculateImportTax() {
     else dutyRate = 3.50;
   } 
   else { 
-    const cc = parseFloat(document.getElementById("carCC").value);
+    const ccInput = document.getElementById("carCC");
+    const cc = parseFloat(ccInput ? ccInput.value : 1500) || 1500;
     if (cc <= 1000) dutyRate = 0.45;
     else if (cc <= 1500) dutyRate = 1.27; 
     else if (cc <= 2000) dutyRate = 2.50; 
@@ -2463,7 +2484,8 @@ function calculateImportTax() {
   if (currentTaxType === "EV") {
     brtaCost = 80000; 
   } else {
-    const ccVal = parseFloat(document.getElementById("carCC").value);
+    const ccInput = document.getElementById("carCC");
+    const ccVal = parseFloat(ccInput ? ccInput.value : 1500) || 1500;
     if (ccVal > 2000) brtaCost = 220000; 
   }
 
@@ -2552,7 +2574,8 @@ function calculateBrtaFees() {
 
   if (currentBrtaType === "EV") {
     // Electric cars enjoy massive road-tax rebates
-    const kwVal = parseFloat(document.getElementById("brtaCarKw").value);
+    const kwInput = document.getElementById("brtaCarKw");
+    const kwVal = parseFloat(kwInput ? kwInput.value : 150) || 150;
     if (kwVal <= 100) {
       regBase = 22000;
       aitYearly = 15000;
@@ -2568,7 +2591,8 @@ function calculateBrtaFees() {
     }
   } else {
     // Engine CC based calculations (Typical heavier BD tax codes)
-    const ccVal = parseFloat(document.getElementById("brtaCarCc").value);
+    const ccInput = document.getElementById("brtaCarCc");
+    const ccVal = parseFloat(ccInput ? ccInput.value : 1500) || 1500;
     if (ccVal <= 1500) {
       regBase = 38000;
       aitYearly = 25000;
@@ -2608,21 +2632,21 @@ function calculateBrtaFees() {
   const projContainer = document.getElementById("brtaProjectionBars");
   if (projContainer) {
     let projHtml = '';
-    let currentCost = firstYearTotal;
+    let firstYearCost = firstYearTotal;
+    let subsequentYearCost = aitYearly + 5000;
     let maxCost = firstYearTotal; 
     for (let i = 1; i <= 5; i++) {
+      let currentCost = i === 1 ? firstYearCost : subsequentYearCost;
       let widthPct = (currentCost / maxCost) * 100;
       projHtml += `
         <div class="brta-projection-row">
-          <span class="brta-proj-year">Year ${i}</span>
+          <span class="brta-proj-year">${currentLanguage === 'en' ? 'Year ' + i : 'বছর ' + i}</span>
           <div class="brta-proj-bar-container">
             <div class="brta-proj-bar" style="width: ${widthPct}%"></div>
           </div>
           <span class="brta-proj-val">৳ ${currentCost.toLocaleString()}</span>
         </div>
       `;
-      // Next year cost is only AIT + fitness (approx 5000)
-      currentCost = aitYearly + 5000;
     }
     projContainer.innerHTML = projHtml;
   }
@@ -2686,6 +2710,29 @@ function decodeAuctionSheet() {
         : `${symName} - লেভেল ${currentAuctionLevel}: ${levelDesc}`;
     }
   }
+}
+
+function clearComparison() {
+  draggedCarId = null;
+  const slots = ['A', 'B'];
+  slots.forEach(l => {
+    const slot = document.getElementById(`compareSlot${l}`);
+    if(!slot) return;
+    slot.classList.remove('filled');
+    slot.removeAttribute('data-car-id');
+    const ph = slot.querySelector('.slot-placeholder');
+    const sc = slot.querySelector('.slot-content');
+    if(ph) ph.style.display = 'block';
+    if(sc) sc.style.display = 'none';
+  });
+  const resPanel = document.getElementById('compareResults');
+  if(resPanel) resPanel.style.display = 'none';
+}
+
+function extractNumber(str) {
+  if(!str) return 0;
+  const match = str.match(/(\d+(?:\.\d+)?)/);
+  return match ? parseFloat(match[1]) : 0;
 }
 
 // ==========================================
@@ -3022,7 +3069,11 @@ function renderCommunityFeed() {
 
   // Sort posts
   if (currentFeedSort === "latest") {
-    posts.sort((a, b) => b.id.localeCompare(a.id));
+    posts.sort((a, b) => {
+      const idA = parseInt(a.id.replace('post-', '')) || 0;
+      const idB = parseInt(b.id.replace('post-', '')) || 0;
+      return idB - idA;
+    });
   } else if (currentFeedSort === "likes") {
     posts.sort((a, b) => b.likes - a.likes);
   }
@@ -3315,6 +3366,7 @@ function toggleHudSimulation() {
   
   if (!isHudRunning) {
     isHudRunning = true;
+    cancelAnimationFrame(hudAnimId);
     btn.innerText = getTranslation("hud_stop_btn");
     btn.classList.add('btn-secondary');
     btn.classList.remove('btn-primary');
@@ -3416,7 +3468,8 @@ let runHighwaySim = function() {
   const traffic = parseInt(document.getElementById('hwTrafficSlider').value);
   const rain = parseInt(document.getElementById('hwRainSlider').value);
 
-  document.getElementById('mapDestLabel').innerText = currentLanguage === 'en' ? route.name_en.split('→')[1].trim() : route.name_bn.split('→')[1].trim();
+  const routeName = currentLanguage === 'en' ? route.name_en : route.name_bn;
+  document.getElementById('mapDestLabel').innerText = routeName.includes('→') ? routeName.split('→')[1].trim() : routeName;
 
   let baseRange = parseInt(ev.specs.range_en.split(' ')[0]);
   
@@ -3433,7 +3486,7 @@ let runHighwaySim = function() {
   if (elevationEl && elevationEl.value === 'steep') elevationPenalty = 0.30;
 
   let totalPenalty = tempPenalty + trafficPenalty + rainPenalty + elevationPenalty;
-  let actualRange = Math.round(baseRange * (1 - totalPenalty));
+  let actualRange = Math.max(10, Math.round(baseRange * (1 - totalPenalty)));
 
   document.getElementById('hwResRange').innerText = actualRange;
 
@@ -3507,6 +3560,10 @@ function startEngineSound() {
     engineRestartTimeout = null;
   }
   initAudio();
+  if (engineOsc1) { try { engineOsc1.stop(); engineOsc1.disconnect(); } catch(e){} }
+  if (engineOsc2) { try { engineOsc2.stop(); engineOsc2.disconnect(); } catch(e){} }
+  if (engineLfo) { try { engineLfo.stop(); engineLfo.disconnect(); } catch(e){} }
+
   isEngineRunning = true;
   engineGain = audioCtx.createGain();
   engineGain.connect(audioCtx.destination);
@@ -3569,14 +3626,21 @@ function stopEngineSound() {
     clearTimeout(engineRestartTimeout);
     engineRestartTimeout = null;
   }
-  if (!isEngineRunning) return;
+  if (!isEngineRunning) {
+    if (engineOsc1) { try { engineOsc1.stop(); engineOsc1.disconnect(); } catch(e){} engineOsc1 = null; }
+    if (engineOsc2) { try { engineOsc2.stop(); engineOsc2.disconnect(); } catch(e){} engineOsc2 = null; }
+    if (engineLfo) { try { engineLfo.stop(); engineLfo.disconnect(); } catch(e){} engineLfo = null; }
+    return;
+  }
   isEngineRunning = false;
   
-  engineGain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.5);
+  if (engineGain && audioCtx) {
+    engineGain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.5);
+  }
   setTimeout(() => {
-    if (engineOsc1) engineOsc1.stop();
-    if (engineOsc2) engineOsc2.stop();
-    if (engineLfo) engineLfo.stop();
+    if (engineOsc1) { try { engineOsc1.stop(); engineOsc1.disconnect(); } catch(e){} engineOsc1 = null; }
+    if (engineOsc2) { try { engineOsc2.stop(); engineOsc2.disconnect(); } catch(e){} engineOsc2 = null; }
+    if (engineLfo) { try { engineLfo.stop(); engineLfo.disconnect(); } catch(e){} engineLfo = null; }
   }, 500);
 
   document.getElementById('startEngineBtn').classList.remove('active');

@@ -53,7 +53,7 @@
   <a href="#mainContent" class="skip-to-content">Skip to content</a>
   <script>
     // Immediate theme restoration to prevent flash of dark theme on light-mode users
-    if (localStorage.getItem("theme") === "light") {
+    if (localStorage.getItem("themeMode") === "light") {
       document.body.classList.add("light-theme");
     }
   </script>
@@ -82,7 +82,7 @@
 
         <!-- Theme Toggle Switch -->
         <button class="utility-btn" id="themeToggle" data-action="toggleTheme" data-trigger="click"  aria-label="Toggle Theme">
-          <svg id="themeIcon" class="icon utility-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="icons.svg#icon-theme"></use></svg>
+          <svg id="themeIcon" class="icon utility-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="icons.svg#icon-theme"></use></svg>
         </button>
 
         <!-- Market Rates Settings Toggle -->
