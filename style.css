@@ -22,7 +22,7 @@
   
   --text-primary: #ffffff;
   --text-secondary: #9aa8bc;
-  --text-muted: #64748b;
+  --text-muted: #94a3b8;
   
   --success: #10b981;
   --success-glow: rgba(16, 185, 129, 0.25);
@@ -46,18 +46,18 @@ body.light-theme {
   --bg-surface: rgba(255, 255, 255, 0.6);
   --bg-surface-hover: rgba(255, 255, 255, 0.85);
   
-  --primary: #0284c7; /* Deeper Cyan for high contrast */
-  --primary-glow: rgba(2, 132, 199, 0.2);
+  --primary: #0369a1; /* Deeper high-contrast Sky Blue for WCAG AA */
+  --primary-glow: rgba(3, 105, 161, 0.2);
   --secondary: #0f766e; /* Rich Teal */
-  --accent: #d97706; /* Warm Amber */
-  --accent-glow: rgba(217, 119, 6, 0.15);
+  --accent: #b45309; /* Deep Amber for WCAG AA */
+  --accent-glow: rgba(180, 83, 9, 0.15);
   
   --text-primary: #0f172a; /* Dark Slate */
-  --text-secondary: #475569;
-  --text-muted: #64748b;
+  --text-secondary: #334155;
+  --text-muted: #475569;
   
   --border-glass: rgba(15, 23, 42, 0.08);
-  --border-glass-active: rgba(2, 132, 199, 0.3);
+  --border-glass-active: rgba(3, 105, 161, 0.3);
   --shadow-main: 0 10px 30px rgba(15, 23, 42, 0.06);
 }
 
@@ -470,6 +470,7 @@ body.light-theme .btn-primary {
   color: var(--text-primary);
   border: 1px solid var(--border-glass);
   backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 body.light-theme .btn-secondary {
   background: rgba(15, 23, 42, 0.04);
@@ -1994,13 +1995,19 @@ body.light-theme .modal-spec-item {
 }
 
 /* ==========================================
-   DESKTOP RESPONSIVE OPTIMIZATIONS
+   DESKTOP & TABLET RESPONSIVE OPTIMIZATIONS
    ========================================== */
+@media screen and (min-width: 768px) and (max-width: 1023px) {
+  .app-content {
+    max-width: 900px;
+    padding-top: 96px;
+    padding-bottom: calc(var(--nav-height) + var(--safe-area-bottom) + 30px);
+  }
+}
 @media screen and (min-width: 768px) {
   .app-content {
     max-width: 900px;
     padding-top: 96px;
-    padding-bottom: 40px;
   }
 
 
@@ -2242,8 +2249,8 @@ body.light-theme .blog-footer-row {
 /* Scroll-to-top FAB */
 .fab-scroll-top {
   position: fixed;
-  bottom: 80px;
-  right: 80px;
+  bottom: 144px;
+  right: 20px;
   width: 48px;
   height: 48px;
   border-radius: 50%;
@@ -2297,10 +2304,13 @@ body.light-theme .fab-scroll-top {
   }
 
   .app-content {
-    max-width: 1400px;
+    max-width: 1200px;
+    margin-left: 240px;
+    margin-right: auto;
     padding-top: 100px;
     padding-bottom: 40px;
-    padding-left: 260px; /* Space for the 240px sidebar + 20px gap */
+    padding-left: 30px;
+    padding-right: 30px;
   }
 
   /* Transform Bottom Nav into a Sleek Desktop Sidebar Rail */
@@ -2410,7 +2420,7 @@ body.light-theme .fab-scroll-top {
 .hud-metric-label { font-size: 0.6rem; color: var(--primary); letter-spacing: 2px; }
 .hud-radar { position: absolute; bottom: 10%; right: 10%; width: 60px; height: 60px; }
 @keyframes radarSweep { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-.radar-animating { transform-origin: 50% 50%; animation: radarSweep 2s linear infinite; }
+.radar-animating { transform-box: fill-box; transform-origin: 50% 50%; animation: radarSweep 2s linear infinite; }
 
 /* 2. Highway Range Predictor */
 .highway-map-visual { margin: 20px 0; padding: 20px; background: rgba(0,0,0,0.2); border-radius: 12px; display: flex; align-items: center; justify-content: space-between; position: relative; }
@@ -2422,7 +2432,10 @@ body.light-theme .fab-scroll-top {
 @keyframes pulseMarker { from { transform: translateX(-50%) scale(1); } to { transform: translateX(-50%) scale(1.2); } }
 
 /* 3. Engine Soundscape */
-.soundscape-fab { position: fixed; bottom: 100px; right: 20px; width: 56px; height: 56px; border-radius: 50%; font-size: 1.5rem; display: flex; align-items: center; justify-content: center; z-index: 95; cursor: pointer; border: 1px solid var(--border-glass-active); box-shadow: 0 0 15px var(--primary-glow); animation: fabPulse 2s infinite alternate; background: rgba(10,12,16,0.9); }
+.soundscape-fab { position: fixed; bottom: 88px; right: 20px; width: 48px; height: 48px; border-radius: 50%; font-size: 1.3rem; display: flex; align-items: center; justify-content: center; z-index: 95; cursor: pointer; border: 1px solid var(--border-glass-active); box-shadow: 0 0 15px var(--primary-glow); animation: fabPulse 2s infinite alternate; background: rgba(10,12,16,0.9); }
+@media screen and (min-width: 1024px) {
+  .soundscape-fab { bottom: 100px; right: 40px; width: 56px; height: 56px; font-size: 1.5rem; }
+}
 body.light-theme .soundscape-fab { background: rgba(255,255,255,0.9); }
 body.light-theme .image-tag { color: #000000; font-weight: 600; }
 body.light-theme .compare-slot { border: 2px dashed rgba(15,23,42,0.25); }
@@ -2441,6 +2454,7 @@ body.light-theme .compare-slot { border: 2px dashed rgba(15,23,42,0.25); }
 .accelerator-container { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .accelerator-slider { width: 80%; background: linear-gradient(to right, var(--success), var(--accent), var(--danger)); height: 8px; border-radius: 4px; }
 .accelerator-slider::-webkit-slider-thumb { background: #fff; border: 2px solid var(--danger); }
+.accelerator-slider::-moz-range-thumb { background: #fff; border: 2px solid var(--danger); width: 20px; height: 20px; border-radius: 50%; cursor: pointer; }
 
 /* 4. Solar Canopy Tracker */
 .solar-widget { border-left: 3px solid var(--accent); margin-bottom: 24px; overflow: hidden; }
@@ -2605,6 +2619,7 @@ body.light-theme .car-quick-specs {
   left: 10px;
   background: rgba(0,0,0,0.5);
   backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
   border: none;
   border-radius: 50%;
   width: 32px;

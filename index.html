@@ -53,9 +53,11 @@
   <a href="#mainContent" class="skip-to-content">Skip to content</a>
   <script>
     // Immediate theme restoration to prevent flash of dark theme on light-mode users
-    if (localStorage.getItem("themeMode") === "light") {
-      document.body.classList.add("light-theme");
-    }
+    try {
+      if (localStorage.getItem("themeMode") === "light") {
+        document.body.classList.add("light-theme");
+      }
+    } catch(e) {}
   </script>
 
   <!-- Background Glowing Elements -->
@@ -66,9 +68,9 @@
   <!-- Mobile & Desktop Glassmorphic Header -->
   <header class="app-header">
     <div class="header-container">
-      <div class="logo-area" data-action="switchTabHome" data-trigger="click" style="cursor: pointer;" title="Back to Home">
+      <div class="logo-area" role="button" tabindex="0" data-action="switchTabHome" data-trigger="click" style="cursor: pointer;" title="Back to Home" aria-label="EVBUZ Home">
         <!-- Premium Vintage Roadster SVG Icon -->
-        <svg class="vintage-logo-icon" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="icons.svg#icon-logo"></use></svg>
+        <svg class="vintage-logo-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="icons.svg#icon-logo"></use></svg>
         <span class="logo-text">EV<span class="logo-accent">BUZ</span></span>
         <span class="country-badge">BD</span>
       </div>
@@ -76,33 +78,33 @@
       <!-- Utility Action Bar (Theme and Global Rates) -->
       <div class="header-utilities">
         <!-- Language Switcher Pill Button -->
-        <button class="utility-btn lang-btn" id="langToggle" data-action="toggleLanguage" data-trigger="click"  aria-label="Switch Language">
+        <button class="utility-btn lang-btn" id="langToggle" data-action="toggleLanguage" data-trigger="click" aria-label="Switch Language">
           বাং
         </button>
 
         <!-- Theme Toggle Switch -->
-        <button class="utility-btn" id="themeToggle" data-action="toggleTheme" data-trigger="click"  aria-label="Toggle Theme">
-          <svg id="themeIcon" class="icon utility-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="icons.svg#icon-theme"></use></svg>
+        <button class="utility-btn" id="themeToggle" data-action="toggleTheme" data-trigger="click" aria-label="Toggle Theme">
+          <svg id="themeIcon" class="icon utility-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="icons.svg#icon-theme"></use></svg>
         </button>
 
         <!-- Market Rates Settings Toggle -->
-        <button class="utility-btn" id="settingsToggle" data-action="toggleSettingsDrawer" data-trigger="click"  aria-label="Market Rates Settings">
-          <svg class="icon utility-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="icons.svg#icon-settings"></use></svg>
+        <button class="utility-btn" id="settingsToggle" data-action="toggleSettingsDrawer" data-trigger="click" aria-label="Market Rates Settings">
+          <svg class="icon utility-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="icons.svg#icon-settings"></use></svg>
         </button>
       </div>
     </div>
 
     <!-- Sliding Market Rates Config Drawer (Flexibility Center) -->
-    <div class="settings-drawer glass-panel" id="settingsDrawer">
+    <div class="settings-drawer glass-panel" id="settingsDrawer" role="region" aria-label="Global Settings Drawer">
       <div class="drawer-header">
-        <h4>⚙️ Global Settings</h4>
-        <button class="btn-close-sm" data-action="toggleSettingsDrawer" data-trigger="click" >×</button>
+        <h4 data-i18n="settings_title">⚙️ Global Settings</h4>
+        <button class="btn-close-sm" data-action="toggleSettingsDrawer" data-trigger="click" aria-label="Close settings drawer">×</button>
       </div>
-      <p class="drawer-desc">Adjust UI preferences and local market variables.</p>
+      <p class="drawer-desc" data-i18n="settings_desc">Adjust UI preferences and local market variables.</p>
       
       <div class="drawer-form">
         <div class="form-group">
-          <label>Theme Mode</label>
+          <label for="themeModeSel" data-i18n="settings_theme_mode">Theme Mode</label>
           <select id="themeModeSel" class="form-control form-control-sm" data-action="changeThemeMode" data-trigger="change">
             <option value="auto">Auto (System)</option>
             <option value="dark">Dark Mode</option>
@@ -110,30 +112,30 @@
           </select>
         </div>
         <div class="form-group">
-          <label>Accent Color</label>
-          <div class="accent-color-picker">
-            <button class="accent-swatch active" style="background:#00f2fe" data-action="setAccentColor" data-trigger="click" data-args="neon" title="Cyber Neon"></button>
-            <button class="accent-swatch" style="background:#f9d423" data-action="setAccentColor" data-trigger="click" data-args="sunset" title="Sunset Gold"></button>
-            <button class="accent-swatch" style="background:#10b981" data-action="setAccentColor" data-trigger="click" data-args="emerald" title="Forest Emerald"></button>
-            <button class="accent-swatch" style="background:#b026ff" data-action="setAccentColor" data-trigger="click" data-args="violet" title="Royal Violet"></button>
+          <label data-i18n="settings_accent_color">Accent Color</label>
+          <div class="accent-color-picker" role="group" aria-label="Accent Color Palette">
+            <button class="accent-swatch active" style="background:#00f2fe" data-action="setAccentColor" data-trigger="click" data-args="neon" title="Cyber Neon" aria-label="Cyber Neon Accent"></button>
+            <button class="accent-swatch" style="background:#f9d423" data-action="setAccentColor" data-trigger="click" data-args="sunset" title="Sunset Gold" aria-label="Sunset Gold Accent"></button>
+            <button class="accent-swatch" style="background:#10b981" data-action="setAccentColor" data-trigger="click" data-args="emerald" title="Forest Emerald" aria-label="Forest Emerald Accent"></button>
+            <button class="accent-swatch" style="background:#b026ff" data-action="setAccentColor" data-trigger="click" data-args="violet" title="Royal Violet" aria-label="Royal Violet Accent"></button>
           </div>
         </div>
         
         <hr style="border-color: var(--border-glass); margin: 5px 0;">
         
         <div class="form-group">
-          <label for="marketUsdRate">Bank Exchange Rate (BDT/USD)</label>
+          <label for="marketUsdRate" data-i18n="settings_usd_rate">Bank Exchange Rate (BDT/USD)</label>
           <input type="number" id="marketUsdRate" value="117" class="form-control form-control-sm">
         </div>
         <div class="form-group">
-          <label for="marketOctaneRate">Octane Price (BDT/L)</label>
+          <label for="marketOctaneRate" data-i18n="settings_octane_rate">Octane Price (BDT/L)</label>
           <input type="number" id="marketOctaneRate" value="125" class="form-control form-control-sm">
         </div>
         <div class="form-group">
-          <label for="marketDpdcRate">DPDC Electric Rate (BDT/kWh)</label>
+          <label for="marketDpdcRate" data-i18n="settings_dpdc_rate">DPDC Electric Rate (BDT/kWh)</label>
           <input type="number" id="marketDpdcRate" value="8.50" step="0.1" class="form-control form-control-sm">
         </div>
-        <button class="btn btn-primary btn-sm btn-block" data-action="applyMarketRates" data-trigger="click" >Apply Changes</button>
+        <button class="btn btn-primary btn-sm btn-block" data-action="applyMarketRates" data-trigger="click" data-i18n="settings_apply_btn">Apply Changes</button>
       </div>
     </div>
   </header>
@@ -161,31 +163,31 @@
       </div>
 
       <!-- Feature 3: Synthetic Sci-Fi Engine Soundscape FAB & Widget -->
-      <button class="soundscape-fab glass-panel" data-action="toggleSoundscapePanel" data-trigger="click"  aria-label="Engine Sound">
+      <button class="soundscape-fab glass-panel" data-action="toggleSoundscapePanel" data-trigger="click" aria-label="Toggle Engine Soundscape">
         🔊
       </button>
 
-      <div id="soundscapePanel" class="soundscape-widget glass-panel" style="display: none;">
+      <div id="soundscapePanel" class="soundscape-widget glass-panel" style="display: none;" role="region" aria-label="Engine Soundscape Panel">
         <div class="widget-header">
           <h3 data-i18n="sound_title">🔊 Engine Soundscape</h3>
-          <button class="btn-close-sm" data-action="toggleSoundscapePanel" data-trigger="click" >×</button>
+          <button class="btn-close-sm" data-action="toggleSoundscapePanel" data-trigger="click" aria-label="Close soundscape widget">×</button>
         </div>
         <div class="soundscape-body">
           <div class="engine-status" id="engineStatus" data-i18n="sound_status_off">SYSTEM OFF</div>
           
-          <button class="engine-start-btn" id="startEngineBtn" data-action="toggleEngineSound" data-trigger="click" >
-            <svg class="power-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="icons.svg#icon-power"></use></svg>
+          <button class="engine-start-btn" id="startEngineBtn" data-action="toggleEngineSound" data-trigger="click" aria-label="Toggle engine sound simulation">
+            <svg class="power-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="icons.svg#icon-power"></use></svg>
           </button>
 
-          <div class="tone-preset-chips">
+          <div class="tone-preset-chips" role="group" aria-label="Engine Tone Presets">
             <button class="filter-chip active" id="tonePresetHypercar" data-action="setEngineTone" data-trigger="click" data-args="hypercar" data-i18n="sound_tone_hypercar">Hypercar</button>
             <button class="filter-chip" id="tonePresetDeep" data-action="setEngineTone" data-trigger="click" data-args="deep" data-i18n="sound_tone_deep">Deep EV Hum</button>
             <button class="filter-chip" id="tonePresetCyber" data-action="setEngineTone" data-trigger="click" data-args="cyber" data-i18n="sound_tone_cyber">Cyber Rumble</button>
           </div>
 
           <div class="accelerator-container">
-            <label data-i18n="sound_pedal">Accelerator Pedal</label>
-            <input type="range" id="acceleratorPedal" min="0" max="100" value="0" class="custom-slider accelerator-slider" data-action="updateThrottle" data-trigger="input" disabled>
+            <label for="acceleratorPedal" data-i18n="sound_pedal">Accelerator Pedal</label>
+            <input type="range" id="acceleratorPedal" min="0" max="100" value="0" class="custom-slider accelerator-slider" data-action="updateThrottle" data-trigger="input" aria-label="Engine Accelerator Pedal" disabled>
           </div>
         </div>
       </div>
@@ -218,7 +220,7 @@
             <span data-i18n="monthly_dist">Monthly Distance</span>
             <span class="value-highlight"><span id="widgetDistanceVal">1,500</span> km</span>
           </div>
-          <input type="range" id="widgetDistance" min="500" max="5000" step="100" value="1500" class="custom-slider">
+          <input type="range" id="widgetDistance" min="500" max="5000" step="100" value="1500" class="custom-slider" aria-label="Monthly driving distance">
         </div>
         <div class="quick-results">
           <div class="result-item">
@@ -325,7 +327,7 @@
       <div class="compare-deck-area fade-up-element">
         <div class="section-header">
           <h2 data-i18n="compare_title">⚖️ Compare Vehicles</h2>
-          <button class="btn-close-sm" data-action="clearComparison" data-trigger="click"  title="Clear">↺</button>
+          <button class="btn-close-sm" data-action="clearComparison" data-trigger="click" title="Clear" aria-label="Clear vehicle comparison">↺</button>
         </div>
         
         <div class="compare-deck" id="compareDeck">
@@ -457,7 +459,7 @@
           </div>
 
           <div class="preset-chips" style="margin-bottom: 20px;">
-            <span style="font-size: 0.85rem; margin-right: 10px; color: var(--text-secondary);">Popular Presets:</span>
+            <span style="font-size: 0.85rem; margin-right: 10px; color: var(--text-secondary);" data-i18n="tax_popular_presets">Popular Presets:</span>
             <button class="filter-chip" data-action="setTaxPreset" data-trigger="click" data-args="aqua">Toyota Aqua</button>
             <button class="filter-chip" data-action="setTaxPreset" data-trigger="click" data-args="vezel">Honda Vezel</button>
             <button class="filter-chip" data-action="setTaxPreset" data-trigger="click" data-args="atto3">BYD Atto 3</button>
@@ -465,8 +467,8 @@
 
           <div class="input-form">
             <div class="form-group">
-              <label data-i18n="lbl_vehicle_source">Vehicle Power Source</label>
-              <div class="segmented-control">
+              <label id="lblVehicleSource" data-i18n="lbl_vehicle_source">Vehicle Power Source</label>
+              <div class="segmented-control" role="group" aria-labelledby="lblVehicleSource">
                 <button class="segment-btn active" data-type="EV" data-action="setTaxVehicleType" data-trigger="click" data-args="EV" data-i18n="btn_tax_ev">Electric (EV)</button>
                 <button class="segment-btn" data-type="Hybrid" data-action="setTaxVehicleType" data-trigger="click" data-args="Hybrid" data-i18n="btn_tax_hybrid">Hybrid</button>
                 <button class="segment-btn" data-type="ICE" data-action="setTaxVehicleType" data-trigger="click" data-args="ICE" data-i18n="btn_tax_ice">Fossil Fuel (ICE)</button>
@@ -559,8 +561,8 @@
 
           <div class="input-form">
             <div class="form-group">
-              <label data-i18n="lbl_brta_fuel_type">Vehicle Fuel Type</label>
-              <div class="segmented-control">
+              <label id="lblBrtaFuelType" data-i18n="lbl_brta_fuel_type">Vehicle Fuel Type</label>
+              <div class="segmented-control" role="group" aria-labelledby="lblBrtaFuelType">
                 <button class="segment-btn active" id="brtaTypeEV" data-action="setBrtaVehicleType" data-trigger="click" data-args="EV" data-i18n="btn_brta_ev">EV (Electric)</button>
                 <button class="segment-btn" id="brtaTypeICE" data-action="setBrtaVehicleType" data-trigger="click" data-args="ICE" data-i18n="btn_brta_ice">ICE / Hybrid</button>
               </div>
@@ -621,7 +623,7 @@
 
             <!-- 5-Year Projection Chart -->
             <div class="brta-projection" style="margin-top: 20px; padding-top: 15px; border-top: 1px solid rgba(255,255,255,0.1);">
-              <h5 style="margin-bottom: 10px; color: var(--text-secondary);">5-Year Projection (Including Annual AIT & Fitness)</h5>
+              <h5 style="margin-bottom: 10px; color: var(--text-secondary);" data-i18n="brta_projection_title">5-Year Projection (Including Annual AIT & Fitness)</h5>
               <div class="projection-bars" id="brtaProjectionBars">
                 <!-- Dynamically populated in app.js -->
               </div>
@@ -673,8 +675,8 @@
             </div>
 
             <div class="form-group" id="symbolLevelSection">
-              <label for="auctionLevel" data-i18n="lbl_severity_level">Symbol Severity Level</label>
-              <div class="segmented-control">
+              <label id="auctionLevelLabel" data-i18n="lbl_severity_level">Symbol Severity Level</label>
+              <div class="segmented-control" role="group" aria-labelledby="auctionLevelLabel">
                 <button class="segment-btn active" id="btnLvl1" data-action="setAuctionLevel" data-trigger="click" data-args="1" data-i18n="btn_auc_lvl_1">1 (Minor)</button>
                 <button class="segment-btn" id="btnLvl2" data-action="setAuctionLevel" data-trigger="click" data-args="2" data-i18n="btn_auc_lvl_2">2 (Medium)</button>
                 <button class="segment-btn" id="btnLvl3" data-action="setAuctionLevel" data-trigger="click" data-args="3" data-i18n="btn_auc_lvl_3">3 (Large)</button>
@@ -725,8 +727,8 @@
             </div>
 
             <div class="form-group">
-              <label data-i18n="lbl_traffic_level">Dhaka Traffic Level</label>
-              <div class="segmented-control">
+              <label id="lblTrafficLevel" data-i18n="lbl_traffic_level">Dhaka Traffic Level</label>
+              <div class="segmented-control" role="group" aria-labelledby="lblTrafficLevel">
                 <button class="segment-btn active" id="btnTrafficExpress" data-action="setSimTraffic" data-trigger="click" data-args="express" data-i18n="btn_sim_traffic_express">Expressway</button>
                 <button class="segment-btn" id="btnTrafficNormal" data-action="setSimTraffic" data-trigger="click" data-args="normal" data-i18n="btn_sim_traffic_normal">Typical Dhaka</button>
                 <button class="segment-btn" id="btnTrafficGridlock" data-action="setSimTraffic" data-trigger="click" data-args="gridlock" data-i18n="btn_sim_traffic_gridlock">Extreme Gridlock</button>
@@ -734,9 +736,9 @@
             </div>
 
             <div class="form-group">
-              <label data-i18n="lbl_ac_intensity">Air Conditioning Intensity</label>
-              <div class="segmented-control">
-                <button class="segment-btn" id="btnAcOff" data-action="setSimAc" data-trigger="click" data-args="off" data-i18n="btn_sim_ac_off">AC Off</button>
+              <label id="lblAcIntensity" data-i18n="lbl_ac_intensity">Air Conditioning Intensity</label>
+              <div class="segmented-control" role="group" aria-labelledby="lblAcIntensity">
+                <button class="segment-btn id="btnAcOff" data-action="setSimAc" data-trigger="click" data-args="off" data-i18n="btn_sim_ac_off">AC Off</button>
                 <button class="segment-btn active" id="btnAcEco" data-action="setSimAc" data-trigger="click" data-args="eco" data-i18n="btn_sim_ac_eco">Eco AC</button>
                 <button class="segment-btn" id="btnAcSummer" data-action="setSimAc" data-trigger="click" data-args="summer" data-i18n="btn_sim_ac_summer">40°C Heat</button>
               </div>
@@ -860,7 +862,7 @@
                 <span data-i18n="highway_temp">Outside Temp</span>
                 <span class="value-highlight"><span id="hwTempVal">30</span>°C</span>
               </div>
-              <input type="range" id="hwTempSlider" min="20" max="45" value="30" class="custom-slider hw-temp-slider" data-action="hwTempUpdate" data-trigger="input">
+              <input type="range" id="hwTempSlider" min="20" max="45" value="30" class="custom-slider hw-temp-slider" data-action="hwTempUpdate" data-trigger="input" aria-label="Outside Temperature">
             </div>
 
             <div class="slider-group">
@@ -868,7 +870,7 @@
                 <span data-i18n="highway_traffic">Traffic Density</span>
                 <span class="value-highlight" id="hwTrafficVal" data-i18n="highway_traffic_med">Medium</span>
               </div>
-              <input type="range" id="hwTrafficSlider" min="0" max="2" value="1" class="custom-slider hw-traffic-slider" data-action="updateHwTrafficLabel" data-trigger="input">
+              <input type="range" id="hwTrafficSlider" min="0" max="2" value="1" class="custom-slider hw-traffic-slider" data-action="updateHwTrafficLabel" data-trigger="input" aria-label="Traffic Density">
             </div>
 
             <div class="slider-group">
@@ -876,11 +878,11 @@
                 <span data-i18n="highway_rain">Rain Intensity</span>
                 <span class="value-highlight" id="hwRainVal" data-i18n="highway_rain_none">None</span>
               </div>
-              <input type="range" id="hwRainSlider" min="0" max="2" value="0" class="custom-slider hw-rain-slider" data-action="updateHwRainLabel" data-trigger="input">
+              <input type="range" id="hwRainSlider" min="0" max="2" value="0" class="custom-slider hw-rain-slider" data-action="updateHwRainLabel" data-trigger="input" aria-label="Rain Intensity">
             </div>
 
             <div class="form-group" style="margin-top: 15px;">
-              <label data-i18n="lbl_brta_displacement">Elevation Profile</label>
+              <label for="hwElevationSel" data-i18n="highway_elevation">Elevation Profile</label>
               <select id="hwElevationSel" class="form-control" data-action="runHighwaySim" data-trigger="change">
                 <option value="flat" selected data-i18n="opt_elev_flat">Flat (Delta Plains)</option>
                 <option value="hilly" data-i18n="opt_elev_hilly">Hilly (Chattogram Hill Tracts)</option>
@@ -927,21 +929,21 @@
         <div class="post-box-header" style="flex-wrap: wrap; gap: 10px;">
           <div style="display: flex; align-items: center; width: 100%; gap: 10px;">
             <img loading="lazy" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=100" class="post-avatar" alt="Avatar">
-            <input type="text" id="postInputText" placeholder="What's your latest build or question, Dhaka?" class="post-input" data-i18n="feed_post_placeholder" style="flex: 1;">
+            <input type="text" id="postInputText" placeholder="What's your latest build or question, Dhaka?" class="post-input" data-i18n="feed_post_placeholder" style="flex: 1;" aria-label="Post text">
           </div>
-          <input type="text" id="postInputImage" placeholder="Image URL (optional, e.g. https://...)" class="form-control form-control-sm" style="margin-left: 54px; width: calc(100% - 54px); display: none; background: rgba(255,255,255,0.05); border-color: var(--border-glass); font-size: 0.8rem; height: 32px; padding: 4px 10px;">
+          <input type="text" id="postInputImage" placeholder="Image URL (optional, e.g. https://...)" class="form-control form-control-sm" style="margin-left: 54px; width: calc(100% - 54px); display: none; background: rgba(255,255,255,0.05); border-color: var(--border-glass); font-size: 0.8rem; height: 32px; padding: 4px 10px;" aria-label="Post image URL">
         </div>
         <div class="post-box-footer" id="postExpandedOptions">
           <div class="category-select-wrapper" style="display: flex; gap: 8px; align-items: center;">
-            <select id="postCategory" class="post-select">
+            <select id="postCategory" class="post-select" aria-label="Select post category">
               <option value="General" data-i18n="feed_cat_general">General</option>
               <option value="Builds" data-i18n="feed_cat_builds">My Build</option>
               <option value="EV-Tech" data-i18n="feed_cat_evtech">EV Tech</option>
               <option value="Auction-Sheet" data-i18n="feed_cat_auction">Auction Sheet Help</option>
             </select>
-            <button class="btn btn-secondary btn-sm" id="btnTogglePostImage" data-action="togglePostImageField" data-trigger="click" title="Add Image URL" style="padding: 4px 8px; background: rgba(255,255,255,0.05); border-color: var(--border-glass); height: 34px;">🖼️</button>
+            <button class="btn btn-secondary btn-sm" id="btnTogglePostImage" data-action="togglePostImageField" data-trigger="click" title="Add Image URL" aria-label="Toggle image URL input" style="padding: 4px 8px; background: rgba(255,255,255,0.05); border-color: var(--border-glass); height: 34px;">🖼️</button>
           </div>
-          <button class="btn btn-primary btn-sm" data-action="createNewPost" data-trigger="click"  data-i18n="feed_btn_post">Post Buzz</button>
+          <button class="btn btn-primary btn-sm" data-action="createNewPost" data-trigger="click" data-i18n="feed_btn_post">Post Buzz</button>
         </div>
       </div>
 
@@ -955,7 +957,7 @@
         </div>
         <div style="display:flex; align-items:center; gap:8px;">
           <span style="font-size:0.8rem; color:var(--text-secondary);" data-i18n="feed_sort_label">Sort by:</span>
-          <select id="feedSortSelect" class="post-select" style="margin:0; padding:6px 12px; font-size:0.85rem;" data-action="sortFeed" data-trigger="change">
+          <select id="feedSortSelect" class="post-select" style="margin:0; padding:6px 12px; font-size:0.85rem;" data-action="sortFeed" data-trigger="change" aria-label="Sort feed">
             <option value="latest" data-i18n="feed_sort_latest">Latest</option>
             <option value="likes" data-i18n="feed_sort_likes">Most Liked</option>
           </select>
@@ -977,7 +979,7 @@
 
       <!-- Blog Search -->
       <div class="search-directory-panel glass-panel">
-        <input type="text" id="blogSearchInput" class="form-control" placeholder="Search articles..." data-i18n="blog_search_placeholder">
+        <input type="text" id="blogSearchInput" class="form-control" placeholder="Search articles..." data-i18n="blog_search_placeholder" aria-label="Search blog articles">
       </div>
 
       <!-- Blog Category Filters -->
@@ -1005,7 +1007,7 @@
 
       <!-- Search & Toggle Area -->
       <div class="search-directory-panel glass-panel">
-        <input type="text" id="directorySearchInput" class="form-control" placeholder="Search by area (e.g. Gulshan, Uttara, Purbachal)..." data-i18n="dir_search_placeholder">
+        <input type="text" id="directorySearchInput" class="form-control" placeholder="Search by area (e.g. Gulshan, Uttara, Purbachal)..." data-i18n="dir_search_placeholder" aria-label="Search directory by area">
         
         <div class="directory-filter-badges">
           <button class="dir-badge active" data-type="all" data-action="filterDirectory" data-trigger="click" data-args="all" data-i18n="dir_all">All Places</button>
@@ -1024,39 +1026,39 @@
   </main>
 
   <!-- Premium Bottom Navigation Bar (Mobile Native Feel) -->
-  <nav class="bottom-nav glass-panel">
+  <nav class="bottom-nav glass-panel" aria-label="Main Navigation">
     <button class="nav-item active-nav" data-tab="home" data-action="switchTab" data-trigger="click" data-args="home">
-      <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="icons.svg#icon-home"></use></svg>
+      <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="icons.svg#icon-home"></use></svg>
       <span class="nav-label" data-i18n="nav_home">Home</span>
     </button>
     <button class="nav-item" data-tab="showroom" data-action="switchTab" data-trigger="click" data-args="showroom">
-      <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="icons.svg#icon-showroom"></use></svg>
+      <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="icons.svg#icon-showroom"></use></svg>
       <span class="nav-label" data-i18n="nav_showroom">Showroom</span>
     </button>
     <button class="nav-item" data-tab="calculators" data-action="switchTab" data-trigger="click" data-args="calculators">
-      <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="icons.svg#icon-tools"></use></svg>
+      <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="icons.svg#icon-tools"></use></svg>
       <span class="nav-label" data-i18n="nav_tools">Tools</span>
     </button>
     <button class="nav-item" data-tab="blog" data-action="switchTab" data-trigger="click" data-args="blog">
-      <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="icons.svg#icon-blog"></use></svg>
+      <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="icons.svg#icon-blog"></use></svg>
       <span class="nav-label" data-i18n="nav_blog">Blog</span>
     </button>
     <button class="nav-item" data-tab="community" data-action="switchTab" data-trigger="click" data-args="community">
-      <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="icons.svg#icon-community"></use></svg>
+      <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="icons.svg#icon-community"></use></svg>
       <span class="nav-label" data-i18n="nav_feed">Feed</span>
     </button>
     <button class="nav-item" data-tab="directory" data-action="switchTab" data-trigger="click" data-args="directory">
-      <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="icons.svg#icon-directory"></use></svg>
+      <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="icons.svg#icon-directory"></use></svg>
       <span class="nav-label" data-i18n="nav_directory">Directory</span>
     </button>
   </nav>
 
   <!-- Dynamic Modal for Car Details -->
-  <div class="modal-backdrop" id="carModal">
+  <div class="modal-backdrop" id="carModal" role="dialog" aria-modal="true" aria-labelledby="modalCarName">
     <div class="modal-card glass-panel">
       <div class="modal-header">
         <h2 id="modalCarName">BYD Seal</h2>
-        <button class="btn-close" data-action="closeModal" data-trigger="click" >×</button>
+        <button class="btn-close" data-action="closeModal" data-trigger="click" aria-label="Close vehicle details modal">×</button>
       </div>
       <div class="modal-body" id="modalCarDetails">
         <!-- Content will be dynamically inserted -->
@@ -1065,7 +1067,7 @@
   </div>
 
   <!-- Dynamic Modal for Blog Reading -->
-  <div class="modal-backdrop" id="blogModal">
+  <div class="modal-backdrop" id="blogModal" role="dialog" aria-modal="true" aria-labelledby="modalBlogTitle">
     <div class="modal-card glass-panel" style="max-width: 800px; padding: 0;">
       <div class="reading-progress-container" style="position: sticky; top: 0; left: 0; width: 100%; z-index: 110; background: var(--bg-card); border-top-left-radius: 16px; border-top-right-radius: 16px; overflow: hidden;">
         <div class="reading-progress-bar" id="blogReadingProgress" style="width: 0%; height: 6px; background: var(--primary);"></div>
@@ -1073,7 +1075,7 @@
       <div style="padding: 24px;">
         <div class="modal-header">
           <h2 id="modalBlogTitle">Blog Title</h2>
-          <button class="btn-close" data-action="closeBlogModal" data-trigger="click" >×</button>
+          <button class="btn-close" data-action="closeBlogModal" data-trigger="click" aria-label="Close blog reading modal">×</button>
         </div>
         <div class="modal-body" id="modalBlogContent" style="max-height: 70vh; overflow-y: auto; padding-right: 8px;">
           <!-- Content will be dynamically inserted -->
@@ -1083,7 +1085,7 @@
   </div>
 
   <!-- Privacy / Cookie Consent Banner -->
-  <div class="cookie-banner glass-panel" id="privacyBanner" style="display: none; position: fixed; bottom: 85px; left: 5%; right: 5%; width: 90%; max-width: 600px; margin: 0 auto; z-index: 999; padding: 16px; border-radius: 12px; border: 1px solid var(--border-glass-active); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <div class="cookie-banner glass-panel" id="privacyBanner" style="display: none;" role="region" aria-label="Privacy and Cookie Consent">
     <div style="display: flex; flex-direction: column; gap: 12px;">
       <h4 style="margin: 0; color: var(--primary);" data-i18n="privacy_title">🛡️ Privacy & Cookies</h4>
       <p style="margin: 0; font-size: 0.85rem; line-height: 1.4; color: var(--text-secondary);" data-i18n="privacy_desc">We use local storage cookies to remember your vehicle wishlist, calculator settings, and language preferences. No tracking data leaves your device.</p>
@@ -1095,21 +1097,21 @@
   </div>
 
   <!-- Changelog Version Modal -->
-  <div class="modal-backdrop" id="changelogModal">
+  <div class="modal-backdrop" id="changelogModal" role="dialog" aria-modal="true" aria-labelledby="modalChangelogTitle">
     <div class="modal-card glass-panel" style="max-width: 500px;">
       <div class="modal-header">
-        <h2 data-i18n="changelog_title">🚀 What's New in v2.0</h2>
-        <button class="btn-close" data-action="closeChangelogModal" data-trigger="click">×</button>
+        <h2 id="modalChangelogTitle" data-i18n="changelog_title">🚀 What's New in v2.0</h2>
+        <button class="btn-close" data-action="closeChangelogModal" data-trigger="click" aria-label="Close changelog modal">×</button>
       </div>
       <div class="modal-body" style="font-size: 0.85rem; line-height: 1.5; color: var(--text-primary);">
-        <h4 style="color: var(--accent); margin-bottom: 4px;">Premium Hub Enhancements</h4>
+        <h4 style="color: var(--accent); margin-bottom: 4px;" data-i18n="changelog_subtitle">Premium Hub Enhancements</h4>
         <ul style="margin-left: 16px; margin-bottom: 12px; list-style-type: disc;">
-          <li><strong>✨ Detailing & Wraps Directory</strong>: Find paint protection and wrap shops in Dhaka.</li>
-          <li><strong>💬 Threaded Comments & Likes</strong>: Share and comment in the active forum.</li>
-          <li><strong>📚 EV Car Blog</strong>: 4 new detailed articles with reading progress bars.</li>
-          <li><strong>⚖️ Presets & Decoders</strong>: Japanese auction sheet symbols translated instantly.</li>
+          <li data-i18n="changelog_item_1"><strong>✨ Detailing & Wraps Directory</strong>: Find paint protection and wrap shops in Dhaka.</li>
+          <li data-i18n="changelog_item_2"><strong>💬 Threaded Comments & Likes</strong>: Share and comment in the active forum.</li>
+          <li data-i18n="changelog_item_3"><strong>📚 EV Car Blog</strong>: 4 new detailed articles with reading progress bars.</li>
+          <li data-i18n="changelog_item_4"><strong>⚖️ Presets & Decoders</strong>: Japanese auction sheet symbols translated instantly.</li>
         </ul>
-        <p style="margin-top: 15px; text-align: center; color: var(--text-secondary);">Thank you for being part of Dhaka's EV revolution!</p>
+        <p style="margin-top: 15px; text-align: center; color: var(--text-secondary);" data-i18n="changelog_footer">Thank you for being part of Dhaka's EV revolution!</p>
         <button class="btn btn-primary btn-block btn-sm" data-action="closeChangelogModal" data-trigger="click" style="margin-top: 15px;" data-i18n="changelog_close">Awesome</button>
       </div>
     </div>

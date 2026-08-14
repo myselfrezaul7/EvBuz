@@ -7,15 +7,97 @@ window.EVBUZ = window.EVBUZ || {};
 // Global Error Boundary
 window.onerror = function(msg, url, line, col, error) {
   console.error("Global Error Boundary Caught:", msg, "at line", line);
-  // We can add a toast notification here later
-  return false; // let default handler run too
+  return false;
 };
 window.onunhandledrejection = function(event) {
   console.error("Unhandled Promise Rejection:", event.reason);
 };
 
+// Central Safe Storage Utility (Protects Safari Private Mode and Corrupted JSON)
+const SafeStorage = {
+  get(key, defaultVal = null) {
+    try {
+      const val = localStorage.getItem(key);
+      return val !== null ? val : defaultVal;
+    } catch (e) {
+      return defaultVal;
+    }
+  },
+  getJSON(key, defaultVal = null) {
+    try {
+      const val = localStorage.getItem(key);
+      if (!val) return defaultVal;
+      return JSON.parse(val);
+    } catch (e) {
+      return defaultVal;
+    }
+  },
+  set(key, val) {
+    try {
+      localStorage.setItem(key, String(val));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  },
+  setJSON(key, val) {
+    try {
+      localStorage.setItem(key, JSON.stringify(val));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+};
+window.SafeStorage = SafeStorage;
+
 // Event Delegator
 document.addEventListener('DOMContentLoaded', () => {
+  // Global Escape key dismissals
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      if (document.getElementById('blogModal')?.classList.contains('active-modal')) {
+        closeBlogModal();
+      } else if (document.getElementById('carModal')?.classList.contains('active-modal')) {
+        closeModal();
+      } else if (document.getElementById('changelogModal')?.classList.contains('active-modal')) {
+        closeChangelogModal();
+      } else if (document.getElementById('settingsDrawer')?.classList.contains('active-drawer')) {
+        toggleSettingsDrawer();
+      } else if (document.getElementById('soundscapePanel')?.style.display === 'block') {
+        toggleSoundscapePanel();
+      }
+    }
+  });
+
+  // Modal Backdrop click dismissals
+  document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+    backdrop.addEventListener('click', (e) => {
+      if (e.target === backdrop) {
+        if (backdrop.id === 'carModal') closeModal();
+        if (backdrop.id === 'blogModal') closeBlogModal();
+        if (backdrop.id === 'changelogModal') closeChangelogModal();
+      }
+    });
+  });
+
+  // Keyboard accessibility delegation for Enter / Space on interactive nodes
+  document.body.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      let target = e.target;
+      while (target && target !== document.body) {
+        if (target.hasAttribute('data-action') && target.getAttribute('data-trigger') === 'click') {
+          if (target.tagName !== 'INPUT' && target.tagName !== 'TEXTAREA') {
+            e.preventDefault();
+            target.click();
+            break;
+          }
+        }
+        target = target.parentElement;
+      }
+    }
+  });
+
   ['click', 'input', 'change', 'dragover', 'drop', 'dragenter', 'dragleave'].forEach(eventType => {
     document.body.addEventListener(eventType, (e) => {
       if (eventType === 'dragover' || eventType === 'dragenter') {
@@ -67,6 +149,10 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
           }
 
+          if (target.tagName === 'A' && target.getAttribute('href') === '#') {
+            e.preventDefault();
+          }
+
           // Call global function
           if (typeof window[action] === 'function') {
             if (eventType === 'dragover') e.preventDefault(); // necessary for drag/drop
@@ -95,10 +181,11 @@ function debounce(func, wait) {
 
 // Localized Integer Parser to prevent NaN issues in Bangla
 function parseLocalizedInt(str) {
-  if (!str) return 0;
+  if (str === null || str === undefined) return 0;
+  const s = String(str);
   const banglaDigits = {'০':'0','১':'1','২':'2','৩':'3','৪':'4','৫':'5','৬':'6','৭':'7','৮':'8','৯':'9'};
-  let cleanStr = str.replace(/,/g, '').replace(/[০-৯]/g, d => banglaDigits[d]);
-  return parseInt(cleanStr.replace(/[^0-9-]/g, '')) || 0;
+  const cleanStr = s.replace(/,/g, '').replace(/[০-৯]/g, d => banglaDigits[d]);
+  return parseInt(cleanStr.replace(/[^0-9-]/g, ''), 10) || 0;
 }
 
 /* ==========================================
@@ -114,16 +201,13 @@ let GLOBAL_MARKET_RATES = {
 };
 
 // Load saved market rates if available
-if ((function(k){try{return localStorage.getItem(k);}catch(e){return null;}})("GLOBAL_MARKET_RATES")) {
-  try {
-    GLOBAL_MARKET_RATES = JSON.parse((function(k){try{return localStorage.getItem(k);}catch(e){return null;}})("GLOBAL_MARKET_RATES"));
-  } catch (e) {
-    console.error("Error parsing market rates", e);
-  }
+const savedRates = SafeStorage.getJSON("GLOBAL_MARKET_RATES");
+if (savedRates) {
+  GLOBAL_MARKET_RATES = savedRates;
 }
 
 // 1.5 GLOBAL BILINGUAL TRANSLATION SYSTEM
-let currentLanguage = (function(k){try{return localStorage.getItem(k);}catch(e){return null;}})("language") || "en";
+let currentLanguage = SafeStorage.get("language", "en");
 
 const TRANSLATIONS = {
   en: {
@@ -377,6 +461,23 @@ const TRANSLATIONS = {
     opt_brta_cc_1500: "Up to 1500 cc (Popular: Premiox/Grace/Aqua/Axio)",
     opt_brta_cc_2000: "1501 cc to 2000 cc (Popular: Harrier/Noah/Prado)",
     opt_brta_cc_2500: "2001 cc to 2500 cc",
+    highway_elevation: "Elevation Profile",
+    settings_title: "⚙️ Global Settings",
+    settings_desc: "Adjust UI preferences and local market variables.",
+    settings_theme_mode: "Theme Mode",
+    settings_accent_color: "Accent Color",
+    settings_usd_rate: "Bank Exchange Rate (BDT/USD)",
+    settings_octane_rate: "Octane Price (BDT/L)",
+    settings_dpdc_rate: "DPDC Electric Rate (BDT/kWh)",
+    settings_apply_btn: "Apply Changes",
+    tax_popular_presets: "Popular Presets:",
+    brta_projection_title: "5-Year Projection (Including Annual AIT & Fitness)",
+    changelog_subtitle: "Premium Hub Enhancements",
+    changelog_item_1: "✨ Detailing & Wraps Directory: Find paint protection and wrap shops in Dhaka.",
+    changelog_item_2: "💬 Threaded Comments & Likes: Share and comment in the active forum.",
+    changelog_item_3: "📚 EV Car Blog: 4 new detailed articles with reading progress bars.",
+    changelog_item_4: "⚖️ Presets & Decoders: Japanese auction sheet symbols translated instantly.",
+    changelog_footer: "Thank you for being part of Dhaka's EV revolution!",
     opt_brta_cc_3000: "2501 cc to 3000 cc",
     opt_brta_cc_4000: "Above 3000 cc",
     opt_brta_kw_80: "Up to 100 kW (Subsidized)",
@@ -708,6 +809,23 @@ const TRANSLATIONS = {
     btn_sim_traffic_gridlock: "তীব্র গ্রিডলক",
     btn_sim_ac_off: "এসি বন্ধ",
     btn_sim_ac_eco: "ইকো এসি",
+    highway_elevation: "উচ্চতার রূপরেখা",
+    settings_title: "⚙️ গ্লোবাল সেটিংস",
+    settings_desc: "ইউজার ইন্টারফেস ও লোকাল বাজার দর পরিবর্তন করুন।",
+    settings_theme_mode: "থিম মোড",
+    settings_accent_color: "অ্যাকসেন্ট কালার",
+    settings_usd_rate: "ব্যাংক ডলার রেট (টাকা/ডলার)",
+    settings_octane_rate: "অকটেন মূল্য (টাকা/লিটার)",
+    settings_dpdc_rate: "ডিপিডিসি বিদ্যুৎ রেট (টাকা/ইউনিট)",
+    settings_apply_btn: "পরিবর্তন সংরক্ষণ করুন",
+    tax_popular_presets: "জনপ্রিয় মডেল:",
+    brta_projection_title: "৫ বছরের আনুমানিক খরচ (বার্ষিক এআইটি ও ফিটনেস সহ)",
+    changelog_subtitle: "নতুন ও আধুনিক ফিচারসমূহ",
+    changelog_item_1: "✨ র‍্যাপ ও ডিটেইলিং ডিরেক্টরি: ঢাকার সেরা অটো ডিটেইলিং ও র‍্যাপ শপ।",
+    changelog_item_2: "💬 থ্রেডেড কমেন্টস ও লাইক: ফোরামে সরাসরি কমেন্ট ও আলোচনা করুন।",
+    changelog_item_3: "📚 ইভি কার ব্লগ: রিডিং প্রগ্রেস বার সহ ৪টি তথ্যবহুল আর্টিকেল।",
+    changelog_item_4: "⚖️ অকশন শিট ডিকোড: জাপানি অকশন শিটের সংকেত সরাসরি বাংলা ও ইংরেজিতে।",
+    changelog_footer: "ঢাকার ইলেকট্রিক গাড়ির বিপ্লবে সাথে থাকার জন্য ধন্যবাদ!",
     btn_sim_ac_summer: "৪০°সেঃ তীব্র গরম"
   }
 };
@@ -1154,7 +1272,7 @@ const SHOWROOM_VEHICLES = [
       charging_en: "18 mins (800V Ultra-fast)",
       charging_bn: "১৮ মিনিট (৮০০ ভোল্ট আল্ট্রা-ফাস্ট)",
       clearance_en: "160 mm",
-      clearance_bn: "১৬0 মিমি",
+      clearance_bn: "১৬০ মিমি",
       clearanceGrade: "moderate",
       clearanceGradeLabel_en: "Moderate (Standard crossover height)",
       clearanceGradeLabel_bn: "মাঝারি (স্ট্যান্ডার্ড ক্রসওভার উচ্চতা)"
@@ -1402,8 +1520,8 @@ const AUCTION_SHEET_GRADES = {
     desc_bn: "সাধারণ মানের নিচে। বডিতে দৃশ্যমান স্ক্র্যাচ এবং বড় ডেন্ট রয়েছে। সামান্য ডেন্ট-পেইন্ট এবং ভালো ডিটেইলিং-এর কাজ প্রয়োজন।"
   },
   "R": { 
-    title_en: "Grade R / A", 
-    title_bn: "গ্রেড R / A", 
+    title_en: "Grade R / RA", 
+    title_bn: "গ্রেড R / RA", 
     desc_en: "Repaired/Restored vehicle (Accident history). Car suffered collision damage in Japan but was fully repaired by manufacturer-certified standards. Look out for chassis frame markings!",
     desc_bn: "মেরামত করা গাড়ি (অ্যাক্সিডেন্ট হিস্ট্রি)। জাপানে ক্ষতিগ্রস্ত হওয়ার পর প্রস্তুতকারকের মানদণ্ডে সম্পূর্ণ মেরামত করা গাড়ি। চেসিস ফ্রেমের মার্কিংগুলো ভালোভাবে দেখে নিন!"
   },
@@ -1819,7 +1937,7 @@ function applyTranslations() {
         sc.innerHTML = `
           <img src="${v.image}" alt="${currentLanguage === 'en' ? v.name_en : v.name_bn}">
           <h4>${currentLanguage === 'en' ? v.name_en : v.name_bn}</h4>
-          <p>৳ ${(v.baseCnfUsd * GLOBAL_MARKET_RATES.usdRate * 1.5).toLocaleString()}</p>
+          <p>৳ ${getLandedPriceValue(v.baseCnfUsd, v.type).toLocaleString()}</p>
         `;
       }
     }
@@ -1997,7 +2115,7 @@ function applyMarketRates() {
   const octaneInput = parseFloat(document.getElementById("marketOctaneRate").value);
   const dpdcInput = parseFloat(document.getElementById("marketDpdcRate").value);
 
-  if (isNaN(usdRateInput) || isNaN(octaneInput) || isNaN(dpdcInput)) {
+  if (isNaN(usdRateInput) || isNaN(octaneInput) || isNaN(dpdcInput) || usdRateInput <= 0 || octaneInput <= 0 || dpdcInput <= 0) {
     alert("Please enter valid positive numbers for market rates!");
     return;
   }
@@ -2008,7 +2126,7 @@ function applyMarketRates() {
   GLOBAL_MARKET_RATES.dpdcRate = dpdcInput;
 
   // Save to localStorage for dynamic real-time persistence
-  (function(k,v){try{localStorage.setItem(k,v);}catch(e){}})("GLOBAL_MARKET_RATES", JSON.stringify(GLOBAL_MARKET_RATES));
+  SafeStorage.setJSON("GLOBAL_MARKET_RATES", GLOBAL_MARKET_RATES);
 
   // 1. Update Homepage widget labels
   document.getElementById("homeRateBadge").textContent = `Dhaka: ৳${octaneInput}/L`;
@@ -2154,9 +2272,16 @@ function setupShowroomFilters() {
   });
 }
 
+let showroomRenderTimeout = null;
+
 function renderShowroom(filter) {
   const showroomGrid = document.getElementById("showroomGrid");
   if (!showroomGrid) return;
+
+  if (showroomRenderTimeout) {
+    clearTimeout(showroomRenderTimeout);
+    showroomRenderTimeout = null;
+  }
 
   // 1. Render Skeletons
   showroomGrid.innerHTML = `
@@ -2175,9 +2300,17 @@ function renderShowroom(filter) {
     return false;
   });
 
-  // 2. Render Real Content after delay
-  setTimeout(() => {
+  showroomRenderTimeout = setTimeout(() => {
     showroomGrid.innerHTML = "";
+    if (filteredCars.length === 0) {
+      showroomGrid.innerHTML = `
+        <div class="glass-panel" style="text-align:center; padding:30px; grid-column:1 / -1;">
+          <p style="color:var(--text-secondary); margin:0;">${currentLanguage === 'en' ? 'No vehicles match this filter.' : 'এই ফিল্টারে কোনো গাড়ি পাওয়া যায়নি।'}</p>
+        </div>
+      `;
+      showroomRenderTimeout = null;
+      return;
+    }
     filteredCars.forEach(car => {
     // Dynamic price calculation connected to global exchange rates!
     const dynamicPrice = calculateDynamicLandedPrice(car.baseCnfUsd, car.type);
@@ -2204,8 +2337,7 @@ function renderShowroom(filter) {
     if (car.specs.clearanceGrade === "moderate") suitabilityLabelText = labelModerate;
     if (car.specs.clearanceGrade === "excellent") suitabilityLabelText = labelExcellent;
 
-    let wishlist = [];
-    try { wishlist = JSON.parse(localStorage.getItem('wishlist') || '[]'); } catch(e){}
+    let wishlist = SafeStorage.getJSON('wishlist', []);
     const inWishlist = wishlist.includes(car.id) ? 'active' : '';
 
     const card = document.createElement("div");
@@ -2219,7 +2351,7 @@ function renderShowroom(filter) {
           <p>${range} <span>${labelRange}</span></p>
           <p>${clearance} <span>${labelClearance}</span></p>
         </div>
-        <button class="btn-wishlist ${inWishlist}" data-action="toggleWishlist" data-trigger="click" data-args="${car.id}">❤️</button>
+        <button class="btn-wishlist ${inWishlist}" data-action="toggleWishlist" data-trigger="click" data-args="${car.id}" aria-label="Add ${name} to wishlist">❤️</button>
       </div>
       <div class="car-body">
         <div class="car-header">
@@ -2266,19 +2398,19 @@ function renderShowroom(filter) {
     if(window.EVBUZ && window.EVBUZ.observeFadeElements) {
       window.EVBUZ.observeFadeElements();
     }
+    showroomRenderTimeout = null;
   }, 400);
 }
 
 function toggleWishlist(carId) {
-  let wishlist = [];
-  try { wishlist = JSON.parse(localStorage.getItem('wishlist') || '[]'); } catch(e){}
+  let wishlist = SafeStorage.getJSON('wishlist', []);
   
   if (wishlist.includes(carId)) {
     wishlist = wishlist.filter(id => id !== carId);
   } else {
     wishlist.push(carId);
   }
-  localStorage.setItem('wishlist', JSON.stringify(wishlist));
+  SafeStorage.setJSON('wishlist', wishlist);
   
   const btn = document.querySelector(`.btn-wishlist[data-args="${carId}"]`);
   if (btn) {
@@ -2381,11 +2513,11 @@ function closeModal() {
 // ==========================================
 function calculateRunningSavings() {
   const distEl = document.getElementById("calcDistance");
-  const distance = parseFloat(distEl ? distEl.value : 1500) || 1500;
-  const fuelPrice = parseFloat(document.getElementById("fuelPrice").value) || GLOBAL_MARKET_RATES.octanePrice;
-  const iceMileage = parseFloat(document.getElementById("iceMileage").value) || 9;
-  const electricityTariff = parseFloat(document.getElementById("electricityTariff").value) || GLOBAL_MARKET_RATES.dpdcRate;
-  const evEfficiency = parseFloat(document.getElementById("evEfficiency").value) || 6.5;
+  const distance = Math.max(0, parseFloat(distEl ? distEl.value : 1500) || 1500);
+  const fuelPrice = Math.max(0, parseFloat(document.getElementById("fuelPrice").value) || GLOBAL_MARKET_RATES.octanePrice);
+  const iceMileage = Math.max(0.1, parseFloat(document.getElementById("iceMileage").value) || 9);
+  const electricityTariff = Math.max(0, parseFloat(document.getElementById("electricityTariff").value) || GLOBAL_MARKET_RATES.dpdcRate);
+  const evEfficiency = Math.max(0.1, parseFloat(document.getElementById("evEfficiency").value) || 6.5);
 
   const monthlyIceCost = Math.round((distance / iceMileage) * fuelPrice);
   const monthlyEvCost = Math.round((distance / evEfficiency) * electricityTariff);
@@ -2404,6 +2536,17 @@ function calculateRunningSavings() {
     animateValue("resIceCost", startIce, monthlyIceCost, 500);
     animateValue("resEvCost", startEv, monthlyEvCost, 500);
     animateValue("resAnnualSavings", startAnn, annualSavings, 500);
+  }
+
+  // Update dynamic comparison bar visual widths
+  const chartIce = document.getElementById("chartIceBar");
+  const chartEv = document.getElementById("chartEvBar");
+  if (chartIce && chartEv) {
+    const maxVal = Math.max(monthlyIceCost, monthlyEvCost, 1);
+    const icePct = Math.min(100, Math.max(5, (monthlyIceCost / maxVal) * 100));
+    const evPct = Math.min(100, Math.max(5, (monthlyEvCost / maxVal) * 100));
+    chartIce.style.width = `${icePct}%`;
+    chartEv.style.width = `${evPct}%`;
   }
 }
 
@@ -2712,29 +2855,6 @@ function decodeAuctionSheet() {
   }
 }
 
-function clearComparison() {
-  draggedCarId = null;
-  const slots = ['A', 'B'];
-  slots.forEach(l => {
-    const slot = document.getElementById(`compareSlot${l}`);
-    if(!slot) return;
-    slot.classList.remove('filled');
-    slot.removeAttribute('data-car-id');
-    const ph = slot.querySelector('.slot-placeholder');
-    const sc = slot.querySelector('.slot-content');
-    if(ph) ph.style.display = 'block';
-    if(sc) sc.style.display = 'none';
-  });
-  const resPanel = document.getElementById('compareResults');
-  if(resPanel) resPanel.style.display = 'none';
-}
-
-function extractNumber(str) {
-  if(!str) return 0;
-  const match = str.match(/(\d+(?:\.\d+)?)/);
-  return match ? parseFloat(match[1]) : 0;
-}
-
 // ==========================================
 // DHAKA TRAFFIC & AC RANGE SIMULATOR [NEW]
 // ==========================================
@@ -2898,7 +3018,7 @@ function renderBlog() {
         <p class="blog-summary-text">${summary}</p>
         <div class="blog-footer-row">
           <span class="blog-author">${currentLanguage === 'en' ? 'By ' : ''}${author}</span>
-          <button class="btn btn-secondary btn-sm" onclick="openBlogModal('${post.id}')">
+          <button class="btn btn-secondary btn-sm" data-action="openBlogModal" data-trigger="click" data-args="${post.id}">
             ${currentLanguage === 'en' ? 'Read More' : 'আরও পড়ুন'}
           </button>
         </div>
@@ -2947,7 +3067,7 @@ function openBlogModal(postId) {
 
   progressBar.style.width = "0%";
   modal.classList.add("active-modal");
-  document.body.style.overflow = "hidden";
+  openModalLock();
 
   modalContent.scrollTop = 0;
   modalContent.onscroll = () => {
@@ -2963,16 +3083,16 @@ function closeBlogModal() {
   const modal = document.getElementById("blogModal");
   if (modal) {
     modal.classList.remove("active-modal");
-    document.body.style.overflow = "";
+    closeModalUnlock();
   }
 }
 
 function setupBlogSearch() {
   const searchInput = document.getElementById("blogSearchInput");
   if (searchInput) {
-    searchInput.addEventListener("input", () => {
+    searchInput.addEventListener("input", debounce(() => {
       renderBlog();
-    });
+    }, 200));
   }
 
   // Blog Category Chips Filter Setup
@@ -3076,6 +3196,15 @@ function renderCommunityFeed() {
     });
   } else if (currentFeedSort === "likes") {
     posts.sort((a, b) => b.likes - a.likes);
+  }
+
+  if (posts.length === 0) {
+    feed.innerHTML = `
+      <div class="glass-panel" style="text-align:center; padding:30px; grid-column:span 2;">
+        <p style="color:var(--text-secondary); margin:0;">${currentLanguage === 'en' ? 'No posts in this category yet. Be the first to buzz!' : 'এই ক্যাটাগরিতে এখনো কোনো পোস্ট নেই। প্রথম পোস্টটি আপনিই করুন!'}</p>
+      </div>
+    `;
+    return;
   }
 
   posts.forEach(post => {
@@ -3289,7 +3418,7 @@ function renderDirectory(places) {
 function setupDirectorySearch() {
   const searchInput = document.getElementById("directorySearchInput");
   if (searchInput) {
-    searchInput.addEventListener("input", (e) => {
+    searchInput.addEventListener("input", debounce((e) => {
       const term = e.target.value.toLowerCase();
       // Filter based on active badge type
       const activeBadge = document.querySelector(".dir-badge.active");
@@ -3303,7 +3432,7 @@ function setupDirectorySearch() {
         return matchesSearch && matchesType;
       });
       renderDirectory(filtered);
-    });
+    }, 200));
   }
 }
 
@@ -3477,8 +3606,8 @@ let runHighwaySim = function() {
   if (temp > 30) tempPenalty = (temp - 30) * 0.008;
   else if (temp < 25) tempPenalty = (25 - temp) * 0.005;
   
-  const trafficPenalty = [0, 0.15, 0.28][traffic];
-  const rainPenalty = [0, 0.05, 0.12][rain];
+  const trafficPenalty = [0, 0.15, 0.28][traffic] ?? 0.15;
+  const rainPenalty = [0, 0.05, 0.12][rain] ?? 0;
 
   const elevationEl = document.getElementById('hwElevationSel');
   let elevationPenalty = 0;
@@ -3518,6 +3647,7 @@ let isEngineRunning = false;
 let currentTone = 'hypercar';
 let throttleVal = 0;
 let engineRestartTimeout = null;
+let engineStopTimeout = null;
 
 function toggleSoundscapePanel() {
   const panel = document.getElementById('soundscapePanel');
@@ -3558,6 +3688,10 @@ function startEngineSound() {
   if (engineRestartTimeout) {
     clearTimeout(engineRestartTimeout);
     engineRestartTimeout = null;
+  }
+  if (engineStopTimeout) {
+    clearTimeout(engineStopTimeout);
+    engineStopTimeout = null;
   }
   initAudio();
   if (engineOsc1) { try { engineOsc1.stop(); engineOsc1.disconnect(); } catch(e){} }
@@ -3626,6 +3760,10 @@ function stopEngineSound() {
     clearTimeout(engineRestartTimeout);
     engineRestartTimeout = null;
   }
+  if (engineStopTimeout) {
+    clearTimeout(engineStopTimeout);
+    engineStopTimeout = null;
+  }
   if (!isEngineRunning) {
     if (engineOsc1) { try { engineOsc1.stop(); engineOsc1.disconnect(); } catch(e){} engineOsc1 = null; }
     if (engineOsc2) { try { engineOsc2.stop(); engineOsc2.disconnect(); } catch(e){} engineOsc2 = null; }
@@ -3635,21 +3773,28 @@ function stopEngineSound() {
   isEngineRunning = false;
   
   if (engineGain && audioCtx) {
-    engineGain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.5);
+    try {
+      engineGain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.5);
+    } catch (e) {}
   }
-  setTimeout(() => {
+  engineStopTimeout = setTimeout(() => {
     if (engineOsc1) { try { engineOsc1.stop(); engineOsc1.disconnect(); } catch(e){} engineOsc1 = null; }
     if (engineOsc2) { try { engineOsc2.stop(); engineOsc2.disconnect(); } catch(e){} engineOsc2 = null; }
     if (engineLfo) { try { engineLfo.stop(); engineLfo.disconnect(); } catch(e){} engineLfo = null; }
+    engineStopTimeout = null;
   }, 500);
 
-  document.getElementById('startEngineBtn').classList.remove('active');
+  document.getElementById('startEngineBtn')?.classList.remove('active');
   const status = document.getElementById('engineStatus');
-  status.innerText = getTranslation("sound_status_off");
-  status.className = "engine-status";
+  if (status) {
+    status.innerText = getTranslation("sound_status_off");
+    status.className = "engine-status";
+  }
   const pedal = document.getElementById('acceleratorPedal');
-  pedal.value = 0;
-  pedal.disabled = true;
+  if (pedal) {
+    pedal.value = 0;
+    pedal.disabled = true;
+  }
   throttleVal = 0;
 }
 
@@ -3683,8 +3828,14 @@ function updateThrottle(val) {
 }
 
 // 4. Ambient Solar Canopy Tracker
+let solarTrackerInterval = null;
+
 function initSolarTracker() {
-  setInterval(updateSolarTracker, 1000);
+  if (solarTrackerInterval) {
+    clearInterval(solarTrackerInterval);
+    solarTrackerInterval = null;
+  }
+  solarTrackerInterval = setInterval(updateSolarTracker, 1000);
   updateSolarTracker();
 }
 
@@ -3748,7 +3899,7 @@ function initCompareDeck() {
   const deck = document.getElementById('compareDeck');
   if (!deck) return;
   deck.innerHTML = SHOWROOM_VEHICLES.map(v => `
-    <div class="compare-mini-card" draggable="true" ondragstart="drag(event, '${v.id}')">
+    <div class="compare-mini-card" role="button" tabindex="0" draggable="true" ondragstart="drag(event, '${v.id}')" data-action="selectCarForCompare" data-trigger="click" data-args="${v.id}" aria-label="Select ${currentLanguage === 'en' ? v.name_en : v.name_bn} for comparison">
       <img src="${v.image}" alt="${v.name_en}">
       <div class="compare-mini-name">${currentLanguage === 'en' ? v.name_en : v.name_bn}</div>
       <div class="compare-mini-spec">${v.type} - ${v.body}</div>
@@ -3756,9 +3907,49 @@ function initCompareDeck() {
   `).join('');
 }
 
+function selectCarForCompare(carId) {
+  const slotA = document.getElementById('compareSlotA');
+  const slotB = document.getElementById('compareSlotB');
+  if (!slotA || !slotB) return;
+  
+  if (!slotA.classList.contains('filled')) {
+    populateCompareSlot('A', carId);
+  } else if (!slotB.classList.contains('filled')) {
+    populateCompareSlot('B', carId);
+  } else {
+    populateCompareSlot('B', carId);
+  }
+}
+window.selectCarForCompare = selectCarForCompare;
+
+function populateCompareSlot(slotLetter, carId) {
+  const slot = document.getElementById(`compareSlot${slotLetter}`);
+  if (!slot) return;
+  const v = SHOWROOM_VEHICLES.find(x => x.id === carId);
+  if (!v) return;
+
+  slot.dataset.carId = carId;
+  slot.classList.add('filled');
+  
+  const ph = slot.querySelector('.slot-placeholder');
+  const sc = slot.querySelector('.slot-content');
+  if (ph) ph.style.display = 'none';
+  if (sc) {
+    sc.style.display = 'flex';
+    sc.innerHTML = `
+      <img src="${v.image}" alt="${v.name_en}">
+      <h4>${currentLanguage === 'en' ? v.name_en : v.name_bn}</h4>
+      <p>৳ ${getLandedPriceValue(v.baseCnfUsd, v.type).toLocaleString()}</p>
+    `;
+  }
+  checkComparison();
+}
+
 function drag(ev, carId) {
   draggedCarId = carId;
-  ev.dataTransfer.setData("text", carId);
+  if (ev.dataTransfer) {
+    ev.dataTransfer.setData("text", carId);
+  }
 }
 
 function allowDrop(ev) {
@@ -3771,29 +3962,15 @@ function handleDrop(slotLetter, ev) {
   const slot = document.getElementById(`compareSlot${slotLetter}`);
   if (!slot) return;
   slot.classList.remove('drag-over');
-  let carId = ev.dataTransfer.getData("text") || draggedCarId;
+  let carId = ev.dataTransfer ? ev.dataTransfer.getData("text") : null;
+  if (!carId) carId = draggedCarId;
   if (!carId) return;
 
-  const v = SHOWROOM_VEHICLES.find(x => x.id === carId);
-  slot.dataset.carId = carId;
-  slot.classList.add('filled');
-  
-  const ph = slot.querySelector('.slot-placeholder');
-  const sc = slot.querySelector('.slot-content');
-  if(ph) ph.style.display = 'none';
-  if(sc) {
-    sc.style.display = 'flex';
-    sc.innerHTML = `
-      <img src="${v.image}" alt="${v.name_en}">
-      <h4>${currentLanguage === 'en' ? v.name_en : v.name_bn}</h4>
-      <p>৳ ${getLandedPriceValue(v.baseCnfUsd, v.type).toLocaleString()}</p>
-    `;
-  }
-
-  checkComparison();
+  populateCompareSlot(slotLetter, carId);
 }
 
 function clearComparison() {
+  draggedCarId = null;
   const slots = ['A', 'B'];
   slots.forEach(l => {
     const slot = document.getElementById(`compareSlot${l}`);
@@ -3819,7 +3996,8 @@ function checkComparison() {
 
 function extractNumber(str) {
   if(!str) return 0;
-  return parseFloat(str.replace(/[^0-9.]/g, ''));
+  const match = String(str).match(/(\d+(?:\.\d+)?)/);
+  return match ? parseFloat(match[1]) : 0;
 }
 
 function renderComparison(idA, idB) {
@@ -3978,17 +4156,14 @@ window.dismissPrivacyBanner = function(choice) {
   }
 };
 
-// ==========================================
-// CHANGELOG MODAL LOGIC [NEW]
-// ==========================================
 window.initChangelogModal = function() {
   const modal = document.getElementById("changelogModal");
   if (!modal) return;
-  const shownVersion = localStorage.getItem("EVBUZ_SHOWN_VERSION");
+  const shownVersion = SafeStorage.get("EVBUZ_SHOWN_VERSION");
   if (shownVersion !== "2.0") {
     setTimeout(() => {
       modal.classList.add("active-modal");
-      document.body.style.overflow = "hidden";
+      openModalLock();
     }, 2000);
   }
 };
@@ -3997,8 +4172,8 @@ window.closeChangelogModal = function() {
   const modal = document.getElementById("changelogModal");
   if (modal) {
     modal.classList.remove("active-modal");
-    document.body.style.overflow = "";
-    localStorage.setItem("EVBUZ_SHOWN_VERSION", "2.0");
+    closeModalUnlock();
+    SafeStorage.set("EVBUZ_SHOWN_VERSION", "2.0");
   }
 };
 
