@@ -258,6 +258,7 @@ const TRANSLATIONS = {
     filter_hybrid: "Hybrid",
     filter_sedan: "Sedans",
     filter_suv: "SUVs",
+    filter_hatchback: "Hatchbacks",
 
     // Calculator tabs
     subtab_savings: "⚡ Fuel Savings",
@@ -567,6 +568,7 @@ const TRANSLATIONS = {
     filter_hybrid: "হাইব্রিড",
     filter_sedan: "সেডান",
     filter_suv: "এসইউভি",
+    filter_hatchback: "হ্যাচব্যাক",
 
     // Calculator tabs
     subtab_savings: "⚡ জ্বালানি সাশ্রয়",
@@ -1279,6 +1281,230 @@ const SHOWROOM_VEHICLES = [
     },
     details_en: "The award-winning Hyundai Ioniq 5 features pixel-inspired design and an ultra-fast 800V charging architecture. Its lounge-like interior and futuristic looks make it an absolute head-turner on Bangladeshi streets.",
     details_bn: "অ্যাওয়ার্ড বিজয়ী হুন্ডাই আইওনিক ৫-এ রয়েছে পিক্সেল-অনুপ্রাণিত ডিজাইন এবং আল্ট্রা-ফাস্ট ৮০০ভি চার্জিং আর্কিটেকচার। এর লাউঞ্জ-সদৃশ ইন্টেরিয়র এবং ফিউচারিস্টিক লুক একে বাংলাদেশি রাস্তায় সবার নজরে আনে।"
+  },
+  {
+    id: "byd-dolphin",
+    name_en: "BYD Dolphin (Standard Range)",
+    name_bn: "বিওয়াইডি ডলফিন (স্ট্যান্ডার্ড রেঞ্জ)",
+    type: "EV",
+    body: "Hatchback",
+    baseCnfUsd: 14000,
+    tagline_en: "The ocean-inspired compact electric hatchback ruling urban Dhaka",
+    tagline_bn: "ঢাকার নগরজীবনের জন্য উপযোগী সমুদ্র-অনুপ্রাণিত স্মার্ট ইলেকট্রিক হ্যাচব্যাক",
+    image: "https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&q=80&w=600",
+    specs: {
+      battery_en: "44.9 kWh LFP Blade",
+      battery_bn: "৪৪.৯ কিলোওয়াট-আওয়ার এলএফপি ব্লেড",
+      range_en: "405 km (NEDC)",
+      range_bn: "৪০৫ কিমি (NEDC)",
+      power_en: "94 HP / 70 kW",
+      power_bn: "৯৪ হর্সপাওয়ার / ৭০ কিলোওয়াট",
+      charging_en: "30 mins (60kW DC Fast)",
+      charging_bn: "৩০ মিনিট (৬০ কিলোওয়াট ডিসি ফাস্ট)",
+      clearance_en: "130 mm",
+      clearance_bn: "১৩০ মিমি",
+      clearanceGrade: "low",
+      clearanceGradeLabel_en: "Low (Requires caution over tall Dhaka speedbumps)",
+      clearanceGradeLabel_bn: "নিচু (ঢাকার উঁচু স্পিডবাম্পগুলোতে সতর্কতা প্রয়োজন)"
+    },
+    details_en: "The BYD Dolphin is a smash hit among young professionals and families in Dhaka. Packed with BYD's ultra-safe Blade Battery, rotating central infotainment touchscreen, and nimble turning radius that makes weaving through congested lanes effortless. An outstanding entry-level EV with premium ride refinement.",
+    details_bn: "বিওয়াইডি ডলফিন ঢাকার তরুণ পেশাজীবী ও পরিবারগুলোর কাছে অত্যন্ত জনপ্রিয়। এতে রয়েছে বিওয়াইডির অতি-সুরক্ষিত ব্লেড ব্যাটারি, রোটেটিং টাচস্ক্রিন ইনফোটেইনমেন্ট এবং চমৎকার টার্নিং রেডিয়াস যা যানজটপূর্ণ গলিতেও সহজে চালানো যায়। সাশ্রয়ী মূল্যে প্রিমিয়াম রাইডিং অনুভূতির এক অসাধারণ ইভি।"
+  },
+  {
+    id: "byd-sealion-6",
+    name_en: "BYD Sealion 6 (DM-i Super Hybrid)",
+    name_bn: "বিওয়াইডি সিলিয়ন ৬ (ডিএম-আই সুপার হাইব্রিড)",
+    type: "Hybrid",
+    body: "SUV",
+    baseCnfUsd: 23500,
+    tagline_en: "The ultra-long range plug-in hybrid SUV taking Dhaka by storm",
+    tagline_bn: "ঢাকা মাতানো আল্ট্রা-লং রেঞ্জ প্লাগ-ইন সুপার হাইব্রিড এসইউভি",
+    image: "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&q=80&w=600",
+    specs: {
+      battery_en: "18.3 kWh Blade PHEV",
+      battery_bn: "১৮.৩ কিলোওয়াট-আওয়ার ব্লেড পিএইচইভি",
+      range_en: "1100+ km (Combined Fuel)",
+      range_bn: "১১০০+ কিমি (হাইব্রিড ফুয়েল)",
+      power_en: "214 HP / Dual Motor",
+      power_bn: "২১৪ হর্সপাওয়ার / ডুয়াল মোটর",
+      charging_en: "35 mins (DC Fast Charge)",
+      charging_bn: "৩৫ মিনিট (ডিসি ফাস্ট চার্জ)",
+      clearance_en: "180 mm",
+      clearance_bn: "১৮০ মিমি",
+      clearanceGrade: "excellent",
+      clearanceGradeLabel_en: "Excellent (Clears major monsoon floods & uneven rural roads)",
+      clearanceGradeLabel_bn: "দারুণ (বর্ষার জলাবদ্ধতা এবং ভাঙাচোরা রাস্তা অনায়াসে পার হয়)"
+    },
+    details_en: "BYD's Sealion 6 with DM-i Super Hybrid tech is the dream vehicle for Bangladeshi drivers wanting long cross-country range without any charging anxiety. Running primarily on its electric motor for silent Dhaka commuting, its 1.5L Xiaoyun engine kicks in seamlessly for high-speed highway cruising across the country.",
+    details_bn: "বিওয়াইডি সিলিয়ন ৬ ডিএম-আই সুপার হাইব্রিড প্রযুক্তি চার্জিংয়ের ঝামেলা ছাড়াই দূরপাল্লার ভ্রমণের জন্য বাংলাদেশি চালকদের স্বপ্নের বাহন। ঢাকার ভেতরে শান্ত ও পরিবেশবান্ধব ইলেকট্রিক মোটরে চলে এবং হাইওয়েতে এর ১.৫ লিটার ইঞ্জিন যুক্ত হয়ে ১,১০০ কিলোমিটারের বেশি অবিচ্ছিন্ন রেঞ্জ দেয়।"
+  },
+  {
+    id: "toyota-prius-gen5",
+    name_en: "Toyota Prius (5th Gen Dynamic Force)",
+    name_bn: "টয়োটা প্রিয়াস (৫ম প্রজন্ম ডায়নামিক ফোর্স)",
+    type: "Hybrid",
+    body: "Sedan",
+    baseCnfUsd: 21000,
+    tagline_en: "The jaw-dropping fifth-generation hybrid icon with supercar styling",
+    tagline_bn: "সুপারকারের মতো আকর্ষণীয় ডিজাইনে ৫ম প্রজন্মের নতুন হাইব্রিড আইকন",
+    image: "https://images.unsplash.com/photo-1617788138017-80ad40651399?auto=format&fit=crop&q=80&w=600",
+    specs: {
+      battery_en: "0.9 kWh Hybrid Synergy",
+      battery_bn: "০.৯ কিলোওয়াট-আওয়ার হাইব্রিড সিনার্জি",
+      range_en: "1050+ km (Combined Fuel)",
+      range_bn: "১০৫০+ কিমি (হাইব্রিড ফুয়েল)",
+      power_en: "193 HP / 2.0L Engine",
+      power_bn: "১৯৩ হর্সপাওয়ার / ২.০ লিটার ইঞ্জিন",
+      charging_en: "Self-Charging Hybrid",
+      charging_bn: "সেলফ-চার্জিং হাইব্রিড",
+      clearance_en: "150 mm",
+      clearance_bn: "১৫০ মিমি",
+      clearanceGrade: "moderate",
+      clearanceGradeLabel_en: "Moderate (Sleek sports-coupe stance, drive carefully over ramps)",
+      clearanceGradeLabel_bn: "মাঝারি (স্পোর্টস কুপ ডিজাইন, র‍্যাম্প ও স্পিডবাম্পে সাবধানে চালাতে হবে)"
+    },
+    details_en: "The 5th Generation Toyota Prius underwent a breathtaking transformation into an aerodynamic sports coupe while retaining its crown as the fuel-efficiency champion. Delivering nearly 28 km/L combined mileage and an eager 193 HP powertrain, it offers showstopping presence and legendary Japanese engineering.",
+    details_bn: "টয়োটা প্রিয়াসের ৫ম প্রজন্ম এবার অবিশ্বাস্য রূপান্তরের মধ্য দিয়ে স্পোর্টস কুপ ডিজাইনে আবির্ভূত হয়েছে। লিটারে প্রায় ২৮ কিমি অভাবনীয় মাইলেজের পাশাপাশি ১৯৩ হর্সপাওয়ারের শক্তিশালী ইঞ্জিন গাড়িটিকে যেমন আকর্ষণীয় করেছে, তেমনি টয়োটার বিশ্বস্ত জাপানি নির্ভরযোগ্যতা বজায় রেখেছে।"
+  },
+  {
+    id: "mg-zs-ev",
+    name_en: "MG ZS EV (Exclusive)",
+    name_bn: "এমজি জেডএস ইভি (এক্সক্লুসিভ)",
+    type: "EV",
+    body: "SUV",
+    baseCnfUsd: 19500,
+    tagline_en: "Bangladesh's pioneering affordable electric compact SUV",
+    tagline_bn: "বাংলাদেশে সাশ্রয়ী ইলেকট্রিক এসইউভির অন্যতম নির্ভরযোগ্য পথিকৃৎ",
+    image: "https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&q=80&w=600",
+    specs: {
+      battery_en: "51.1 kWh LFP",
+      battery_bn: "৫১.১ কিলোওয়াট-আওয়ার এলএফপি",
+      range_en: "320 km (WLTP)",
+      range_bn: "৩২০ কিমি (WLTP)",
+      power_en: "174 HP / 130 kW",
+      power_bn: "১৭৪ হর্সপাওয়ার / ১৩০ কিলোওয়াট",
+      charging_en: "40 mins (50kW DC Fast)",
+      charging_bn: "৪০ মিনিট (৫০ কিলোওয়াট ডিসি ফাস্ট)",
+      clearance_en: "161 mm",
+      clearance_bn: "১৬১ মিমি",
+      clearanceGrade: "moderate",
+      clearanceGradeLabel_en: "Moderate (Great everyday ground clearance for city and highway)",
+      clearanceGradeLabel_bn: "মাঝারি (শহর ও হাইওয়ের প্রতিদিনের ব্যবহারের জন্য উপযুক্ত ক্লিয়ারেন্স)"
+    },
+    details_en: "The MG ZS EV paved the way for mass electric adoption in Bangladesh. With an established nationwide servicing footprint, spacious panoramic sunroof, and practical upright SUV stance, it provides carefree daily driving over potholes and expressway tollways alike.",
+    details_bn: "এমজি জেডএস ইভি বাংলাদেশে ইলেকট্রিক গাড়ির জনপ্রিয়তা বিস্তারে অগ্রণী ভূমিকা রেখেছে। সারা দেশে প্রতিষ্ঠিত সার্ভিস নেটওয়ার্ক, প্যানোরামিক সানরুফ এবং উঁচু এসইউভি বডির কারণে এটি ভাঙাচোরা রাস্তা ও হাইওয়েতে অত্যন্ত স্বাচ্ছন্দ্যময় ড্রাইভিং উপহার দেয়।"
+  },
+  {
+    id: "kia-ev6",
+    name_en: "Kia EV6 (GT-Line AWD)",
+    name_bn: "কিয়া ইভি৬ (জিটি-লাইন এডব্লিউডি)",
+    type: "EV",
+    body: "SUV",
+    baseCnfUsd: 36000,
+    tagline_en: "Futuristic spaceship styling with 800V hyper-charging architecture",
+    tagline_bn: "ফিউচারিস্টিক ডিজাইন এবং ৮০০ ভোল্ট হাইপার-চার্জিং আর্কিটেকচার",
+    image: "https://images.unsplash.com/photo-1560958089-b8a1929cea89?auto=format&fit=crop&q=80&w=600",
+    specs: {
+      battery_en: "77.4 kWh Ultra-Pack",
+      battery_bn: "৭৭.৪ কিলোওয়াট-আওয়ার আল্ট্রা-প্যাক",
+      range_en: "528 km (WLTP)",
+      range_bn: "৫২৮ কিমি (WLTP)",
+      power_en: "320 HP / Dual Motor AWD",
+      power_bn: "৩২০ হর্সপাওয়ার / ডুয়াল মোটর এডব্লিউডি",
+      charging_en: "18 mins (800V Ultra-fast)",
+      charging_bn: "১৮ মিনিট (৮০০ ভোল্ট আল্ট্রা-ফাস্ট)",
+      clearance_en: "160 mm",
+      clearance_bn: "১৬০ মিমি",
+      clearanceGrade: "moderate",
+      clearanceGradeLabel_en: "Moderate (Ideal crossover clearance for expressways & city)",
+      clearanceGradeLabel_bn: "মাঝারি (এক্সপ্রেসওয়ে এবং শহরের জন্য আদর্শ ক্রসওভার ক্লিয়ারেন্স)"
+    },
+    details_en: "The Kia EV6 GT-Line is a design revelation. Built on Hyundai-Kia's cutting-edge E-GMP platform, it can charge from 10% to 80% in just 18 minutes on compatible high-output DC chargers. Dual-motor all-wheel drive launches it from 0-100 km/h in 5.2 seconds, making it one of the fastest EVs on Dhaka roads.",
+    details_bn: "কিয়া ইভি৬ জিটি-লাইন ডিজাইনের এক অনন্য বিস্ময়। অত্যাধুনিক ই-জিএমপি প্ল্যাটফর্মে নির্মিত এই গাড়িটি মাত্র ১৮ মিনিটে ১০% থেকে ৮০% পর্যন্ত চার্জ হতে সক্ষম। ডুয়াল মোটর অল-হুইল ড্রাইভের কারণে এটি মাত্র ৫.২ সেকেন্ডে ০-১০০ কিমি গতি তুলতে পারে, যা ঢাকার রাস্তায় অন্যতম দ্রুততম ইভি।"
+  },
+  {
+    id: "bmw-i4",
+    name_en: "BMW i4 eDrive40 (M Sport)",
+    name_bn: "বিএমডাব্লিউ আই৪ ইড্রাইভ৪০ (এম স্পোর্ট)",
+    type: "EV",
+    body: "Sedan",
+    baseCnfUsd: 48000,
+    tagline_en: "The ultimate German electric driving machine in Gulshan & Banani",
+    tagline_bn: "গুলশান ও বনানীর রাস্তায় জার্মান লাক্সারি ইলেকট্রিক ড্রাইভিং মেশিন",
+    image: "https://images.unsplash.com/photo-1617788138017-80ad40651399?auto=format&fit=crop&q=80&w=600",
+    specs: {
+      battery_en: "83.9 kWh Slim Pack",
+      battery_bn: "৮৩.৯ কিলোওয়াট-আওয়ার স্লিম প্যাক",
+      range_en: "590 km (WLTP)",
+      range_bn: "৫৯০ কিমি (WLTP)",
+      power_en: "335 HP / Rear-Wheel Drive",
+      power_bn: "৩৩৫ হর্সপাওয়ার / রিয়ার-হুইল ড্রাইভ",
+      charging_en: "31 mins (200kW DC Fast)",
+      charging_bn: "৩১ মিনিট (২০০ কিলোওয়াট ডিসি ফাস্ট)",
+      clearance_en: "125 mm",
+      clearance_bn: "১২৫ মিমি",
+      clearanceGrade: "low",
+      clearanceGradeLabel_en: "Low (Executive luxury stance, careful on Dhaka speedbumps)",
+      clearanceGradeLabel_bn: "নিচু (এক্সিকিউটিভ লাক্সারি হাইট, স্পিডবাম্পে সতর্কতা আবশ্যক)"
+    },
+    details_en: "The BMW i4 eDrive40 brings authentic Bavarian driving dynamics into the zero-emission era. Featuring BMW's iconic kidney grille, curved dashboard display, and a massive 590 km WLTP range. A favorite among executive elites looking for peerless German prestige and sporty rear-wheel-drive feedback.",
+    details_bn: "বিএমডাব্লিউ আই৪ ইড্রাইভ৪০ পরিবেশবান্ধব জিরো এমিশনের সাথে নিয়ে এসেছে খাঁটি বাভারিয়ান স্পোর্টি ড্রাইভিং অনুভূতি। এতে রয়েছে বিএমডাব্লিউর কার্ভড ড্যাশবোর্ড ডিসপ্লে এবং প্রায় ৫৯০ কিলোমিটারের বিশাল রেঞ্জ। আভিজাত্য ও স্পোর্টি পারফরম্যান্সের মেলবন্ধনে করপোরেট নির্বাহীদের প্রথম পছন্দ।"
+  },
+  {
+    id: "nissan-leaf",
+    name_en: "Nissan Leaf e+ (Long Range)",
+    name_bn: "নিসান লিফ ই+ (লং রেঞ্জ)",
+    type: "EV",
+    body: "Hatchback",
+    baseCnfUsd: 15000,
+    tagline_en: "The battle-tested global EV pioneer trusted by millions",
+    tagline_bn: "বিশ্বজুড়ে কোটি মানুষের আস্থার প্রতীক বিশ্বস্ত ইলেকট্রিক পথপ্রদর্শক",
+    image: "https://images.unsplash.com/photo-1563720223185-11003d516935?auto=format&fit=crop&q=80&w=600",
+    specs: {
+      battery_en: "62 kWh Li-ion",
+      battery_bn: "৬২ কিলোওয়াট-আওয়ার লি-আয়ন",
+      range_en: "385 km (WLTP)",
+      range_bn: "৩৮৫ কিমি (WLTP)",
+      power_en: "214 HP / 160 kW",
+      power_bn: "২১৪ হর্সপাওয়ার / ১৬০ কিলোওয়াট",
+      charging_en: "45 mins (CHAdeMO / 100kW)",
+      charging_bn: "৪৫ মিনিট (CHAdeMO / ১০০ কিলোওয়াট)",
+      clearance_en: "155 mm",
+      clearance_bn: "১৫৫ মিমি",
+      clearanceGrade: "moderate",
+      clearanceGradeLabel_en: "Moderate (Comfortable everyday clearance for Dhaka alleys)",
+      clearanceGradeLabel_bn: "মাঝারি (ঢাকার গলিপথে প্রতিদিনের ব্যবহারের জন্য উপযুক্ত ক্লিয়ারেন্স)"
+    },
+    details_en: "The Nissan Leaf is synonymous with electric reliability. The upgraded e+ variant features a larger 62 kWh battery pack and e-Pedal one-pedal driving that makes crawling through Dhaka traffic effortless and energy-regenerative. Easy maintenance and trusted global safety standards make it a smart family pick.",
+    details_bn: "নিসান লিফ দীর্ঘ দিন ধরে বিশ্বস্ত ইলেকট্রিক গাড়ির প্রতীক। আপগ্রেডেড ই+ সংস্করণে রয়েছে ৬২ কিলোওয়াট-আওয়ার ব্যাটারি এবং সুবিধাজনক ই-পেডাল ওয়ান-পেডাল ড্রাইভিং যা ঢাকার ট্রাফিকে অত্যন্ত স্বাচ্ছন্দ্যময় অভিজ্ঞতা দেয়। সহজ রক্ষণাবেক্ষণ ও বিশ্বমানের সেফটির কারণে এটি পরিবারগুলোর জন্য নির্ভরযোগ্য পছন্দ।"
+  },
+  {
+    id: "porsche-taycan",
+    name_en: "Porsche Taycan 4S",
+    name_bn: "পোর্শে তাইকান ৪এস",
+    type: "EV",
+    body: "Sedan",
+    baseCnfUsd: 72000,
+    tagline_en: "The breathtaking pinnacle of electric sports car engineering",
+    tagline_bn: "ইলেকট্রিক স্পোর্টস কার প্রযুক্তির অনন্য ও শ্বাসরুদ্ধকর শীর্ষবিন্দু",
+    image: "https://images.unsplash.com/photo-1619767886558-efdc259cde1a?auto=format&fit=crop&q=80&w=600",
+    specs: {
+      battery_en: "93.4 kWh Performance Plus",
+      battery_bn: "৯৩.৪ কিলোওয়াট-আওয়ার পারফরম্যান্স প্লাস",
+      range_en: "512 km (WLTP)",
+      range_bn: "৫১২ কিমি (WLTP)",
+      power_en: "522 HP / Launch Control",
+      power_bn: "৫২২ হর্সপাওয়ার / লঞ্চ কন্ট্রোল",
+      charging_en: "22 mins (800V 270kW DC)",
+      charging_bn: "২২ মিনিট (৮০০ ভোল্ট ২৭০ কিলোওয়াট ডিসি)",
+      clearance_en: "128 mm",
+      clearance_bn: "১২৮ মিমি",
+      clearanceGrade: "moderate",
+      clearanceGradeLabel_en: "Moderate (Smart Air Suspension automatically raises for speedbumps)",
+      clearanceGradeLabel_bn: "মাঝারি (স্মার্ট এয়ার সাসপেনশন যা স্পিডবাম্প দেখলে নিজে থেকেই উপরে উঠে)"
+    },
+    details_en: "The Porsche Taycan 4S is pure adrenaline and undisputed status on Bangladeshi roads. Featuring Porsche's 2-speed transmission on the rear axle, 800-volt charging architecture, and smart adaptive air suspension that remembers speedbump GPS locations to automatically raise ride height. The absolute gold standard of luxury electric sedans.",
+    details_bn: "পোর্শে তাইকান ৪এস বাংলাদেশের রাস্তায় রোমাঞ্চকর গতি এবং পরম মর্যাদার এক অবিসংবাদিত নাম। এতে রয়েছে ২-স্পিড ট্রান্সমিশন, ৮০০ ভোল্ট সুপারচার্জিং এবং স্মার্ট অ্যাডাপটিভ এয়ার সাসপেনশন যা জিপিএস ট্র্যাক করে স্পিডবাম্প এলে গাড়িকে স্বয়ংক্রিয়ভাবে উঁচুতে তোলে। বিলাসবহুল ইলেকট্রিক স্পোর্টস সেডানের এক অতুলনীয় মাস্টারপিস।"
   }
 ];
 
@@ -1286,6 +1512,7 @@ const SHOWROOM_VEHICLES = [
 let MOCK_COMMUNITY_POSTS = [
   {
     id: "post-1",
+    createdAt: Date.now() - 2 * 3600 * 1000,
     authorName: "Tanvir Rahman",
     avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=100",
     timeAgo: "2 hours ago",
@@ -1302,6 +1529,7 @@ let MOCK_COMMUNITY_POSTS = [
   },
   {
     id: "post-2",
+    createdAt: Date.now() - 5 * 3600 * 1000,
     authorName: "Mahir Adnan",
     avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&q=80&w=100",
     timeAgo: "5 hours ago",
@@ -1317,6 +1545,7 @@ let MOCK_COMMUNITY_POSTS = [
   },
   {
     id: "post-3",
+    createdAt: Date.now() - 24 * 3600 * 1000,
     authorName: "Raihan Chowdhury",
     avatar: "https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?auto=format&fit=crop&q=80&w=100",
     timeAgo: "1 day ago",
@@ -1334,15 +1563,11 @@ let MOCK_COMMUNITY_POSTS = [
 ];
 
 // Load saved community posts if available
-if ((function(k){try{return localStorage.getItem(k);}catch(e){return null;}})("MOCK_COMMUNITY_POSTS")) {
-  try {
-    MOCK_COMMUNITY_POSTS = JSON.parse((function(k){try{return localStorage.getItem(k);}catch(e){return null;}})("MOCK_COMMUNITY_POSTS"));
-  } catch (e) {
-    console.error("Error parsing community posts", e);
-  }
+const savedCommunityPosts = SafeStorage.getJSON("MOCK_COMMUNITY_POSTS");
+if (savedCommunityPosts) {
+  MOCK_COMMUNITY_POSTS = savedCommunityPosts;
 } else {
-  // Store default posts for the first time
-  (function(k,v){try{localStorage.setItem(k,v);}catch(e){}})("MOCK_COMMUNITY_POSTS", JSON.stringify(MOCK_COMMUNITY_POSTS));
+  SafeStorage.setJSON("MOCK_COMMUNITY_POSTS", MOCK_COMMUNITY_POSTS);
 }
 
 // 4. MOCK DIRECTORY DATABASE (EV Chargers & Specialist Workshops)
@@ -1909,9 +2134,9 @@ function applyTranslations() {
   renderCommunityFeed();
   
   // Re-filter directory to maintain search states while swapping languages
-  const activeDirChip = document.querySelector(".dir-badge.active");
-  const dirType = activeDirChip ? activeDirChip.getAttribute("data-type") : "all";
-  filterDirectory(dirType, activeDirChip || document.querySelector(".dir-badge"));
+  const activeDirChip = document.querySelector("#directoryFilterBadges .dir-badge.active");
+  const dirType = activeDirChip ? (activeDirChip.getAttribute("data-args") || activeDirChip.getAttribute("data-type") || "all") : "all";
+  filterDirectory(dirType, activeDirChip || document.querySelector("#directoryFilterBadges .dir-badge"));
 
   // Re-populate and run range calculations
   populateSimulatorCars();
@@ -1926,6 +2151,12 @@ function applyTranslations() {
   if (typeof decodeAuctionSheet === "function") decodeAuctionSheet();
   if (typeof initHighwaySim === "function") initHighwaySim();
   if (typeof initCompareDeck === "function") initCompareDeck();
+
+  // Synchronize highway slider labels on language toggle
+  const trafficSlider = document.getElementById("hwTrafficSlider");
+  if (trafficSlider && typeof updateHwTrafficLabel === "function") updateHwTrafficLabel(parseInt(trafficSlider.value) || 0);
+  const rainSlider = document.getElementById("hwRainSlider");
+  if (rainSlider && typeof updateHwRainLabel === "function") updateHwRainLabel(parseInt(rainSlider.value) || 0);
 
   // Re-render comparison slots in correct language if populated
   ['A', 'B'].forEach(l => {
@@ -1944,6 +2175,14 @@ function applyTranslations() {
   });
 
   if (typeof checkComparison === "function") checkComparison();
+
+  // Re-render active modal if currently open during language toggle
+  if (currentOpenCarId && document.getElementById("carModal")?.classList.contains("active-modal")) {
+    openCarModal(currentOpenCarId);
+  }
+  if (currentOpenBlogId && document.getElementById("blogModal")?.classList.contains("active-modal")) {
+    openBlogModal(currentOpenBlogId);
+  }
 }
 
 function getActiveShowroomFilter() {
@@ -1989,9 +2228,9 @@ function switchTab(tabId) {
 
   // Analytics: Tab Visit Tracking
   try {
-    let visits = JSON.parse(localStorage.getItem("EVBUZ_TAB_VISITS") || "{}");
+    let visits = SafeStorage.getJSON("EVBUZ_TAB_VISITS", {});
     visits[tabId] = (visits[tabId] || 0) + 1;
-    localStorage.setItem("EVBUZ_TAB_VISITS", JSON.stringify(visits));
+    SafeStorage.setJSON("EVBUZ_TAB_VISITS", visits);
     console.log(`[Analytics] Tab visit logged: "${tabId}" (Total: ${visits[tabId]})`);
   } catch (e) {
     console.error("Error logging tab visits", e);
@@ -2175,7 +2414,8 @@ function calculateDynamicLandedPrice(baseCnfUsd, type) {
   const minLakh = (minLanded / 100000).toFixed(1);
   const maxLakh = (maxLanded / 100000).toFixed(1);
 
-  return `${minLakh} - ${maxLakh} Lakh`;
+  const unit = currentLanguage === "en" ? "Lakh" : "লাখ";
+  return `${minLakh} - ${maxLakh} ${unit}`;
 }
 
 // ==========================================
@@ -2297,6 +2537,7 @@ function renderShowroom(filter) {
     if (filter === "Hybrid" && car.type === "Hybrid") return true;
     if (filter === "Sedan" && car.body === "Sedan") return true;
     if (filter === "SUV" && car.body === "SUV") return true;
+    if (filter === "Hatchback" && car.body === "Hatchback") return true;
     return false;
   });
 
@@ -2419,6 +2660,8 @@ function toggleWishlist(carId) {
 }
 
 let activeModalCount = 0;
+let currentOpenCarId = null;
+let currentOpenBlogId = null;
 
 function openModalLock() {
   activeModalCount++;
@@ -2433,6 +2676,7 @@ function closeModalUnlock() {
 }
 
 function openCarModal(carId) {
+  currentOpenCarId = carId;
   const car = SHOWROOM_VEHICLES.find(c => c.id === carId);
   if (!car) return;
 
@@ -2503,6 +2747,7 @@ function openCarModal(carId) {
 }
 
 function closeModal() {
+  currentOpenCarId = null;
   const modal = document.getElementById("carModal");
   modal.classList.remove("active-modal");
   closeModalUnlock();
@@ -3029,6 +3274,7 @@ function renderBlog() {
 }
 
 function openBlogModal(postId) {
+  currentOpenBlogId = postId;
   const post = BLOG_POSTS.find(p => p.id === postId);
   if (!post) return;
 
@@ -3080,6 +3326,7 @@ function openBlogModal(postId) {
 }
 
 function closeBlogModal() {
+  currentOpenBlogId = null;
   const modal = document.getElementById("blogModal");
   if (modal) {
     modal.classList.remove("active-modal");
@@ -3130,7 +3377,7 @@ function filterFeed(filter) {
   currentFeedFilter = filter;
   const badges = document.getElementById("feedCategoryFilters");
   if (badges) {
-    badges.querySelectorAll(".dir-badge").forEach(btn => {
+    badges.querySelectorAll(".feed-badge").forEach(btn => {
       if (btn.getAttribute("data-filter") === filter) {
         btn.classList.add("active");
       } else {
@@ -3170,7 +3417,7 @@ function addComment(postId) {
   });
   post.commentsCount = post.comments.length;
 
-  localStorage.setItem("MOCK_COMMUNITY_POSTS", JSON.stringify(MOCK_COMMUNITY_POSTS));
+  SafeStorage.setJSON("MOCK_COMMUNITY_POSTS", MOCK_COMMUNITY_POSTS);
   renderCommunityFeed();
 }
 
@@ -3190,9 +3437,9 @@ function renderCommunityFeed() {
   // Sort posts
   if (currentFeedSort === "latest") {
     posts.sort((a, b) => {
-      const idA = parseInt(a.id.replace('post-', '')) || 0;
-      const idB = parseInt(b.id.replace('post-', '')) || 0;
-      return idB - idA;
+      const timeA = a.createdAt || (Date.now() - (parseInt(a.id.replace('post-', '')) || 0) * 3600000);
+      const timeB = b.createdAt || (Date.now() - (parseInt(b.id.replace('post-', '')) || 0) * 3600000);
+      return timeB - timeA;
     });
   } else if (currentFeedSort === "likes") {
     posts.sort((a, b) => b.likes - a.likes);
@@ -3283,7 +3530,7 @@ function toggleLike(postId) {
     post.liked = true;
   }
   
-  localStorage.setItem("MOCK_COMMUNITY_POSTS", JSON.stringify(MOCK_COMMUNITY_POSTS));
+  SafeStorage.setJSON("MOCK_COMMUNITY_POSTS", MOCK_COMMUNITY_POSTS);
   renderCommunityFeed();
 
   // Add micro-animation bounce effect on the specific clicked button
@@ -3312,6 +3559,7 @@ function createNewPost() {
 
   const newPost = {
     id: `post-${Date.now()}`,
+    createdAt: Date.now(),
     authorName: currentLanguage === "en" ? "Enthusiast User" : "গাড়ি প্রেমী",
     avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=100", 
     timeAgo: currentLanguage === "en" ? "Just now" : "এইমাত্র",
@@ -3327,7 +3575,7 @@ function createNewPost() {
 
   MOCK_COMMUNITY_POSTS.unshift(newPost);
   
-  localStorage.setItem("MOCK_COMMUNITY_POSTS", JSON.stringify(MOCK_COMMUNITY_POSTS));
+  SafeStorage.setJSON("MOCK_COMMUNITY_POSTS", MOCK_COMMUNITY_POSTS);
   
   inputText.value = "";
   if (inputImage) {
@@ -3421,8 +3669,8 @@ function setupDirectorySearch() {
     searchInput.addEventListener("input", debounce((e) => {
       const term = e.target.value.toLowerCase();
       // Filter based on active badge type
-      const activeBadge = document.querySelector(".dir-badge.active");
-      const activeType = activeBadge ? activeBadge.getAttribute("data-args") : "all";
+      const activeBadge = document.querySelector("#directoryFilterBadges .dir-badge.active");
+      const activeType = activeBadge ? (activeBadge.getAttribute("data-args") || activeBadge.getAttribute("data-type") || "all") : "all";
       
       const filtered = DIRECTORY_PLACES.filter(place => {
         const matchesSearch = place.name.toLowerCase().includes(term) || 
@@ -3437,18 +3685,19 @@ function setupDirectorySearch() {
 }
 
 function filterDirectory(type, element) {
-  const badges = document.querySelectorAll(".dir-badge");
+  const badges = document.querySelectorAll("#directoryFilterBadges .dir-badge");
   badges.forEach(b => b.classList.remove("active"));
   
   const targetElement = element || (window.event && window.event.target && window.event.target.classList.contains("dir-badge") ? window.event.target : null);
   if (targetElement) {
     targetElement.classList.add("active");
   } else {
-    const activeBadge = document.querySelector(`.dir-badge[data-args="${type}"]`);
+    const activeBadge = document.querySelector(`#directoryFilterBadges .dir-badge[data-args="${type}"]`) || document.querySelector(`#directoryFilterBadges .dir-badge[data-type="${type}"]`);
     if (activeBadge) activeBadge.classList.add("active");
   }
 
-  const searchVal = document.getElementById("directorySearchInput").value.toLowerCase();
+  const searchInput = document.getElementById("directorySearchInput");
+  const searchVal = searchInput ? searchInput.value.toLowerCase() : "";
   
   const filtered = DIRECTORY_PLACES.filter(place => {
     const matchesSearch = place.name.toLowerCase().includes(searchVal) || 
@@ -4139,7 +4388,7 @@ window.scrollToTop = function() {
 window.initPrivacyBanner = function() {
   const banner = document.getElementById("privacyBanner");
   if (!banner) return;
-  const consent = localStorage.getItem("EVBUZ_PRIVACY_CONSENT");
+  const consent = SafeStorage.get("EVBUZ_PRIVACY_CONSENT");
   if (!consent) {
     setTimeout(() => {
       banner.style.display = "block";
@@ -4151,7 +4400,7 @@ window.dismissPrivacyBanner = function(choice) {
   const banner = document.getElementById("privacyBanner");
   if (banner) {
     banner.style.display = "none";
-    localStorage.setItem("EVBUZ_PRIVACY_CONSENT", choice);
+    SafeStorage.set("EVBUZ_PRIVACY_CONSENT", choice);
     console.log(`[Privacy] User choice: ${choice}`);
   }
 };

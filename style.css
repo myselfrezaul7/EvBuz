@@ -1664,7 +1664,8 @@ body.light-theme .comment-input-row input {
   overflow-x: auto;
 }
 
-.dir-badge {
+.dir-badge,
+.feed-badge {
   background: rgba(0,0,0,0.25);
   border: 1px solid var(--border-glass);
   color: var(--text-secondary);
@@ -1677,16 +1678,19 @@ body.light-theme .comment-input-row input {
   white-space: nowrap;
   transition: all 0.3s ease;
 }
-body.light-theme .dir-badge {
+body.light-theme .dir-badge,
+body.light-theme .feed-badge {
   background: rgba(255,255,255,0.7);
 }
 
-.dir-badge.active {
+.dir-badge.active,
+.feed-badge.active {
   background: var(--bg-surface-hover);
   color: var(--primary);
   border-color: var(--border-glass-active);
 }
-body.light-theme .dir-badge.active {
+body.light-theme .dir-badge.active,
+body.light-theme .feed-badge.active {
   background: var(--primary-glow);
 }
 

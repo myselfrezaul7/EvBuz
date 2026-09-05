@@ -314,6 +314,7 @@
           <button class="filter-chip" data-filter="Hybrid" data-i18n="filter_hybrid">Hybrid</button>
           <button class="filter-chip" data-filter="Sedan" data-i18n="filter_sedan">Sedans</button>
           <button class="filter-chip" data-filter="SUV" data-i18n="filter_suv">SUVs</button>
+          <button class="filter-chip" data-filter="Hatchback" data-i18n="filter_hatchback">Hatchbacks</button>
         </div>
       </div>
 
@@ -950,10 +951,10 @@
       <!-- Feed Sorting and Filters -->
       <div class="search-directory-panel glass-panel" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom: 20px; padding: 12px 20px;">
         <div class="directory-filter-badges" id="feedCategoryFilters">
-          <button class="dir-badge active" data-filter="all" data-action="filterFeed" data-trigger="click" data-args="all" data-i18n="feed_filter_all">All Categories</button>
-          <button class="dir-badge" data-filter="EV-Tech" data-action="filterFeed" data-trigger="click" data-args="EV-Tech" data-i18n="feed_filter_evtech">EV Tech</button>
-          <button class="dir-badge" data-filter="Builds" data-action="filterFeed" data-trigger="click" data-args="Builds" data-i18n="feed_filter_builds">Builds</button>
-          <button class="dir-badge" data-filter="Auction-Sheet" data-action="filterFeed" data-trigger="click" data-args="Auction-Sheet" data-i18n="feed_filter_auction">Auction Sheet Help</button>
+          <button class="feed-badge active" data-filter="all" data-action="filterFeed" data-trigger="click" data-args="all" data-i18n="feed_filter_all">All Categories</button>
+          <button class="feed-badge" data-filter="EV-Tech" data-action="filterFeed" data-trigger="click" data-args="EV-Tech" data-i18n="feed_filter_evtech">EV Tech</button>
+          <button class="feed-badge" data-filter="Builds" data-action="filterFeed" data-trigger="click" data-args="Builds" data-i18n="feed_filter_builds">Builds</button>
+          <button class="feed-badge" data-filter="Auction-Sheet" data-action="filterFeed" data-trigger="click" data-args="Auction-Sheet" data-i18n="feed_filter_auction">Auction Sheet Help</button>
         </div>
         <div style="display:flex; align-items:center; gap:8px;">
           <span style="font-size:0.8rem; color:var(--text-secondary);" data-i18n="feed_sort_label">Sort by:</span>
@@ -1009,7 +1010,7 @@
       <div class="search-directory-panel glass-panel">
         <input type="text" id="directorySearchInput" class="form-control" placeholder="Search by area (e.g. Gulshan, Uttara, Purbachal)..." data-i18n="dir_search_placeholder" aria-label="Search directory by area">
         
-        <div class="directory-filter-badges">
+        <div class="directory-filter-badges" id="directoryFilterBadges">
           <button class="dir-badge active" data-type="all" data-action="filterDirectory" data-trigger="click" data-args="all" data-i18n="dir_all">All Places</button>
           <button class="dir-badge" data-type="charger" data-action="filterDirectory" data-trigger="click" data-args="charger" data-i18n="dir_chargers">⚡ Charging Hubs</button>
           <button class="dir-badge" data-type="workshop" data-action="filterDirectory" data-trigger="click" data-args="workshop" data-i18n="dir_workshops">🔧 Specialist Workshops</button>
